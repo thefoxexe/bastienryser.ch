@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import type Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { createSky } from './sky';
-import { createBubble, type Input } from './bubble';
+import { createBubble, drawMapBase, MAP_R, type Input } from './bubble';
 
 const D = Math.PI / 180;
 const SION = { lat: 46.2331, lon: 7.3597, ground: 560 };
@@ -33,6 +33,12 @@ export function initGame(lenis: Lenis | null, reduced: boolean) {
   const panels = [...root.querySelectorAll<HTMLElement>('[data-game-panel]')];
   const jumps = [...root.querySelectorAll<HTMLButtonElement>('[data-game-jump]')];
   const done = q('[data-game-done]');
+  const gatesEl = q('[data-game-gates]');
+  const toast = q('[data-game-toast]');
+  const osd = q('[data-game-osd]');
+  const map = q<HTMLCanvasElement>('[data-game-map]');
+  const mctx = map.getContext('2d')!;
+  const mapBase = document.createElement('canvas');
   const stick = q('[data-game-stick]');
   const knob = q('[data-game-knob]');
 
@@ -90,11 +96,14 @@ export function initGame(lenis: Lenis | null, reduced: boolean) {
     if (e.code === 'Escape') return exit();
     if (!GAME_KEYS.includes(e.code)) return;
     const t = e.target as HTMLElement;
-    if (t.closest('a, input, textarea') || (t.tagName === 'BUTTON' && e.code === 'Space')) return;
+    if (t.closest('input, textarea')) return;
     e.preventDefault();
     keys.add(e.code);
   });
-  window.addEventListener('keyup', (e) => keys.delete(e.code));
+  window.addEventListener('keyup', (e) => {
+    keys.delete(e.code);
+    if (mode === 'play' && e.code === 'Space') e.preventDefault();
+  });
   window.addEventListener('blur', () => keys.clear());
   const k = (...c: string[]) => (c.some((x) => keys.has(x)) ? 1 : 0);
   const readInput = () => {
@@ -165,18 +174,70 @@ export function initGame(lenis: Lenis | null, reduced: boolean) {
     }),
   );
 
+  // ---------- Notifications ----------
+  let toastT: number | undefined;
+  const say = (html: string) => {
+    toast.innerHTML = html;
+    toast.classList.remove('is-on');
+    void toast.offsetWidth;
+    toast.classList.add('is-on');
+    clearTimeout(toastT);
+    toastT = window.setTimeout(() => toast.classList.remove('is-on'), 2200);
+  };
+
+  // ---------- Mini-carte ----------
+  const drawMap = () => {
+    if (!bubble) return;
+    const S = map.width;
+    const st = bubble.state();
+    const toPx = (v: number) => (v / MAP_R / 2 + 0.5) * S;
+    mctx.clearRect(0, 0, S, S);
+    mctx.drawImage(mapBase, 0, 0, S, S);
+    st.gates.forEach((g) => {
+      mctx.strokeStyle = g.done ? 'rgba(18,18,17,.35)' : '#1f4fd8';
+      mctx.lineWidth = 1.5;
+      mctx.beginPath();
+      mctx.arc(toPx(g.x), toPx(g.z), 2.5, 0, Math.PI * 2);
+      mctx.stroke();
+    });
+    st.stations.forEach((p) => {
+      mctx.fillStyle = p.visited ? '#121211' : '#1f4fd8';
+      mctx.beginPath();
+      mctx.arc(toPx(p.x), toPx(p.z), p.visited ? 3.5 : 5, 0, Math.PI * 2);
+      mctx.fill();
+    });
+    mctx.save();
+    mctx.translate(toPx(st.x), toPx(st.z));
+    mctx.rotate(-st.yaw);
+    mctx.fillStyle = '#ff3b30';
+    mctx.beginPath();
+    mctx.moveTo(0, -7);
+    mctx.lineTo(5, 5);
+    mctx.lineTo(0, 2.5);
+    mctx.lineTo(-5, 5);
+    mctx.closePath();
+    mctx.fill();
+    mctx.restore();
+    osd.textContent = `ALT ${Math.round(st.alt * 10)} m · ${Math.round(st.speed * 6)} km/h`;
+  };
+
   // ---------- Séquences ----------
   const setCap = (i: number) => caps.forEach((c, j) => c.classList.toggle('is-on', j === i));
 
   const enterBubble = () => {
     if (!bubble) {
-      bubble = createBubble(renderer, defs);
+      bubble = createBubble(renderer, defs, { video: root.dataset.video!, poster: root.dataset.poster! });
       bubble.resize(root.clientWidth, root.clientHeight);
+      mapBase.width = mapBase.height = 160;
+      drawMapBase(mapBase.getContext('2d')!, 160);
+      gatesEl.textContent = `0/${bubble.gateCount}`;
+    } else {
+      bubble.replayIntro();
     }
     mode = 'play';
     root.classList.add('is-playing');
     setCap(-1);
-    exitBtn.focus({ preventScroll: true });
+    canvas.focus({ preventScroll: true });
   };
 
   const start = () => {
@@ -231,9 +292,19 @@ export function initGame(lenis: Lenis | null, reduced: boolean) {
     last = now;
     if (mode === 'play' && bubble) {
       readInput();
-      const i = bubble.step(dt, now / 1000, input);
-      showPanel(i);
+      const ev = bubble.step(dt, now / 1000, input);
+      showPanel(ev.current);
+      if (ev.discovered >= 0) {
+        const d = defs[ev.discovered];
+        say(`<b>Étape découverte</b> ${d.year} · ${d.label}`);
+      }
+      if (ev.gate >= 0) {
+        const n = bubble.gatesDone();
+        gatesEl.textContent = `${n}/${bubble.gateCount}`;
+        say(n === bubble.gateCount ? '<b>Tous les anneaux !</b> Joli pilotage.' : `<b>Anneau</b> ${n}/${bubble.gateCount}`);
+      }
       bubble.render();
+      if (compassTick % 3 === 0) drawMap();
       if (++compassTick % 6 === 0) {
         const n = bubble.visitedCount();
         count.textContent = `${n}/${bubble.count}`;
