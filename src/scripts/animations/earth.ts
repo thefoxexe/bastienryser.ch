@@ -4,7 +4,6 @@
  * une clé est configurée, que WebGL fonctionne et que le mouvement est autorisé.
  */
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const KEY = import.meta.env.PUBLIC_GOOGLE_MAPS_KEY as string | undefined;
 const D = Math.PI / 180;
@@ -52,7 +51,8 @@ export function earthAvailable() {
   }
 }
 
-export async function initEarth() {
+/** `state.p` (0 → 1) est piloté par la scène d'ouverture (story.ts). */
+export async function initEarth(state: { p: number }) {
   const section = document.querySelector<HTMLElement>('[data-earth]');
   if (!section || !earthAvailable()) return;
 
@@ -66,6 +66,7 @@ export async function initEarth() {
   const CAMERA_FRAME = (tilesLib as unknown as { CAMERA_FRAME: number }).CAMERA_FRAME;
 
   const stage = section.querySelector<HTMLElement>('[data-earth-stage]')!;
+  section.classList.add('is-3d');
   const canvas = section.querySelector<HTMLCanvasElement>('[data-earth-canvas]')!;
   const attrib = section.querySelector<HTMLElement>('[data-earth-attrib]')!;
 
@@ -85,7 +86,6 @@ export async function initEarth() {
 
   const frame = new THREE.Matrix4();
   const scale = new THREE.Vector3();
-  const state = { p: 0 };
 
   const place = () => {
     const s = sample(state.p);
@@ -138,31 +138,6 @@ export async function initEarth() {
   window.addEventListener('resize', resize);
   resize();
   place();
-  section.classList.add('is-3d');
   start();
 
-  // Pilotage : épinglé pendant le survol, légendes enchaînées
-  const caps = gsap.utils.toArray<HTMLElement>('[data-earth-cap]', section);
-  const intro = section.querySelector<HTMLElement>('[data-earth-intro]');
-  const tl = gsap.timeline({
-    defaults: { ease: 'none' },
-    scrollTrigger: {
-      trigger: stage,
-      start: 'top top',
-      end: '+=260%',
-      pin: true,
-      scrub: 1,
-      anticipatePin: 1,
-      refreshPriority: 1,
-    },
-  });
-  tl.to(state, { p: 1, duration: 1 }, 0);
-  if (intro) tl.to(intro, { autoAlpha: 0, y: -30, duration: 0.12 }, 0.04);
-  caps.forEach((cap) => {
-    const at = Number(cap.dataset.earthCap);
-    tl.fromTo(cap, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.06 }, at);
-    if (at < 0.9) tl.to(cap, { autoAlpha: 0, y: -24, duration: 0.06 }, at + 0.18);
-  });
-  ScrollTrigger.sort();
-  ScrollTrigger.refresh();
 }

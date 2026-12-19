@@ -8,11 +8,11 @@ import { initMenu } from './animations/menu';
 import { lineReveals, blockReveals } from './animations/reveals';
 import { parcoursDesktop, parcoursMobile } from './animations/parcours';
 import { lazyVideos } from './animations/video';
+import { opening, openState, yearBreaks, drawScene, stakeScene, mapScene, storyHud } from './animations/story';
 import {
   stackCards,
   filmExpand,
   headerAutoHide,
-  crossSection,
   readingProgress,
   utilities,
 } from './animations/effects';
@@ -44,10 +44,15 @@ async function boot() {
 
   const mm = gsap.matchMedia();
   mm.add(MQ.motion, () => {
+    opening();
+    yearBreaks();
+    drawScene();
+    stakeScene();
+    mapScene();
+    storyHud();
     lineReveals();
     blockReveals();
     stackCards();
-    crossSection();
     readingProgress();
     headerAutoHide();
   });
@@ -65,13 +70,14 @@ async function boot() {
 
   intro();
   lenis.start();
+  ScrollTrigger.sort();
   ScrollTrigger.refresh();
   window.addEventListener('load', () => ScrollTrigger.refresh());
 
   // Survol 3D de Sion : chargé à part, après le reste
   if (document.querySelector('[data-earth]')) {
     const { initEarth } = await import('./animations/earth');
-    initEarth().catch(() => {});
+    initEarth(openState).catch(() => {});
   }
 }
 

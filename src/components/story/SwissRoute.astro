@@ -1,0 +1,81 @@
+---
+/**
+ * Carte de Suisse (contour Natural Earth 1:50m) : Ayent, Sion, Genève.
+ * Le trajet Sion → Genève se dessine pendant le scroll.
+ */
+import { geoMercator, geoPath } from 'd3-geo';
+import { feature } from 'topojson-client';
+import atlas from 'world-atlas/countries-50m.json';
+
+const W = 1000;
+const H = 640;
+const topo = atlas as any;
+const ch = (feature(topo, topo.objects.countries) as any).features.find((f: any) => f.id === '756');
+const proj = geoMercator().fitExtent(
+  [
+    [30, 30],
+    [W - 30, H - 30],
+  ],
+  ch,
+);
+const border = geoPath(proj)(ch) ?? '';
+const pt = (lon: number, lat: number) => proj([lon, lat])!.map((v) => Math.round(v * 10) / 10);
+
+const sion = pt(7.3606, 46.2331);
+const ayent = pt(7.4153, 46.2817);
+const geneve = pt(6.1432, 46.2044);
+const lausanne = pt(6.6323, 46.5197);
+const martigny = pt(7.0718, 46.0961);
+// Itinéraire simplifié par la vallée du Rhône et le Léman
+const route = `M${sion} L${martigny} L${pt(6.9, 46.3)} L${lausanne} L${geneve}`;
+---
+
+<figure class="map" data-map>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="map-title">
+    <title id="map-title">Carte de la Suisse : Ayent et Sion en Valais, Genève à l’ouest.</title>
+    <path class="map__border" d={border} data-map-border></path>
+    <path class="map__route" d={route} data-map-route></path>
+    <g class="map__pt" data-map-pt="0" transform={`translate(${ayent})`}>
+      <circle r="4"></circle><text x="10" y="-8">Ayent</text>
+    </g>
+    <g class="map__pt map__pt--main" data-map-pt="0" transform={`translate(${sion})`}>
+      <circle r="6"></circle><text x="12" y="20">Sion</text>
+    </g>
+    <g class="map__pt map__pt--main" data-map-pt="1" transform={`translate(${geneve})`}>
+      <circle r="6"></circle><text x="4" y="36">Genève · HEPIA</text>
+    </g>
+  </svg>
+</figure>
+
+<style>
+  .map svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .map__border {
+    fill: var(--c-white);
+    stroke: var(--fg);
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+  }
+  .map__route {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .map__pt circle {
+    fill: var(--fg);
+  }
+  .map__pt--main circle {
+    fill: var(--accent);
+  }
+  .map__pt text {
+    font-size: 22px;
+    font-weight: 500;
+    fill: var(--fg);
+  }
+</style>

@@ -20,7 +20,7 @@ const initials = name
   .toUpperCase();
 ---
 
-<div class="plogo" aria-hidden="true">
+<div class:list={['plogo', { 'plogo--img': hit }]} aria-hidden="true">
   {hit ? <Image src={hit} alt="" width={160} /> : <span class="plogo__mono">{initials}</span>}
 </div>
 
@@ -33,10 +33,15 @@ const initials = name
     background: var(--c-white);
     border: 1px solid var(--line);
   }
+  .plogo--img {
+    border: 0;
+    border-radius: 10px;
+    overflow: hidden;
+  }
   .plogo :global(img) {
-    width: 72%;
-    height: 72%;
-    object-fit: contain;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
   .plogo__mono {
     font-weight: 600;

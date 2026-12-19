@@ -24,8 +24,13 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/d3-geo": "^3.1.1",
     "@types/three": "^0.187.0",
+    "@types/topojson-client": "^3.1.5",
+    "d3-geo": "^3.1.2",
     "sharp": "^0.35.6",
-    "typescript": "^6.0.3"
+    "topojson-client": "^3.1.0",
+    "typescript": "^6.0.3",
+    "world-atlas": "^2.0.2"
   }
 }

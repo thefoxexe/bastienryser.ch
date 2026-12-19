@@ -32,27 +32,6 @@ export function filmExpand(isDesktop: boolean) {
   });
 }
 
-/** Profil en travers : les traits se dessinent, puis les cotes et annotations apparaissent. */
-export function crossSection() {
-  document.querySelectorAll<HTMLElement>('[data-xs]').forEach((fig) => {
-    const lines = Array.from(fig.querySelectorAll<SVGPathElement>('[data-xs-line]'));
-    const notes = fig.querySelectorAll('[data-xs-note]');
-    const fill = fig.querySelector('[data-xs-fill]');
-    lines.forEach((l) => {
-      l.setAttribute('pathLength', '1');
-      l.style.strokeDasharray = '1';
-      l.style.strokeDashoffset = '1';
-    });
-    const tl = gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: { trigger: fig, start: 'top 80%', end: 'bottom 45%', scrub: 0.6 },
-    });
-    tl.to(lines, { strokeDashoffset: 0, duration: 1, stagger: 0.25 }, 0)
-      .fromTo(fill, { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.9)
-      .fromTo(notes, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, stagger: 0.08 }, 1);
-  });
-}
-
 /** Barre de lecture fine sous l'en-tête. */
 export function readingProgress() {
   const bar = document.querySelector<HTMLElement>('[data-progress]');
