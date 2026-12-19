@@ -2,36 +2,34 @@
 import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Portrait from '../components/ui/Portrait.astro';
-import Film from '../components/ui/Film.astro';
 import ToolLogo from '../components/ui/ToolLogo.astro';
 import ProjectList from '../components/ui/ProjectList.astro';
-import CrossSection from '../components/story/CrossSection.astro';
-import Stakeout from '../components/story/Stakeout.astro';
-import SwissRoute from '../components/story/SwissRoute.astro';
-import YearBreak from '../components/story/YearBreak.astro';
-import StoryHud from '../components/story/StoryHud.astro';
 import Clients from '../components/story/Clients.astro';
 import valais from '../assets/story/valais.webp';
 import dvpLogo from '../assets/logos/drone-valais-production.png';
-import { getIconData, iconToSVG, iconToHTML } from '@iconify/utils';
-import logos from '@iconify-json/logos/icons.json';
 import { identity, profile, experiences, education, tools } from '../data/cv';
 
-const g = iconToSVG(getIconData(logos as any, 'google')!, { height: 14 });
-const googleLogo = iconToHTML(g.body, { ...g.attributes, 'aria-label': 'Google', role: 'img' });
+const [apprentissage, dvp, dessinateur] = experiences;
 
-const [apprentissage, dvp, dessinateur, ete] = experiences;
-
-type Level = { year: string; label: string; title: string; text?: string; items?: readonly string[]; links?: { label: string; href: string }[] };
-const worldLevels: Level[] = [
-  { year: 'Sion', label: 'Valais', title: 'C’est ici que je vis.', text: 'Valère et Tourbillon, le Rhône, la vallée. Tout part d’ici.' },
-  { year: '2019', label: 'Apprentissage', title: `Dessinateur en génie civil chez ${apprentissage.company}, à ${apprentissage.place}.`, items: apprentissage.tasks },
-  { year: '2019', label: 'Terrain', title: 'Relevés et implantations.', text: 'Sur le chantier, on reporte les points du plan au sol, coordonnée par coordonnée.' },
-  { year: '2021', label: 'Drone', title: 'Je co-fonde Drone Valais Production.', items: dvp.tasks, links: [{ label: 'dronevalais-production.ch ↗', href: 'https://dronevalais-production.ch' }] },
-  { year: '2023', label: 'Dessinateur', title: `CFC en poche. Dessinateur chez ${dessinateur.company}.`, items: dessinateur.tasks },
-  { year: '2024', label: 'HEPIA', title: 'Bachelor HES-SO en génie civil à l’HEPIA, Genève.', text: 'Avant : maturité professionnelle technique à l’EPTM et CFC à l’EPCA, à Sion.' },
-  { year: 'Auj.', label: 'Projets', title: 'En parallèle : WebAlp, Cantia, Drone Valais Production.', links: [{ label: 'webalp.ch ↗', href: 'https://webalp.ch' }, { label: 'cantia.ch ↗', href: 'https://cantia.ch' }, { label: 'Tous les projets', href: '/projets' }] },
-  { year: '2027', label: 'La suite', title: 'Je termine mon Bachelor en génie civil.', links: [{ label: 'Me contacter →', href: '/contact' }] },
+type Step = {
+  id: string;
+  year: string;
+  label: string;
+  title: string;
+  text?: string;
+  items?: readonly string[];
+  links?: { label: string; href: string; ext?: boolean }[];
+};
+// Même ordre que les maquettes de src/scripts/game/bubble.ts
+const steps: Step[] = [
+  { id: 'sion', year: 'Sion', label: 'Valais', title: 'C’est ici que je vis.', text: 'Valère et Tourbillon, le Rhône, la vallée. Tout part d’ici.' },
+  { id: 'apprentissage', year: '2019', label: 'Apprentissage', title: `Dessinateur en génie civil chez ${apprentissage.company}, à ${apprentissage.place}.`, items: apprentissage.tasks },
+  { id: 'terrain', year: '2019', label: 'Terrain', title: 'Relevés et implantations.', text: 'Sur le chantier, on reporte les points du plan au sol, coordonnée par coordonnée.' },
+  { id: 'drone', year: '2021', label: 'Drone', title: 'Je co-fonde Drone Valais Production.', items: dvp.tasks, links: [{ label: 'dronevalais-production.ch', href: 'https://dronevalais-production.ch', ext: true }] },
+  { id: 'dessinateur', year: '2023', label: 'Dessinateur', title: `CFC en poche. Dessinateur chez ${dessinateur.company}.`, items: dessinateur.tasks },
+  { id: 'hepia', year: '2024', label: 'HEPIA', title: 'Bachelor HES-SO en génie civil à l’HEPIA, Genève.', text: 'Avant : maturité professionnelle technique à l’EPTM et CFC à l’EPCA, à Sion.' },
+  { id: 'projets', year: 'Auj.', label: 'Projets', title: 'En parallèle : WebAlp, Cantia, Drone Valais Production.', links: [{ label: 'webalp.ch', href: 'https://webalp.ch', ext: true }, { label: 'cantia.ch', href: 'https://cantia.ch', ext: true }, { label: 'Tous les projets', href: '/projets' }] },
+  { id: 'suite', year: '2027', label: 'La suite', title: 'Je termine mon Bachelor en génie civil.', links: [{ label: 'Me contacter', href: '/contact' }] },
 ];
 ---
 
@@ -40,66 +38,61 @@ const worldLevels: Level[] = [
   title="Bastien Ryser — Dessinateur en génie civil CFC, Sion"
   description="Bastien Ryser, dessinateur en génie civil CFC à Sion (Valais), étudiant en Bachelor HES-SO en génie civil à l’HEPIA, Genève. Son parcours, de l’apprentissage à 2027."
 >
-  <StoryHud />
-
-  <!-- Ouverture : le Valais vu du ciel, puis Sion -->
-  <section class="op" data-opening data-earth aria-labelledby="hero-title">
-    <div class="op__stage" data-earth-stage>
-      <div class="op__media" data-op-media>
-        <Picture
-          src={valais}
-          alt=""
-          formats={['avif', 'webp']}
-          widths={[960, 1440, 1920]}
-          sizes="100vw"
-          loading="eager"
-          fetchpriority="high"
-        />
-      </div>
-      <canvas class="op__canvas" data-earth-canvas aria-hidden="true"></canvas>
-      <div class="op__shade" aria-hidden="true"></div>
-
-      <div class="op__intro container" data-earth-intro>
-        <p class="op__kicker" data-intro-fade>{identity.city}, {identity.region}</p>
-        <h1 id="hero-title" class="op__title" data-intro-lines>{identity.fullName}</h1>
-        <p class="op__sub" data-intro-fade>
-          {identity.title}, étudiant en Bachelor de génie civil à l’HEPIA.
-        </p>
-      </div>
-
-      <div class="op__caps container" aria-hidden="true">
-        <p class="op__cap" data-earth-cap="0.28">Le Valais.</p>
-        <p class="op__cap" data-earth-cap="0.55">Sion.</p>
-        <p class="op__cap op__cap--end" data-earth-cap="0.78">
-          C’est ici que je vis.<br /><span>Et que j’ai appris mon métier.</span>
-        </p>
-      </div>
-
-      <p class="op__hint" data-intro-fade aria-hidden="true"><span></span>Faites défiler</p>
-      <p class="op__credit">Photo : Drone Valais Production</p>
-      <div class="op__attrib">
-        <span class="op__glogo" set:html={googleLogo} />
-        <span data-earth-attrib></span>
-      </div>
-      <div class="op__ring" data-op-ring aria-hidden="true"></div>
-      <div class="op__wipe" data-op-wipe aria-hidden="true"></div>
+  <!-- Le jeu : le ciel de Sion, puis la bulle -->
+  <section class="game" data-game aria-labelledby="hero-title">
+    <div class="game__photo" aria-hidden="true">
+      <Picture src={valais} alt="" formats={['avif', 'webp']} widths={[960, 1440, 1920]} sizes="100vw" loading="eager" fetchpriority="high" />
     </div>
-  </section>
+    <canvas class="game__canvas" data-game-canvas aria-hidden="true"></canvas>
+    <div class="game__shade" aria-hidden="true"></div>
 
-  <!-- La bulle : maquette 3D (si WebGL) -->
-  <section class="world" data-world aria-label="Parcours en maquette 3D">
-    <div class="world__stage" data-world-stage>
-      <canvas class="world__canvas" data-world-canvas aria-hidden="true"></canvas>
-      <div class="world__bar" aria-hidden="true"><span data-world-bar></span></div>
+    <div class="game__intro container">
+      <p class="game__kicker" data-intro-fade>{identity.city}, {identity.region}</p>
+      <h1 id="hero-title" class="game__title" data-intro-lines>{identity.fullName}</h1>
+      <p class="game__sub" data-intro-fade>{identity.title}, étudiant en Bachelor de génie civil à l’HEPIA.</p>
+      <div class="game__actions" data-intro-fade>
+        <button type="button" class="btn btn--solid game__start" data-game-start>
+          <span class="btn__ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg>
+          </span>
+          Lancer le vol
+        </button>
+        <a class="btn btn--ghost" href="#parcours">Parcours en bref <span aria-hidden="true">↓</span></a>
+      </div>
+      <p class="game__note" data-intro-fade>Pilotez un drone au-dessus de mon parcours. Clavier ou doigt.</p>
+    </div>
 
-      <nav class="world__levels" aria-label="Étapes">
+    <div class="game__caps" aria-hidden="true">
+      <p class="game__cap" data-game-cap>Le Valais.</p>
+      <p class="game__cap" data-game-cap>Sion.</p>
+      <p class="game__cap" data-game-cap>Bienvenue dans ma bulle.</p>
+    </div>
+    <div class="game__wipe" data-game-wipe aria-hidden="true"></div>
+    <p class="game__attrib">Photo : Drone Valais Production</p>
+    <p class="game__attrib game__attrib--3d">Relief et images © swisstopo</p>
+
+    <!-- HUD -->
+    <div class="hud" data-game-hud>
+      <div class="hud__top">
+        <div class="hud__count">
+          <span class="hud__k">Étapes</span>
+          <span class="num" data-game-count>0/{steps.length}</span>
+        </div>
+        <div class="hud__compass" title="Prochaine étape">
+          <span data-game-arrow>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2 19 20 12 16 5 20z" fill="currentColor"></path></svg>
+          </span>
+        </div>
+        <button type="button" class="hud__exit" data-game-exit>Quitter le vol <span aria-hidden="true">✕</span></button>
+      </div>
+
+      <nav class="hud__jumps" aria-label="Aller à une étape">
         <ol>
           {
-            worldLevels.map((l, i) => (
+            steps.map((s) => (
               <li>
-                <button type="button" data-world-level aria-current={i === 0 ? 'step' : 'false'}>
-                  <span class="num">{l.year}</span>
-                  <span class="world__lvl-label">{l.label}</span>
+                <button type="button" data-game-jump>
+                  <span class="num">{s.year}</span> {s.label}
                 </button>
               </li>
             ))
@@ -107,92 +100,128 @@ const worldLevels: Level[] = [
         </ol>
       </nav>
 
-      <div class="world__panels container">
+      <p class="hud__help">
+        <span class="hud__keys"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> pour voler</span>
+        <span><kbd>Espace</kbd> monter · <kbd>Maj</kbd> descendre</span>
+      </p>
+
+      <div class="hud__panels" aria-live="polite">
         {
-          worldLevels.map((l) => (
-            <article class="wpanel" data-world-panel>
-              <p class="wpanel__kicker">
-                <span class="num">{l.year}</span> · {l.label}
+          steps.map((s) => (
+            <article class="hpanel" id={`etape-${s.id}`} data-game-panel data-year={s.year} data-label={s.label} hidden>
+              <p class="hpanel__kicker">
+                <span class="num">{s.year}</span> · {s.label}
               </p>
-              <h2 class="wpanel__title">{l.title}</h2>
-              {l.text && <p class="wpanel__text">{l.text}</p>}
-              {l.items && (
-                <ul class="wpanel__list">
-                  {l.items.map((it) => (
+              <h2 class="hpanel__title">{s.title}</h2>
+              {s.text && <p class="hpanel__text">{s.text}</p>}
+              {s.items && (
+                <ul class="hpanel__list">
+                  {s.items.map((it) => (
                     <li>{it}</li>
                   ))}
                 </ul>
               )}
-              {l.links && (
-                <p class="wpanel__links">
-                  {l.links.map((lk) => (
-                    <a href={lk.href} target={lk.href.startsWith('http') ? '_blank' : undefined} rel={lk.href.startsWith('http') ? 'noopener' : undefined}>
-                      {lk.label}
-                    </a>
-                  ))}
+              {s.links && (
+                <p class="hpanel__links">
+                  {s.links.map((l) =>
+                    l.ext ? (
+                      <a href={l.href} target="_blank" rel="noopener">
+                        {l.label} ↗<span class="sr-only"> (nouvel onglet)</span>
+                      </a>
+                    ) : (
+                      <a href={l.href}>{l.label} →</a>
+                    ),
+                  )}
                 </p>
               )}
             </article>
           ))
         }
+        <article class="hpanel hpanel--done" data-game-done hidden>
+          <p class="hpanel__kicker">Vol terminé</p>
+          <h2 class="hpanel__title">Vous avez fait le tour.</h2>
+          <p class="hpanel__text">Un projet, un stage, une question ? Écrivez-moi.</p>
+          <p class="hpanel__links"><a href="/contact">Me contacter →</a></p>
+        </article>
       </div>
-      <p class="world__hint" aria-hidden="true">Faites défiler pour avancer · cliquez sur une maquette pour y aller</p>
+
+      <div class="pad" aria-hidden="true">
+        <div class="pad__stick" data-game-stick><span class="pad__knob" data-game-knob></span></div>
+        <div class="pad__lift">
+          <button type="button" tabindex="-1" data-game-lift="1">▲</button>
+          <button type="button" tabindex="-1" data-game-lift="-1">▼</button>
+        </div>
+      </div>
     </div>
   </section>
 
-  <div class="fallback" data-fallback>
-  <!-- 2019 · L'apprentissage -->
-  <div data-chapter data-year="2019" data-label="Apprentissage">
-    <YearBreak year="2019" text={`Je commence un apprentissage de dessinateur en génie civil chez ${apprentissage.company}, à ${apprentissage.place}.`} />
+  <!-- Version classique -->
+  <section class="sec" id="parcours">
+    <div class="container grid">
+      <div class="sec__head">
+        <p class="sec__kicker">En bref</p>
+        <h2 class="sec__title" data-split-lines>Mon parcours</h2>
+      </div>
+      <div class="sec__body">
+        <ol class="rows">
+          {
+            experiences.map((e) => (
+              <li data-reveal="row">
+                <span class="rows__date num">{e.period}</span>
+                <span class="rows__title">{e.role}</span>
+                <span class="rows__meta">{e.company}, {e.place}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <h3 class="two__title sub">Formation</h3>
+        <ol class="rows">
+          {
+            education.map((e) => (
+              <li data-reveal="row">
+                <span class="rows__date num">{e.period}</span>
+                <span class="rows__title">{e.title}</span>
+                <span class="rows__meta">{e.school}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="more"><a href="/parcours">Le parcours en détail →</a></p>
+      </div>
+    </div>
+  </section>
 
-    <section class="scene" data-scene="draw" aria-label="Le dessin">
-      <div class="scene__pin" data-scene-pin>
-        <div class="scene__grid container">
-          <div class="scene__text">
-            <p class="scene__kicker">{apprentissage.period}</p>
-            <h2 class="scene__title">J’apprends à dessiner des ouvrages.</h2>
-            <ul class="scene__list">
-              {apprentissage.tasks.map((t) => <li data-scene-item>{t}</li>)}
-            </ul>
-          </div>
-          <div class="scene__art" data-scene-art>
-            <CrossSection />
-          </div>
+  <section class="sec">
+    <div class="container grid">
+      <div class="sec__head">
+        <p class="sec__kicker">Aujourd’hui</p>
+        <h2 class="sec__title" data-split-lines>Qui je suis</h2>
+      </div>
+      <div class="sec__body who">
+        <div class="who__media"><Portrait sizes="(min-width: 1024px) 22vw, 60vw" /></div>
+        <div class="who__text">
+          <p class="lead" data-split-lines>{profile.lead}</p>
+          <dl class="facts" data-reveal="stagger">
+            {
+              profile.facts.map((f) => (
+                <div>
+                  <dt>{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="scene" data-scene="stake" aria-label="Le terrain">
-      <div class="scene__pin" data-scene-pin>
-        <div class="scene__grid container">
-          <div class="scene__text">
-            <p class="scene__kicker">Sur le terrain</p>
-            <h2 class="scene__title">Relevés et implantations.</h2>
-            <p class="scene__p" data-scene-item>
-              Un plan sert à construire. Sur le chantier, on reporte ses points au sol, coordonnée par coordonnée.
-            </p>
-          </div>
-          <div class="scene__art scene__art--narrow" data-scene-art>
-            <Stakeout />
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- 2021 · Drone Valais Production -->
-  <div class="dark" data-chapter data-year="2021" data-label="Drone Valais Production">
-    <YearBreak year="2021" text="Je co-fonde Drone Valais Production." dark />
-    <Film
-      name="drone-1"
-      label="Prises de vues au drone en Valais, Drone Valais Production"
-      kicker="Drone Valais Production"
-      title="Prises de vues, montage et post-production."
-    />
+  <div class="dark">
     <section class="dvp">
       <div class="container dvp__grid">
         <div class="dvp__head">
           <img class="dvp__logo" src={dvpLogo.src} width="72" height="72" alt="" />
+          <p class="dvp__k">Depuis {dvp.period.split('—')[0].trim()}</p>
           <h2 class="dvp__title" data-split-lines>{dvp.role}.</h2>
           <ul class="dvp__tasks">
             {dvp.tasks.map((t) => <li data-reveal="row">{t}</li>)}
@@ -209,539 +238,550 @@ const worldLevels: Level[] = [
     </section>
   </div>
 
-  <!-- 2023 · Dessinateur -->
-  <div data-chapter data-year="2023" data-label="Dessinateur">
-    <YearBreak year="2023" text={`CFC en poche. Je reste chez ${dessinateur.company} comme dessinateur.`} />
-    <section class="sec">
-      <div class="container grid">
-        <div class="sec__head">
-          <p class="sec__kicker">{dessinateur.period}</p>
-          <h2 class="sec__title" data-split-lines>{dessinateur.role}</h2>
-        </div>
-        <div class="sec__body two">
-          <ul class="rows">
-            {
-              dessinateur.tasks.map((t) => (
-                <li data-reveal="row">
-                  <span class="rows__title">{t}</span>
-                </li>
-              ))
-            }
-          </ul>
-          <div>
-            <p class="two__title">{ete.role}, {ete.period.toLowerCase()}</p>
-            <ul class="rows">
-              {
-                ete.tasks.map((t) => (
-                  <li data-reveal="row">
-                    <span class="rows__title">{t}</span>
-                  </li>
-                ))
-              }
-            </ul>
-          </div>
-        </div>
+  <section class="sec">
+    <div class="container grid">
+      <div class="sec__head">
+        <p class="sec__kicker">Au quotidien</p>
+        <h2 class="sec__title" data-split-lines>Mes outils</h2>
       </div>
-    </section>
-  </div>
-
-  <!-- 2024 · Genève -->
-  <div data-chapter data-year="2024" data-label="HEPIA, Genève">
-    <YearBreak year="2024" text="Je pars étudier le génie civil à l’HEPIA, à Genève." />
-    <section class="scene" data-scene="map" aria-label="De Sion à Genève">
-      <div class="scene__pin" data-scene-pin>
-        <div class="scene__grid container">
-          <div class="scene__text">
-            <p class="scene__kicker">Sion → Genève</p>
-            <h2 class="scene__title">Bachelor HES-SO en génie civil.</h2>
-            <ul class="scene__list">
-              {
-                education.map((e) => (
-                  <li data-scene-item>
-                    <span class="num soft">{e.period}</span> {e.title}, {e.school}
-                  </li>
-                ))
-              }
-            </ul>
-          </div>
-          <div class="scene__art" data-scene-art>
-            <SwissRoute />
-          </div>
-        </div>
+      <div class="sec__body tools">
+        {
+          tools.map((grp) => (
+            <div>
+              <h3 class="two__title">{grp.group}</h3>
+              <ul class="tools__list" data-reveal="stagger">
+                {grp.items.map((t) => (
+                  <ToolLogo tool={t} />
+                ))}
+              </ul>
+            </div>
+          ))
+        }
       </div>
-    </section>
-  </div>
-
-  </div>
-
-  <!-- Aujourd'hui -->
-  <div data-chapter data-year="2026" data-label="Aujourd’hui">
-    <section class="sec">
-      <div class="container grid">
-        <div class="sec__head">
-          <p class="sec__kicker">Aujourd’hui</p>
-          <h2 class="sec__title" data-split-lines>Qui je suis</h2>
-        </div>
-        <div class="sec__body who">
-          <div class="who__media"><Portrait sizes="(min-width: 1024px) 22vw, 60vw" /></div>
-          <div class="who__text">
-            <p class="lead" data-split-lines>{profile.lead}</p>
-            <dl class="facts" data-reveal="stagger">
-              {
-                profile.facts.map((f) => (
-                  <div>
-                    <dt>{f.label}</dt>
-                    <dd>{f.value}</dd>
-                  </div>
-                ))
-              }
-            </dl>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec">
-      <div class="container grid">
-        <div class="sec__head">
-          <p class="sec__kicker">Au quotidien</p>
-          <h2 class="sec__title" data-split-lines>Mes outils</h2>
-        </div>
-        <div class="sec__body tools">
-          {
-            tools.map((grp) => (
-              <div>
-                <h3 class="two__title">{grp.group}</h3>
-                <ul class="tools__list" data-reveal="stagger">
-                  {grp.items.map((t) => (
-                    <ToolLogo tool={t} />
-                  ))}
-                </ul>
-              </div>
-            ))
-          }
-        </div>
-      </div>
-    </section>
-
-    <section class="sec">
-      <div class="container grid">
-        <div class="sec__head">
-          <p class="sec__kicker">En parallèle</p>
-          <h2 class="sec__title" data-split-lines>Mes projets</h2>
-        </div>
-        <div class="sec__body">
-          <ProjectList />
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- 2027 -->
-  <div data-fallback data-chapter data-year="2027" data-label="La suite">
-    <YearBreak year="2027" text="Je termine mon Bachelor en génie civil." />
-    <div class="container end">
-      <a class="cta" href="/contact">Me contacter <span aria-hidden="true">→</span></a>
     </div>
+  </section>
+
+  <section class="sec">
+    <div class="container grid">
+      <div class="sec__head">
+        <p class="sec__kicker">En parallèle</p>
+        <h2 class="sec__title" data-split-lines>Mes projets</h2>
+      </div>
+      <div class="sec__body">
+        <ProjectList />
+      </div>
+    </div>
+  </section>
+
+  <div class="container end">
+    <p class="end__text">2027 : je termine mon Bachelor en génie civil.</p>
+    <a class="cta" href="/contact">Me contacter <span aria-hidden="true">→</span></a>
   </div>
 </Base>
 
 <style>
-  /* ---------- Ouverture ---------- */
-  .op__stage {
+  /* ---------- Le jeu ---------- */
+  .game {
     position: relative;
     height: 100svh;
-    min-height: 34rem;
+    min-height: 36rem;
     overflow: hidden;
     color: #fff;
     background: #1b1d20;
+    isolation: isolate;
   }
-  .op__media,
-  .op__canvas {
+  .game__photo,
+  .game__canvas,
+  .game__shade {
     position: absolute;
     inset: 0;
   }
-  .op__media :global(img) {
+  .game__photo :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: 40% 50%;
-    will-change: transform;
   }
-  .op__canvas {
+  .game__canvas {
     display: none;
     width: 100%;
     height: 100%;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    touch-action: none;
   }
-  :global(.op.is-3d) .op__canvas {
+  :global(html.has-world) .game__canvas {
     display: block;
   }
-  :global(.op.is-3d) .op__media,
-  :global(.op.is-3d) .op__credit {
-    display: none;
+  :global(.game.is-sky) .game__canvas,
+  :global(.game.is-flying) .game__canvas {
+    opacity: 1;
   }
-  .op__shade {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.05) 55%, rgb(0 0 0 / 0.25));
+  .game__shade {
+    background: linear-gradient(to top, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.04) 55%, rgb(0 0 0 / 0.22));
+    pointer-events: none;
+    transition: opacity 0.6s;
   }
-  .op__intro {
+  .game__intro {
     position: absolute;
-    inset: auto 0 clamp(4.5rem, 12vh, 8rem);
+    inset: auto 0 clamp(4rem, 11vh, 7.5rem);
     z-index: 2;
+    transition:
+      opacity 0.6s,
+      transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
-  .op__kicker {
+  .game__kicker {
     opacity: 0.85;
     margin-bottom: 1rem;
   }
-  .op__title {
+  .game__title {
     font-size: clamp(3.25rem, 1.6rem + 7vw, 9.5rem);
     letter-spacing: -0.045em;
     line-height: 0.95;
   }
-  .op__sub {
+  .game__sub {
     margin-top: 1.25rem;
     font-size: var(--fs-lead);
     line-height: 1.3;
     max-width: 30ch;
   }
-  .op__caps {
-    position: absolute;
-    inset: auto 0 clamp(4.5rem, 12vh, 8rem);
-    z-index: 2;
-  }
-  .op__cap {
-    position: absolute;
-    bottom: 0;
-    visibility: hidden;
-    font-size: clamp(3rem, 1.5rem + 7vw, 9rem);
-    font-weight: 500;
-    letter-spacing: -0.045em;
-    line-height: 0.95;
-  }
-  .op__cap--end {
-    font-size: var(--fs-h2);
-    letter-spacing: -0.025em;
-    line-height: 1.15;
-  }
-  .op__cap--end span {
-    opacity: 0.8;
-  }
-  .op__hint {
-    position: absolute;
-    right: var(--gutter);
-    bottom: clamp(4.5rem, 12vh, 8rem);
-    z-index: 2;
+  .game__actions {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
     gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .game__note {
+    margin-top: 1rem;
     font-size: var(--fs-small);
-    opacity: 0.85;
-  }
-  @media (max-width: 767px) {
-    .op__hint {
-      display: none;
-    }
-  }
-  .op__hint span {
-    width: 1px;
-    height: 2.5rem;
-    background: currentColor;
-    transform-origin: top;
-    animation: hint 2.2s var(--ease-io) infinite;
-  }
-  @keyframes hint {
-    0% {
-      transform: scaleY(0);
-    }
-    50% {
-      transform: scaleY(1);
-      transform-origin: top;
-    }
-    51% {
-      transform-origin: bottom;
-    }
-    100% {
-      transform: scaleY(0);
-      transform-origin: bottom;
-    }
-  }
-  .op__credit,
-  .op__attrib {
-    position: absolute;
-    right: var(--gutter);
-    bottom: 0.9rem;
-    z-index: 2;
-    font-size: 0.6875rem;
     opacity: 0.75;
   }
-  .op__attrib {
+  :global(html:not(.has-world)) .game__start,
+  :global(html:not(.has-world)) .game__note {
     display: none;
+  }
+  .btn {
+    display: inline-flex;
     align-items: center;
     gap: 0.6rem;
+    padding: 0.95rem 1.5rem;
+    border-radius: 999px;
+    font-weight: 500;
+    transition:
+      background-color 0.3s,
+      color 0.3s,
+      transform 0.3s;
   }
-  :global(.op.is-3d) .op__attrib {
-    display: flex;
+  .btn--solid {
+    background: #fff;
+    color: var(--c-ink);
   }
-  .op__glogo :global(svg) {
-    height: 14px;
-    width: auto;
+  .btn--solid:hover {
+    background: var(--accent);
+    color: #fff;
   }
-  .op__wipe {
+  .btn--ghost {
+    border: 1px solid rgb(255 255 255 / 0.5);
+    color: #fff;
+  }
+  .btn--ghost:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+  .btn__ico {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-left: -0.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn--solid:hover .btn__ico {
+    background: #fff;
+    color: var(--accent);
+  }
+  .game__attrib {
+    position: absolute;
+    right: 1rem;
+    bottom: 0.75rem;
+    z-index: 2;
+    font-size: 0.7rem;
+    opacity: 0.7;
+  }
+  .game__attrib--3d,
+  :global(.game.is-sky) .game__attrib:not(.game__attrib--3d) {
+    display: none;
+  }
+  :global(.game.is-sky) .game__attrib--3d {
+    display: block;
+  }
+  :global(.game.is-playing) .game__attrib--3d {
+    display: none;
+  }
+  .game__caps {
     position: absolute;
     inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
     z-index: 3;
-    background: var(--bg);
-    clip-path: circle(0% at 50% 50%);
   }
-  .op__ring {
+  .game__cap {
+    grid-area: 1 / 1;
+    font-size: clamp(2.25rem, 1rem + 5vw, 6rem);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    text-shadow: 0 2px 30px rgb(0 0 0 / 0.35);
+    opacity: 0;
+    transform: translateY(1rem);
+    transition:
+      opacity 0.7s,
+      transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .game__cap:global(.is-on) {
+    opacity: 1;
+    transform: none;
+  }
+  .game__wipe {
     position: absolute;
     left: 50%;
     top: 50%;
-    z-index: 3;
-    width: 40vmax;
-    aspect-ratio: 1;
-    margin: -20vmax 0 0 -20vmax;
-    border: 1.5px solid #fff;
+    width: 300vmax;
+    height: 300vmax;
+    margin: -150vmax 0 0 -150vmax;
     border-radius: 50%;
-    opacity: 0;
-    transform: scale(0.2);
-    box-shadow: 0 0 60px rgb(255 255 255 / 0.35), inset 0 0 60px rgb(255 255 255 / 0.25);
+    background: var(--c-paper);
+    transform: scale(0);
+    pointer-events: none;
+    z-index: 4;
   }
 
-  /* ---------- Monde 3D ---------- */
-  .world {
-    display: none;
+  /* En vol */
+  :global(.game.is-flying) .game__intro {
+    opacity: 0;
+    transform: translateY(2rem);
+    pointer-events: none;
   }
-  :global(html.has-world) .world {
-    display: block;
+  :global(.game.is-flying) .game__shade,
+  :global(.game.is-playing) .game__photo {
+    opacity: 0;
   }
-  :global(html.has-world) [data-fallback] {
-    display: none;
-  }
-  .world__stage {
-    position: relative;
-    height: 100svh;
-    overflow: hidden;
-    background: var(--bg);
-  }
-  .world__canvas {
-    position: absolute;
+  :global(.game.is-playing) {
+    position: fixed;
     inset: 0;
-    width: 100%;
-    height: 100%;
+    z-index: 800;
+    height: auto;
+    min-height: 0;
+    color: var(--fg);
+    background: var(--c-paper);
   }
-  .world__bar {
-    position: absolute;
-    top: var(--header-h);
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: var(--line);
-    z-index: 2;
+  :global(html.game-lock),
+  :global(html.game-lock body) {
+    overflow: hidden;
   }
-  .world__bar span {
+
+  /* ---------- HUD ---------- */
+  .hud {
+    display: none;
+  }
+  :global(.game.is-playing) .hud {
     display: block;
-    height: 100%;
-    background: var(--accent);
-    transform-origin: left;
-    transform: scaleX(0);
   }
-  .world__levels {
+  .hud__top {
     position: absolute;
-    z-index: 2;
-    right: var(--gutter);
-    top: 50%;
-    transform: translateY(-50%);
-  }
-  .world__levels ol {
-    display: grid;
-    gap: 0.25rem;
-  }
-  .world__levels button {
+    top: 1rem;
+    left: 1rem;
+    right: 1rem;
     display: flex;
     align-items: center;
+    gap: 0.75rem;
+    z-index: 5;
+  }
+  .hud__count,
+  .hud__compass,
+  .hud__exit,
+  .hud__jumps,
+  .hud__help,
+  .hpanel {
+    background: rgb(255 255 255 / 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+    box-shadow: 0 8px 30px rgb(18 18 17 / 0.08);
+  }
+  .hud__count {
+    display: flex;
+    align-items: baseline;
     gap: 0.6rem;
-    width: 100%;
-    padding: 0.4rem 0.75rem;
+    padding: 0.6rem 1rem;
     border-radius: 999px;
-    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .hud__k {
+    font-size: var(--fs-small);
     color: var(--fg-soft);
-    background: rgb(244 244 241 / 0.7);
-    transition: background-color 0.3s, color 0.3s;
   }
-  .world__levels button .num {
-    font-weight: 600;
-    min-width: 2.6em;
+  .hud__compass {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    color: var(--accent);
   }
-  .world__levels button:hover {
-    color: var(--fg);
+  .hud__compass span {
+    display: grid;
+    transition: transform 0.2s linear;
   }
-  .world__levels button[aria-current='step'] {
+  :global(.game.is-done) .hud__compass {
+    visibility: hidden;
+  }
+  .hud__exit {
+    margin-left: auto;
+    padding: 0.7rem 1.1rem;
+    border-radius: 999px;
+    font-weight: 500;
+  }
+  .hud__exit:hover {
     background: var(--fg);
     color: var(--bg);
   }
-  .world__panels {
+  .hud__jumps {
     position: absolute;
-    inset: auto 0 clamp(1.5rem, 6vh, 4rem);
-    z-index: 2;
-    pointer-events: none;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    padding: 0.4rem;
+    border-radius: 14px;
   }
-  .wpanel {
+  .hud__jumps button {
+    display: flex;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.45rem 0.7rem;
+    border-radius: 9px;
+    font-size: var(--fs-small);
+    text-align: left;
+    color: var(--fg-soft);
+  }
+  .hud__jumps button:hover {
+    background: var(--bg-2);
+    color: var(--fg);
+  }
+  .hud__jumps button .num {
+    min-width: 2.6rem;
+    color: var(--fg-soft);
+  }
+  .hud__jumps button:global(.is-seen) {
+    color: var(--fg);
+  }
+  .hud__jumps button:global(.is-seen) .num {
+    color: var(--accent);
+  }
+  .hud__help {
     position: absolute;
-    left: var(--gutter);
-    bottom: 0;
-    width: min(26rem, calc(100% - 2 * var(--gutter)));
+    left: 50%;
+    bottom: 1rem;
+    transform: translateX(-50%);
+    z-index: 5;
+    display: flex;
+    gap: 1rem;
+    padding: 0.55rem 1rem;
+    border-radius: 999px;
+    font-size: var(--fs-small);
+    color: var(--fg-soft);
+    white-space: nowrap;
+  }
+  kbd {
+    display: inline-block;
+    min-width: 1.5em;
+    padding: 0 0.3em;
+    margin-inline: 0.1em;
+    border: 1px solid var(--line-strong, var(--line));
+    border-radius: 5px;
+    font: inherit;
+    font-size: 0.85em;
+    text-align: center;
+    color: var(--fg);
+    background: #fff;
+  }
+  .hud__panels {
+    position: absolute;
+    right: 1rem;
+    top: 5rem;
+    z-index: 5;
+    width: min(26rem, calc(100% - 2rem));
+  }
+  .hpanel {
     padding: 1.4rem 1.5rem;
-    background: rgb(255 255 255 / 0.94);
-    border: 1px solid var(--line);
-    box-shadow: 0 20px 50px rgb(0 0 0 / 0.08);
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(16px);
-    transition: opacity 0.5s var(--ease-out), transform 0.6s var(--ease-out), visibility 0s 0.5s;
-    pointer-events: auto;
+    border-radius: 16px;
+    animation: panel-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
-  .wpanel.is-on {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    transition: opacity 0.5s var(--ease-out), transform 0.6s var(--ease-out), visibility 0s;
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
   }
-  .wpanel__kicker {
+  .hpanel--done {
+    margin-top: 0.75rem;
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .hpanel__kicker {
     font-size: var(--fs-small);
     color: var(--accent);
     font-weight: 500;
+    margin-bottom: 0.6rem;
   }
-  .wpanel__title {
-    margin-top: 0.5rem;
-    font-size: var(--fs-h3);
+  .hpanel__title {
+    font-size: 1.35rem;
     line-height: 1.2;
+    letter-spacing: -0.02em;
   }
-  .wpanel__text {
+  .hpanel__text {
     margin-top: 0.75rem;
     color: var(--fg-soft);
-    font-size: var(--fs-small);
   }
-  .wpanel__list {
-    margin-top: 0.9rem;
+  .hpanel--done .hpanel__text {
+    color: rgb(244 244 241 / 0.7);
+  }
+  .hpanel__list {
+    margin-top: 0.85rem;
     border-top: 1px solid var(--line);
     font-size: var(--fs-small);
   }
-  .wpanel__list li {
+  .hpanel__list li {
     padding-block: 0.5rem;
     border-bottom: 1px solid var(--line);
   }
-  .wpanel__links {
+  .hpanel__links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
+    gap: 0.4rem 1.2rem;
     margin-top: 1rem;
     font-weight: 500;
+  }
+  .hpanel__links a {
     color: var(--accent);
   }
-  .world__hint {
-    position: absolute;
-    z-index: 2;
-    right: var(--gutter);
-    bottom: 1rem;
-    font-size: 0.75rem;
-    color: var(--fg-soft);
+  .hpanel--done .hpanel__links a {
+    color: #8fb0ff;
   }
-  @media (max-width: 899px) {
-    .world__levels {
-      top: auto;
-      bottom: auto;
-      left: 0;
-      right: 0;
-      top: calc(var(--header-h) + 0.75rem);
-      transform: none;
-      overflow-x: auto;
-      padding-inline: var(--gutter);
-      scrollbar-width: none;
-    }
-    .world__levels ol {
-      display: flex;
-      gap: 0.35rem;
-    }
-    .world__lvl-label {
-      display: none;
-    }
-    .world__levels button {
-      padding: 0.35rem 0.6rem;
-    }
-    .world__hint {
-      display: none;
-    }
-    .wpanel {
-      padding: 1rem 1.1rem;
-    }
-    .wpanel__list li:nth-child(n + 3) {
-      display: none;
-    }
-  }
-  :global(html.reduced-motion) .op__caps,
-  :global(html.reduced-motion) .op__hint,
-  :global(html:not(.js)) .op__caps {
+
+  /* Commandes tactiles */
+  .pad {
     display: none;
   }
-
-  /* ---------- Scènes épinglées ---------- */
-  .scene {
-    overflow: clip;
-  }
-  .scene__pin {
-    min-height: 100svh;
-    display: grid;
-    align-items: center;
-    padding-block: calc(var(--header-h) + 2rem) 2rem;
-  }
-  .scene__grid {
-    display: grid;
-    gap: 2rem;
-    align-items: center;
-  }
-  @media (min-width: 1024px) {
-    .scene__grid {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-      gap: 4rem;
+  @media (hover: none) and (pointer: coarse) {
+    .pad {
+      position: absolute;
+      inset: auto 1.25rem calc(1.25rem + env(safe-area-inset-bottom)) 1.25rem;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+    .pad > * {
+      pointer-events: auto;
+    }
+    .pad__stick {
+      position: relative;
+      width: 7.5rem;
+      height: 7.5rem;
+      border-radius: 50%;
+      background: rgb(18 18 17 / 0.08);
+      border: 1px solid var(--line);
+      touch-action: none;
+    }
+    .pad__knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 3.25rem;
+      height: 3.25rem;
+      margin: -1.625rem 0 0 -1.625rem;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 6px 18px rgb(31 79 216 / 0.35);
+    }
+    .pad__lift {
+      display: grid;
+      gap: 0.6rem;
+    }
+    .pad__lift button {
+      width: 3.5rem;
+      height: 3.5rem;
+      border-radius: 50%;
+      background: rgb(255 255 255 / 0.92);
+      border: 1px solid var(--line);
+      font-size: 1.1rem;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .hud__help,
+    .hud__jumps {
+      display: none;
     }
   }
-  .scene__kicker {
-    color: var(--fg-soft);
-    margin-bottom: 0.75rem;
+  @media (max-width: 899px) {
+    .hud__jumps {
+      display: none;
+    }
+    .hud__panels {
+      top: 4.25rem;
+      left: 1rem;
+      right: 1rem;
+      width: auto;
+      max-height: 40svh;
+      overflow: auto;
+      border-radius: 14px;
+    }
+    .hpanel {
+      padding: 0.9rem 1.1rem;
+      border-radius: 14px;
+    }
+    .hpanel__title {
+      font-size: 1.05rem;
+    }
+    .hpanel__list,
+    .hpanel__text {
+      font-size: 0.85rem;
+    }
+    .hpanel__list li {
+      padding-block: 0.35rem;
+    }
   }
-  .scene__title {
-    font-size: var(--fs-h2);
+
+  /* ---------- Version classique ---------- */
+  .sub {
+    margin-top: 3rem;
   }
-  .scene__list {
-    margin-top: 1.75rem;
+  .more {
+    margin-top: 1.5rem;
+    font-weight: 500;
+  }
+  .more a {
+    color: var(--accent);
+  }
+  .end {
+    padding-block: var(--section);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 3rem;
+    align-items: center;
+    justify-content: space-between;
     border-top: 1px solid var(--line);
   }
-  .scene__list li {
-    padding-block: 0.8rem;
-    border-bottom: 1px solid var(--line);
-    font-size: var(--fs-small);
+  .end__text {
+    font-size: var(--fs-h3, 1.6rem);
+    letter-spacing: -0.02em;
+    max-width: 24ch;
   }
-  .scene__p {
-    margin-top: 1.5rem;
-    color: var(--fg-soft);
-    max-width: 34ch;
-  }
-  .scene__art {
-    transform-origin: 50% 50%;
-  }
-  .scene__art--narrow {
-    max-width: 44rem;
-    justify-self: center;
-    width: 100%;
-  }
-  @media (max-width: 1023px) {
-    .scene__art--narrow {
-      max-width: 30rem;
-    }
-  }
-
   /* ---------- Chapitre sombre ---------- */
   .dark {
     background: var(--c-ink);
@@ -858,10 +898,6 @@ const worldLevels: Level[] = [
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
     gap: 0.5rem;
-  }
-  .end {
-    padding-bottom: var(--section);
-    margin-top: calc(var(--section) * -0.6);
   }
   .cta {
     display: inline-flex;

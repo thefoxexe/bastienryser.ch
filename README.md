@@ -39,18 +39,17 @@ vercel domains add bastienryser.ch
 ```
 
 
-## Survol 3D de Sion (Google)
+## Le jeu d’accueil (relief swisstopo)
 
-L’accueil s’ouvre sur un survol 3D du Valais jusqu’à Sion (Google Photorealistic 3D Tiles).
-Sans clé, une version statique s’affiche à la place.
+L’accueil s’ouvre sur Sion vu du ciel, en 3D. « Lancer le vol » descend sur la ville,
+puis on entre dans la « bulle » et on pilote un drone d’une étape du parcours à l’autre.
 
-1. Google Cloud Console → créer un projet → activer **Map Tiles API** (facturation requise, quota gratuit mensuel).
-2. Créer une clé API, la **restreindre** à l’API Map Tiles et aux référents `bastienryser.ch/*` et `*.vercel.app/*`.
-3. Définir un plafond de requêtes / une alerte de budget.
-4. En local : copier `.env.example` en `.env` et remplir `PUBLIC_GOOGLE_MAPS_KEY`.
-5. Sur Vercel : Settings → Environment Variables → `PUBLIC_GOOGLE_MAPS_KEY`, puis redéployer.
-
-Le logo Google et les attributions s’affichent automatiquement (obligatoire selon les conditions de Google).
+- Relief : swissALTI3D (`3d.geo.admin.ch`), images : SWISSIMAGE (`wmts.geo.admin.ch`).
+  Données ouvertes de swisstopo, **aucune clé ni compte nécessaires**. Attribution « © swisstopo » affichée.
+- Code : `src/scripts/game/` (`sky.ts` le ciel, `bubble.ts` le monde et le drone, `stations.ts` les maquettes, `index.ts` l’enchaînement).
+- Sans WebGL matériel (ou si le navigateur l’émule en logiciel), la photo reste affichée et le jeu ne se lance pas.
+  Forcer le jeu pour un test : ajouter `?world` à l’URL.
+- Commandes : flèches ou ZQSD/WASD, Espace pour monter, Maj pour descendre, Échap pour quitter. Joystick sur mobile.
 
 ## Logos des projets
 

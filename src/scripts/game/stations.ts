@@ -1,17 +1,12 @@
 /**
- * « La bulle » : une maquette blanche en 3D que l'on traverse au scroll.
- * Une étape par chapitre ; la caméra descend du ciel puis suit un rail.
- * Les objets sont construits en code (primitives three.js), style maquette d'architecte.
+ * Les maquettes des étapes (style maquette blanche d'architecte), construites en primitives three.js.
  */
 import * as THREE from 'three';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { getLenis } from '../lenis';
 import webalpUrl from '../../assets/logos/webalp.png?url';
 import cantiaUrl from '../../assets/logos/cantia.png?url';
 import dvpUrl from '../../assets/logos/drone-valais-production.png?url';
 
-const C = {
+export const C = {
   paper: 0xf4f4f1,
   white: 0xf7f6f2,
   model: 0xeceae4,
@@ -20,40 +15,39 @@ const C = {
   soft: 0x9a9a94,
 };
 
-const STEP = 18;
 
-const mat = {
+export const mat = {
   white: new THREE.MeshStandardMaterial({ color: C.white, roughness: 0.92 }),
   model: new THREE.MeshStandardMaterial({ color: C.model, roughness: 0.95 }),
   ink: new THREE.MeshStandardMaterial({ color: C.ink, roughness: 0.6 }),
   blue: new THREE.MeshStandardMaterial({ color: C.blue, roughness: 0.5 }),
   glass: new THREE.MeshStandardMaterial({ color: 0xdfe6f5, roughness: 0.2, metalness: 0.1 }),
 };
-const lineBlue = new THREE.LineBasicMaterial({ color: C.blue });
+export const lineBlue = new THREE.LineBasicMaterial({ color: C.blue });
 const lineInk = new THREE.LineBasicMaterial({ color: C.ink, transparent: true, opacity: 0.55 });
 
-function box(w: number, h: number, d: number, m: THREE.Material = mat.white) {
+export function box(w: number, h: number, d: number, m: THREE.Material = mat.white) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   return mesh;
 }
-function cyl(rt: number, rb: number, h: number, m: THREE.Material = mat.white, seg = 24) {
+export function cyl(rt: number, rb: number, h: number, m: THREE.Material = mat.white, seg = 24) {
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   return mesh;
 }
-function at<T extends THREE.Object3D>(o: T, x: number, y: number, z: number) {
+export function at<T extends THREE.Object3D>(o: T, x: number, y: number, z: number) {
   o.position.set(x, y, z);
   return o;
 }
-function polyline(points: [number, number, number][], m: THREE.LineBasicMaterial = lineInk) {
+export function polyline(points: [number, number, number][], m: THREE.LineBasicMaterial = lineInk) {
   return new THREE.Line(new THREE.BufferGeometry().setFromPoints(points.map((p) => new THREE.Vector3(...p))), m);
 }
 
 /** Socle rond de chaque étape (plaque de maquette). */
-function plinth(r = 6.5) {
+export function plinth(r = 6.5) {
   const g = new THREE.Group();
   const base = cyl(r, r, 0.6, mat.model, 64);
   base.position.y = -0.3;
@@ -70,7 +64,7 @@ function plinth(r = 6.5) {
 // ---------------------------------------------------------------------------
 
 /** 00 · Sion : maquette topographique en couches, Valère et Tourbillon. */
-function stationSion() {
+export function stationSion() {
   const g = new THREE.Group();
   g.add(plinth(7));
   const hill = (cx: number, cz: number, r: number, layers: number, top = 0.32) => {
@@ -119,7 +113,7 @@ function stationSion() {
 }
 
 /** 01 · Apprentissage : table à dessin et tronçon de route extrudé depuis le profil en travers. */
-function stationDessin() {
+export function stationDessin() {
   const g = new THREE.Group();
   g.add(plinth());
   // Table à dessin inclinée
@@ -199,7 +193,7 @@ function stationDessin() {
 }
 
 /** 02 · Terrain : station totale sur trépied, piquets d'implantation, visée laser. */
-function stationTerrain() {
+export function stationTerrain() {
   const g = new THREE.Group();
   g.add(plinth());
   const tripod = new THREE.Group();
@@ -254,7 +248,7 @@ function stationTerrain() {
 }
 
 /** 03 · Drone : quadricoptère en vol stationnaire, cône de prise de vue. */
-function stationDrone() {
+export function stationDrone() {
   const g = new THREE.Group();
   g.add(plinth());
   // Petit paysage sous le drone
@@ -306,7 +300,7 @@ function stationDrone() {
 }
 
 /** 04 · Dessinateur : un chantier, fouille, mur et grue à tour qui pivote. */
-function stationChantier() {
+export function stationChantier() {
   const g = new THREE.Group();
   g.add(plinth());
   // Bâtiment en cours (dalles)
@@ -343,7 +337,7 @@ function stationChantier() {
 }
 
 /** 05 · HEPIA Genève : bâtiment d'école, façade rythmée. */
-function stationHepia() {
+export function stationHepia() {
   const g = new THREE.Group();
   g.add(plinth());
   const school = new THREE.Group();
@@ -365,7 +359,7 @@ function stationHepia() {
 }
 
 /** 06 · Projets : trois panneaux avec les logos. */
-function stationProjets() {
+export function stationProjets() {
   const g = new THREE.Group();
   g.add(plinth());
   const loader = new THREE.TextureLoader();
@@ -391,7 +385,7 @@ function stationProjets() {
 }
 
 /** 07 · 2027 : un pont dont le tablier se construit voussoir par voussoir. */
-function stationPont() {
+export function stationPont() {
   const g = new THREE.Group();
   g.add(plinth(7));
   // Vallée
@@ -436,205 +430,3 @@ function stationPont() {
 
 // ---------------------------------------------------------------------------
 
-export function webglOk() {
-  try {
-    const c = document.createElement('canvas');
-    const gl = c.getContext('webgl2');
-    if (!gl) return false;
-    if (new URLSearchParams(location.search).has('world')) return true;
-    const info = gl.getExtension('WEBGL_debug_renderer_info');
-    const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
-    return !/swiftshader|llvmpipe|software/i.test(name);
-  } catch {
-    return false;
-  }
-}
-
-export function initWorld() {
-  const section = document.querySelector<HTMLElement>('[data-world]');
-  if (!section) return;
-  const stage = section.querySelector<HTMLElement>('[data-world-stage]')!;
-  const canvas = section.querySelector<HTMLCanvasElement>('[data-world-canvas]')!;
-  const panels = Array.from(section.querySelectorAll<HTMLElement>('[data-world-panel]'));
-  const levels = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-world-level]'));
-  const bar = section.querySelector<HTMLElement>('[data-world-bar]');
-
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(C.paper);
-  scene.fog = new THREE.Fog(C.paper, 45, 120);
-
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 400);
-
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d6cc, 1.6));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.left = -14;
-  sun.shadow.camera.right = 14;
-  sun.shadow.camera.top = 14;
-  sun.shadow.camera.bottom = -14;
-  sun.shadow.camera.near = 1;
-  sun.shadow.camera.far = 60;
-  sun.shadow.bias = -0.0005;
-  sun.shadow.normalBias = 0.02;
-  scene.add(sun, sun.target);
-
-  // Sol infini léger
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.ShadowMaterial({ opacity: 0.12 }));
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -0.6;
-  ground.receiveShadow = true;
-  scene.add(ground);
-
-  const builders = [stationSion, stationDessin, stationTerrain, stationDrone, stationChantier, stationHepia, stationProjets, stationPont];
-  const stations = builders.map((b, i) => {
-    const s = b();
-    const z = i % 2 ? -3 : 3;
-    s.g.position.set(i * STEP, 0, z);
-    s.g.traverse((o) => (o.userData.station = i));
-    scene.add(s.g);
-    return { ...s, pos: new THREE.Vector3(i * STEP, 0, z) };
-  });
-  // Chemin pointillé reliant les étapes (comme un tracé)
-  const pathPts = stations.map((s) => s.pos.clone().setY(-0.58));
-  const pathCurve = new THREE.CatmullRomCurve3(pathPts);
-  const pathLine = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints(pathCurve.getPoints(400)),
-    new THREE.LineDashedMaterial({ color: C.blue, dashSize: 0.5, gapSize: 0.4 }),
-  );
-  pathLine.computeLineDistances();
-  scene.add(pathLine);
-
-  // Rails de caméra : point de vue et cible par étape
-  const N = stations.length;
-  const eye = stations.map((s, i) => s.pos.clone().add(new THREE.Vector3(8, 8, i % 2 ? -15.5 : 15.5)));
-  const look = stations.map((s) => s.pos.clone().add(new THREE.Vector3(0, 1.6, 0)));
-  const eyeCurve = new THREE.CatmullRomCurve3(eye, false, 'centripetal');
-  const lookCurve = new THREE.CatmullRomCurve3(look, false, 'centripetal');
-  const sky = stations[0].pos.clone().add(new THREE.Vector3(1, 42, 6));
-
-  // Progression : arrivée du ciel puis paliers (on s'arrête à chaque étape)
-  const state = { p: 0 };
-  const INTRO = 0.08;
-  const stationT = (p: number) => {
-    if (p < INTRO) return { t: 0, intro: p / INTRO };
-    const u = ((p - INTRO) / (1 - INTRO)) * (N - 1);
-    const i = Math.min(N - 2, Math.floor(u));
-    const f = u - i;
-    // palier 40 %, déplacement 60 %
-    const k = f < 0.4 ? 0 : gsap.parseEase('power2.inOut')((f - 0.4) / 0.6);
-    return { t: i + k, intro: 1 };
-  };
-
-  const mouse = new THREE.Vector2();
-  const parallax = new THREE.Vector2();
-  stage.addEventListener('pointermove', (e) => {
-    const r = stage.getBoundingClientRect();
-    mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-  });
-
-  const tmpEye = new THREE.Vector3();
-  const tmpLook = new THREE.Vector3();
-  let activeIdx = -1;
-  const place = (time: number) => {
-    const { t, intro } = stationT(state.p);
-    const u = t / (N - 1);
-    eyeCurve.getPoint(u, tmpEye);
-    lookCurve.getPoint(u, tmpLook);
-    if (intro < 1) {
-      const k = gsap.parseEase('power3.inOut')(intro);
-      tmpEye.lerpVectors(sky, eye[0], k);
-    }
-    parallax.lerp(mouse, 0.05);
-    tmpEye.x += parallax.x * 1.2;
-    tmpEye.y += parallax.y * 0.8;
-    camera.position.copy(tmpEye);
-    camera.lookAt(tmpLook);
-    sun.position.copy(tmpLook).add(new THREE.Vector3(-10, 22, 12));
-    sun.target.position.copy(tmpLook);
-
-    stations.forEach((s, i) => s.update(time, t - i));
-
-    const idx = Math.round(t);
-    const near = Math.abs(t - idx) < 0.22 && intro >= 1;
-    panels.forEach((pnl, i) => pnl.classList.toggle('is-on', near && i === idx));
-    if (idx !== activeIdx) {
-      activeIdx = idx;
-      levels.forEach((l, i) => l.setAttribute('aria-current', i === idx ? 'step' : 'false'));
-    }
-    if (bar) bar.style.transform = `scaleX(${state.p})`;
-  };
-
-  const resize = () => {
-    const w = stage.clientWidth;
-    const h = stage.clientHeight;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.fov = w < 700 ? 50 : 38;
-    camera.updateProjectionMatrix();
-  };
-  window.addEventListener('resize', resize);
-  resize();
-
-  // Survol / clic sur un objet : on rejoint son étape
-  const ray = new THREE.Raycaster();
-  let hover = -1;
-  const pick = () => {
-    ray.setFromCamera(mouse, camera);
-    const hit = ray.intersectObjects(stations.map((s) => s.g), true)[0];
-    return hit ? (hit.object.userData.station as number) : -1;
-  };
-
-  const st = ScrollTrigger.create({
-    trigger: stage,
-    start: 'top top',
-    end: '+=900%',
-    pin: true,
-    scrub: 1.2,
-    anticipatePin: 1,
-    onUpdate: (self) => gsap.to(state, { p: self.progress, duration: 0.6, ease: 'power2.out', overwrite: true }),
-  });
-  const goTo = (i: number) => {
-    const p = INTRO + (i / (N - 1)) * (1 - INTRO);
-    const y = st.start + (st.end - st.start) * p;
-    const lenis = getLenis();
-    lenis ? lenis.scrollTo(y, { duration: 1.6 }) : window.scrollTo({ top: y, behavior: 'smooth' });
-  };
-  levels.forEach((l, i) => l.addEventListener('click', () => goTo(i)));
-  stage.addEventListener('click', (e) => {
-    if ((e.target as HTMLElement).closest('a, button')) return;
-    const i = pick();
-    if (i >= 0) goTo(i);
-  });
-
-  const clock = new THREE.Clock();
-  let frame = 0;
-  const render = () => {
-    const time = clock.getElapsedTime();
-    place(time);
-    if (++frame % 6 === 0) {
-      hover = pick();
-      stage.style.cursor = hover >= 0 ? 'pointer' : '';
-    }
-    renderer.render(scene, camera);
-  };
-  let running = false;
-  new IntersectionObserver(([e]) => {
-    if (e.isIntersecting && !running) {
-      running = true;
-      gsap.ticker.add(render);
-    } else if (!e.isIntersecting && running) {
-      running = false;
-      gsap.ticker.remove(render);
-    }
-  }).observe(section);
-  render();
-}

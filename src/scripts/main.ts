@@ -8,7 +8,6 @@ import { initMenu } from './animations/menu';
 import { lineReveals, blockReveals } from './animations/reveals';
 import { parcoursDesktop, parcoursMobile } from './animations/parcours';
 import { lazyVideos } from './animations/video';
-import { opening, openState, yearBreaks, drawScene, stakeScene, mapScene, storyHud } from './animations/story';
 import {
   stackCards,
   filmExpand,
@@ -28,6 +27,10 @@ async function boot() {
     initMenu(false);
     document.querySelectorAll('video[data-lazy-video]').forEach((v) => v.setAttribute('controls', ''));
     lazyVideos(false);
+    if (root.classList.contains('has-world') && document.querySelector('[data-game]')) {
+      const { initGame } = await import('./game');
+      initGame(null, true);
+    }
     return;
   }
 
@@ -44,12 +47,6 @@ async function boot() {
 
   const mm = gsap.matchMedia();
   mm.add(MQ.motion, () => {
-    opening();
-    yearBreaks();
-    drawScene();
-    stakeScene();
-    mapScene();
-    storyHud();
     lineReveals();
     blockReveals();
     stackCards();
@@ -74,18 +71,10 @@ async function boot() {
   ScrollTrigger.refresh();
   window.addEventListener('load', () => ScrollTrigger.refresh());
 
-  // Maquette 3D : chargée à part (three.js) si WebGL est disponible
-  if (root.classList.contains('has-world') && document.querySelector('[data-world]')) {
-    const { initWorld } = await import('./world/world');
-    initWorld();
-    ScrollTrigger.sort();
-    ScrollTrigger.refresh();
-  }
-
-  // Survol 3D de Sion : chargé à part, après le reste
-  if (document.querySelector('[data-earth]')) {
-    const { initEarth } = await import('./animations/earth');
-    initEarth(openState).catch(() => {});
+  // Le jeu (three.js + relief swisstopo) : chargé à part, seulement si WebGL tient la route
+  if (root.classList.contains('has-world') && document.querySelector('[data-game]')) {
+    const { initGame } = await import('./game');
+    initGame(lenis, false);
   }
 }
 
