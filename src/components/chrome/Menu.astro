@@ -13,11 +13,9 @@ const { page } = Astro.props;
       <ul class="menu__list">
         {
           pages.map((p) => (
-            <li class="menu__item">
-              <a href={p.href} class="menu__link" aria-current={p.key === page ? 'page' : undefined} data-label={p.label}>
-                <span class="menu__text" data-menu-text>
-                  {p.label}
-                </span>
+            <li class="menu__item" data-menu-item>
+              <a href={p.href} class="menu__link" aria-current={p.key === page ? 'page' : undefined}>
+                {p.label}
               </a>
             </li>
           ))
@@ -25,10 +23,8 @@ const { page } = Astro.props;
       </ul>
     </nav>
     <div class="menu__foot" data-menu-foot>
-      <a class="u-link" href={`mailto:${identity.email}`}>{identity.email}</a>
-      <a class="u-link" href={identity.linkedin} target="_blank" rel="noopener me"
-        >LinkedIn<span class="sr-only"> (nouvel onglet)</span></a
-      >
+      <a href={`mailto:${identity.email}`}>{identity.email}</a>
+      <a href={identity.linkedin} target="_blank" rel="noopener me">LinkedIn<span class="sr-only"> (nouvel onglet)</span></a>
     </div>
   </div>
 </div>
@@ -46,7 +42,7 @@ const { page } = Astro.props;
   .menu__bg {
     position: absolute;
     inset: 0;
-    background: var(--c-ink-2);
+    background: var(--bg);
   }
   .menu__inner {
     position: relative;
@@ -54,22 +50,21 @@ const { page } = Astro.props;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding-top: calc(var(--header-h) + 2rem);
+    padding-top: calc(var(--header-h) + 1.5rem);
     padding-bottom: var(--gutter);
+  }
+  .menu__item {
+    border-bottom: 1px solid var(--line);
   }
   .menu__link {
     display: block;
-    padding-block: 0.15rem;
-  }
-  .menu__text {
-    display: block;
-    font-size: clamp(2.5rem, 10vw, 4.5rem);
+    padding-block: 0.9rem;
+    font-size: 1.75rem;
     font-weight: 500;
-    letter-spacing: -0.04em;
-    line-height: 1.05;
+    letter-spacing: -0.02em;
   }
   .menu__link[aria-current='page'] {
-    color: var(--fg-soft);
+    color: var(--accent);
   }
   .menu__foot {
     display: grid;

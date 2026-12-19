@@ -1,0 +1,85 @@
+---
+import ProjectLogo from './ProjectLogo.astro';
+import { sideProjects } from '../../data/cv';
+---
+
+<ul class="plist">
+  {
+    sideProjects.map((p) => {
+      const Tag = p.url ? 'a' : 'div';
+      return (
+        <li data-reveal="row">
+          <Tag class="proj" {...(p.url ? { href: p.url, target: '_blank', rel: 'noopener' } : {})}>
+            <ProjectLogo slug={p.slug} name={p.name} />
+            <span class="proj__body">
+              <span class="proj__name">
+                {p.name}
+                {p.url && (
+                  <span class="proj__arrow" aria-hidden="true">
+                    ↗
+                  </span>
+                )}
+              </span>
+              <span class="proj__role">{p.role}</span>
+              <span class="proj__text">{p.text}</span>
+              {p.url && <span class="proj__url">{p.url.replace('https://', '')}<span class="sr-only"> (nouvel onglet)</span></span>}
+            </span>
+          </Tag>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .plist {
+    display: grid;
+    gap: var(--gap);
+  }
+  @media (min-width: 768px) {
+    .plist {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .proj {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    height: 100%;
+    padding: 1.5rem;
+    background: var(--c-white);
+    border: 1px solid var(--line);
+    transition: border-color 0.4s var(--ease-out), transform 0.5s var(--ease-out);
+  }
+  a.proj:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-3px);
+  }
+  .proj__body {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .proj__name {
+    display: inline-flex;
+    gap: 0.4em;
+    font-size: var(--fs-h3);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .proj__arrow {
+    color: var(--accent);
+  }
+  .proj__role,
+  .proj__url {
+    font-size: var(--fs-small);
+    color: var(--fg-soft);
+  }
+  .proj__text {
+    margin-top: 0.5rem;
+    font-size: var(--fs-small);
+  }
+  .proj__url {
+    margin-top: 0.5rem;
+    color: var(--accent);
+  }
+</style>

@@ -1,33 +1,35 @@
 :root {
-  /* Palette */
-  --c-ink: #0e0e0d;
-  --c-ink-2: #151514;
-  --c-ink-3: #1d1d1b;
-  --c-paper: #edece8;
-  --c-accent: #ff4d1a;
+  /* Palette : papier, encre, un bleu « plan » utilisé avec parcimonie */
+  --c-paper: #f4f4f1;
+  --c-paper-2: #ebebe6;
+  --c-white: #ffffff;
+  --c-ink: #121211;
+  --c-blue: #1f4fd8;
 
-  --bg: var(--c-ink);
-  --fg: var(--c-paper);
-  --fg-soft: #8b8a85; /* 5.9:1 sur --bg */
-  --line: rgb(237 236 232 / 0.1);
-  --line-strong: rgb(237 236 232 / 0.22);
+  --bg: var(--c-paper);
+  --bg-2: var(--c-paper-2);
+  --fg: var(--c-ink);
+  --fg-soft: #5b5b56; /* 6.3:1 sur --bg */
+  --accent: var(--c-blue);
+  --line: rgb(18 18 17 / 0.12);
+  --line-strong: rgb(18 18 17 / 0.28);
 
-  /* Typo : une seule famille */
+  /* Typo */
   --f-sans: 'Inter Tight Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
   --fs-label: 0.75rem;
-  --fs-small: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
-  --fs-body: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
-  --fs-lead: clamp(1.625rem, 1.1rem + 2vw, 3.25rem);
-  --fs-h3: clamp(1.5rem, 1.15rem + 1.3vw, 2.5rem);
-  --fs-h2: clamp(2.75rem, 1.5rem + 5.5vw, 7.5rem);
-  --fs-page: clamp(3.75rem, 1rem + 12vw, 15rem);
+  --fs-small: 0.9375rem;
+  --fs-body: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+  --fs-lead: clamp(1.25rem, 1.02rem + 0.95vw, 1.875rem);
+  --fs-h3: clamp(1.25rem, 1.1rem + 0.55vw, 1.625rem);
+  --fs-h2: clamp(1.75rem, 1.3rem + 1.9vw, 3rem);
+  --fs-page: clamp(2.25rem, 1.5rem + 3.2vw, 4.5rem);
 
   /* Espace */
-  --gutter: clamp(1.25rem, 0.6rem + 2.8vw, 3rem);
-  --gap: clamp(0.75rem, 0.4rem + 1.2vw, 1.5rem);
-  --section: clamp(6rem, 3rem + 10vw, 12rem);
-  --header-h: 4.5rem;
+  --gutter: clamp(1.25rem, 0.7rem + 2.4vw, 2.5rem);
+  --gap: clamp(0.75rem, 0.45rem + 1.1vw, 1.5rem);
+  --section: clamp(4.5rem, 2.5rem + 7vw, 9rem);
+  --header-h: 3.75rem;
 
   /* Mouvement */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

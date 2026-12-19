@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-/** Cartes empilées (sticky) : la carte recouverte recule et s'assombrit. */
+/** Cartes empilées (sticky) : la carte recouverte recule légèrement. */
 export function stackCards() {
   const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-stack-card]'));
   cards.forEach((card, i) => {
@@ -10,20 +10,9 @@ export function stackCards() {
     const inner = card.querySelector<HTMLElement>('[data-stack-inner]')!;
     const shade = card.querySelector<HTMLElement>('[data-stack-shade]');
     const st = { trigger: next, start: 'top bottom', end: 'top 25%', scrub: true };
-    gsap.to(inner, { scale: 0.94, ease: 'none', scrollTrigger: st });
-    if (shade) gsap.to(shade, { opacity: 0.6, ease: 'none', scrollTrigger: st });
+    gsap.to(inner, { scale: 0.95, ease: 'none', scrollTrigger: st });
+    if (shade) gsap.to(shade, { opacity: 0.08, ease: 'none', scrollTrigger: st });
   });
-}
-
-/** Hero : le nom glisse légèrement, le portrait monte un peu plus vite. */
-export function heroScroll() {
-  const hero = document.querySelector<HTMLElement>('[data-hero], [data-phero]');
-  if (!hero) return;
-  const st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
-  const title = hero.querySelector('h1');
-  if (title) gsap.to(title, { yPercent: 18, ease: 'none', scrollTrigger: st });
-  const media = hero.querySelector('[data-intro-media]');
-  if (media) gsap.to(media, { yPercent: -12, ease: 'none', scrollTrigger: st });
 }
 
 /** Vidéo : d'un cadre au plein écran, épinglée pendant le scroll. */
@@ -32,18 +21,50 @@ export function filmExpand(isDesktop: boolean) {
     const frame = film.querySelector<HTMLElement>('[data-film-frame]')!;
     const video = frame.querySelector('video');
     const overlay = film.querySelector<HTMLElement>('[data-film-overlay]');
-    const start = isDesktop ? 'inset(18% 30% 18% 30%)' : 'inset(25% 6% 25% 6%)';
+    const start = isDesktop ? 'inset(16% 26% 16% 26%)' : 'inset(24% 5% 24% 5%)';
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
-      scrollTrigger: { trigger: frame, start: 'top top', end: '+=110%', pin: true, scrub: true, anticipatePin: 1 },
+      scrollTrigger: { trigger: frame, start: 'top top', end: '+=100%', pin: true, scrub: true, anticipatePin: 1 },
     });
     tl.fromTo(frame, { clipPath: start }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power2.inOut' }, 0);
-    if (video) tl.fromTo(video, { scale: 1.2 }, { scale: 1, duration: 1, ease: 'power2.inOut' }, 0);
-    if (overlay) tl.fromTo(overlay, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.3 }, 0.7);
+    if (video) tl.fromTo(video, { scale: 1.15 }, { scale: 1, duration: 1, ease: 'power2.inOut' }, 0);
+    if (overlay) tl.fromTo(overlay, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.3 }, 0.7);
   });
 }
 
-/** Header masqué en descendant, réaffiché en remontant. */
+/** Profil en travers : les traits se dessinent, puis les cotes et annotations apparaissent. */
+export function crossSection() {
+  document.querySelectorAll<HTMLElement>('[data-xs]').forEach((fig) => {
+    const lines = Array.from(fig.querySelectorAll<SVGPathElement>('[data-xs-line]'));
+    const notes = fig.querySelectorAll('[data-xs-note]');
+    const fill = fig.querySelector('[data-xs-fill]');
+    lines.forEach((l) => {
+      l.setAttribute('pathLength', '1');
+      l.style.strokeDasharray = '1';
+      l.style.strokeDashoffset = '1';
+    });
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: fig, start: 'top 80%', end: 'bottom 45%', scrub: 0.6 },
+    });
+    tl.to(lines, { strokeDashoffset: 0, duration: 1, stagger: 0.25 }, 0)
+      .fromTo(fill, { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.9)
+      .fromTo(notes, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, stagger: 0.08 }, 1);
+  });
+}
+
+/** Barre de lecture fine sous l'en-tête. */
+export function readingProgress() {
+  const bar = document.querySelector<HTMLElement>('[data-progress]');
+  if (!bar) return;
+  gsap.to(bar, {
+    scaleX: 1,
+    ease: 'none',
+    scrollTrigger: { start: 0, end: 'max', scrub: 0.3 },
+  });
+}
+
+/** En-tête masqué en descendant, réaffiché en remontant. */
 export function headerAutoHide() {
   const root = document.documentElement;
   ScrollTrigger.create({

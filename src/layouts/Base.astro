@@ -4,8 +4,6 @@ import fontUrl from '@fontsource-variable/inter-tight/files/inter-tight-latin-wg
 import { identity, education, languages, type PageKey } from '../data/cv';
 import Header from '../components/chrome/Header.astro';
 import Menu from '../components/chrome/Menu.astro';
-import Curtain from '../components/chrome/Curtain.astro';
-import Preloader from '../components/chrome/Preloader.astro';
 import Footer from '../components/chrome/Footer.astro';
 
 interface Props {
@@ -59,8 +57,8 @@ const person = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#0E0E0D" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#F4F4F1" />
+    <meta name="color-scheme" content="light" />
     <meta name="author" content={identity.fullName} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
@@ -86,7 +84,7 @@ const person = {
 `}
     />
 
-    <!-- États posés avant le premier rendu : préchargement (1re visite) ou rideau d'entrée (navigation) -->
+    <!-- État posé avant le premier rendu : la page arrive en fondu après une navigation interne -->
     <script is:inline>
       (function () {
         var d = document.documentElement;
@@ -95,18 +93,18 @@ const person = {
         if (reduced) d.classList.add('reduced-motion');
         try {
           if (!reduced && sessionStorage.getItem('br:transition')) d.classList.add('is-entering');
-          else if (!sessionStorage.getItem('br:visited')) d.classList.add('is-first');
         } catch (e) {}
         if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
       })();
     </script>
+    <style is:inline>
+      html.is-entering main{opacity:0}
+    </style>
 
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
   </head>
   <body data-page={page}>
     <a class="skip-link" href="#contenu">Aller au contenu</a>
-    <Preloader />
-    <Curtain />
     <Header page={page} />
     <Menu page={page} />
     <main id="contenu" tabindex="-1">

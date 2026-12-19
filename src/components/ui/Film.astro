@@ -1,0 +1,59 @@
+---
+import LoopVideo from './LoopVideo.astro';
+interface Props {
+  name: 'drone-1' | 'drone-2';
+  label: string;
+  kicker: string;
+  title: string;
+}
+const { name, label, kicker, title } = Astro.props;
+---
+
+<section class="film" data-film aria-label={label}>
+  <div class="film__frame" data-film-frame>
+    <LoopVideo name={name} label={label} class="film__video" />
+    <div class="film__overlay container" data-film-overlay>
+      <p class="film__kicker">{kicker}</p>
+      <p class="film__title">{title}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .film__frame {
+    position: relative;
+    height: 100svh;
+    overflow: hidden;
+    background: var(--bg-2);
+  }
+  .film__frame :global(.film__video) {
+    position: absolute;
+    inset: 0;
+  }
+  .film__frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.55), transparent 45%);
+  }
+  .film__overlay {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 1;
+    display: grid;
+    gap: 0.5rem;
+    padding-bottom: var(--gutter);
+    color: #fff;
+  }
+  .film__kicker {
+    font-size: var(--fs-small);
+    opacity: 0.85;
+  }
+  .film__title {
+    font-size: var(--fs-h2);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    max-width: 22ch;
+  }
+</style>

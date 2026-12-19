@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import ProjectList from '../components/ui/ProjectList.astro';
+import Film from '../components/ui/Film.astro';
+import { experiences } from '../data/cv';
+const dvp = experiences.find((e) => e.company === 'Drone Valais Production')!;
+---
+
+<Base
+  page="projets"
+  title="Projets — Bastien Ryser"
+  description="Les projets de Bastien Ryser en parallèle de ses études : WebAlp (sites web sur mesure), Cantia (application de gestion de projets) et Drone Valais Production."
+>
+  <PageHero title="Projets" lead="Ce que je fais en parallèle de mes études." />
+
+  <section class="container" aria-label="Liste des projets">
+    <ProjectList />
+  </section>
+
+  <div class="spacer"></div>
+
+  <Film
+    name="drone-1"
+    label="Prises de vues au drone en Valais, Drone Valais Production"
+    kicker="Drone Valais Production, depuis 2021"
+    title="Prises de vues, montage et post-production."
+  />
+
+  <section class="sec">
+    <div class="container grid">
+      <div class="sec__head">
+        <p class="sec__kicker">Drone Valais Production</p>
+        <h2 class="sec__title" data-split-lines>Ce que je fais</h2>
+      </div>
+      <div class="sec__body">
+        <ul class="rows">
+          {
+            dvp.tasks.map((t, i) => (
+              <li data-reveal="row">
+                <span class="rows__date">{String(i + 1).padStart(2, '0')}</span>
+                <span class="rows__title">{t}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .spacer {
+    height: var(--section);
+  }
+</style>

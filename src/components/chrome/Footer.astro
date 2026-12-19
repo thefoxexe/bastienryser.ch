@@ -1,10 +1,14 @@
 ---
+/**
+ * Pied de page en forme de cartouche de plan : cases bordées, petit libellé en haut à gauche.
+ */
 import { identity, pages, nextPage, type PageKey } from '../../data/cv';
 interface Props {
   page: PageKey;
 }
 const { page } = Astro.props;
 const next = nextPage(page);
+const current = pages.find((p) => p.key === page)!;
 const year = new Date().getFullYear();
 ---
 
@@ -12,10 +16,10 @@ const year = new Date().getFullYear();
   <div class="container">
     {
       page !== 'contact' && (
-        <a href={next.href} class="next" data-label={next.label}>
-          <span class="label soft">Page suivante</span>
+        <a href={next.href} class="next" data-reveal="fade">
+          <span class="next__label">Page suivante</span>
           <span class="next__title">
-            <span data-next-title>{next.label}</span>
+            {next.label}
             <span class="next__arrow" aria-hidden="true">
               →
             </span>
@@ -24,102 +28,145 @@ const year = new Date().getFullYear();
       )
     }
 
-    <div class="footer__grid grid">
-      <div class="footer__cta">
-        <p class="footer__lead">Un poste, un stage, un projet&nbsp;?</p>
-        <a class="arrow-link" href={`mailto:${identity.email}`}>
-          <span>{identity.email}</span><span aria-hidden="true">→</span>
-        </a>
+    <div class="cart" data-reveal="fade">
+      <div class="cart__cell cart__cell--name">
+        <span class="cart__k">Auteur</span>
+        <span class="cart__v cart__v--big">{identity.fullName}</span>
+        <span class="cart__v soft">{identity.title}</span>
       </div>
-      <ul class="footer__col">
-        {
-          pages.map((p) => (
-            <li>
-              <a href={p.href} class="u-link" aria-current={p.key === page ? 'page' : undefined}>
-                {p.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-      <ul class="footer__col">
-        <li>
-          <a class="u-link" href={identity.linkedin} target="_blank" rel="noopener me"
-            >LinkedIn<span class="sr-only"> (nouvel onglet)</span></a
-          >
-        </li>
-        <li><a class="u-link" href={`mailto:${identity.email}`}>E-mail</a></li>
-      </ul>
-    </div>
-
-    <div class="footer__legal soft">
-      <span>© {year} {identity.fullName}</span>
-      <span>{identity.city}, {identity.region}</span>
+      <div class="cart__cell">
+        <span class="cart__k">E-mail</span>
+        <a class="cart__v cart__link" href={`mailto:${identity.email}`}>{identity.email}</a>
+      </div>
+      <div class="cart__cell">
+        <span class="cart__k">LinkedIn</span>
+        <a class="cart__v cart__link" href={identity.linkedin} target="_blank" rel="noopener me"
+          >bastien-ryser<span class="sr-only"> (nouvel onglet)</span></a
+        >
+      </div>
+      <div class="cart__cell">
+        <span class="cart__k">Lieu</span>
+        <span class="cart__v">{identity.city}, {identity.region}</span>
+      </div>
+      <nav class="cart__cell cart__cell--nav" aria-label="Pages du site">
+        <span class="cart__k">Pages</span>
+        <ul>
+          {
+            pages.map((p) => (
+              <li>
+                <a href={p.href} class="cart__link" aria-current={p.key === page ? 'page' : undefined}>
+                  {p.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <div class="cart__cell">
+        <span class="cart__k">Feuille</span>
+        <span class="cart__v">{current.label}</span>
+      </div>
+      <div class="cart__cell">
+        <span class="cart__k">Date</span>
+        <span class="cart__v num">© {year}</span>
+      </div>
     </div>
   </div>
 </footer>
 
 <style>
   .footer {
-    border-top: 1px solid var(--line);
-    font-size: var(--fs-small);
+    padding-bottom: var(--gutter);
   }
   .next {
-    display: grid;
-    gap: 1rem;
-    padding-block: clamp(3.5rem, 8vw, 7rem);
-    border-bottom: 1px solid var(--line);
-  }
-  .next__title {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    font-size: var(--fs-h2);
-    font-weight: 500;
-    letter-spacing: -0.045em;
-    line-height: 0.95;
-  }
-  .next__arrow {
-    font-size: 0.55em;
-    transition: transform 0.8s var(--ease-out);
-  }
-  .next:hover .next__arrow {
-    transform: translateX(0.25em);
-  }
-  .footer__grid {
-    row-gap: 2.5rem;
-    padding-block: clamp(3rem, 6vw, 5rem);
-  }
-  .footer__cta {
-    grid-column: 1 / -1;
-    display: grid;
-    justify-items: start;
-    gap: 1.25rem;
-  }
-  .footer__lead {
-    font-size: var(--fs-h3);
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-  }
-  .footer__col {
-    grid-column: span 2;
-    display: grid;
-    gap: 0.3rem;
-    align-content: start;
-  }
-  .footer__legal {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-block: 1.5rem var(--gutter);
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-block: clamp(3rem, 7vw, 6rem);
     border-top: 1px solid var(--line);
   }
-  @media (min-width: 768px) {
-    .footer__cta {
-      grid-column: 1 / span 6;
+  .next__label {
+    font-size: var(--fs-small);
+    color: var(--fg-soft);
+  }
+  .next__title {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6em;
+    font-size: var(--fs-h2);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+  .next__arrow {
+    transition: transform 0.5s var(--ease-out);
+  }
+  .next:hover .next__arrow {
+    transform: translateX(0.3em);
+  }
+
+  .cart {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid var(--line-strong);
+    background: var(--c-white);
+    font-size: var(--fs-small);
+  }
+  .cart__cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+    padding: 0.75rem 0.9rem 0.9rem;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .cart__cell--name,
+  .cart__cell--nav {
+    grid-column: 1 / -1;
+  }
+  .cart__k {
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .cart__v {
+    overflow-wrap: anywhere;
+  }
+  .cart__v--big {
+    font-size: var(--fs-h3);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .cart__link {
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 0.3s;
+  }
+  .cart__link:hover {
+    text-decoration-color: currentColor;
+  }
+  .cart__link[aria-current='page'] {
+    color: var(--accent);
+  }
+  .cart__cell--nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+  @media (min-width: 1024px) {
+    .cart {
+      grid-template-columns: 2fr 1.3fr 1fr 1fr;
     }
-    .footer__col {
-      grid-column: span 3;
+    .cart__cell--name {
+      grid-column: 1;
+      grid-row: span 2;
+      justify-content: flex-end;
+    }
+    .cart__cell--nav {
+      grid-column: 2 / span 1;
     }
   }
 </style>

@@ -18,7 +18,7 @@ export function lineReveals() {
           start: 'top 85%',
           once: true,
           onEnter: () =>
-            gsap.to(lines, { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.09 }),
+            gsap.to(lines, { yPercent: 0, duration: 1, ease: 'power4.out', stagger: 0.07 }),
         }),
       );
     });
@@ -49,9 +49,9 @@ export function blockReveals() {
   gsap.utils.toArray<HTMLElement>('[data-reveal="fade"]').forEach((el) => {
     gsap.from(el, {
       autoAlpha: 0,
-      y: 24,
-      duration: 1,
-      ease: 'expo.out',
+      y: 16,
+      duration: 0.9,
+      ease: 'power3.out',
       scrollTrigger: { trigger: el, start: 'top 90%', once: true },
     });
   });
@@ -68,10 +68,10 @@ export function blockReveals() {
   gsap.utils.toArray<HTMLElement>('[data-reveal="stagger"]').forEach((group) => {
     gsap.from(group.children, {
       autoAlpha: 0,
-      y: 24,
-      duration: 1,
-      ease: 'expo.out',
-      stagger: 0.07,
+      y: 14,
+      duration: 0.8,
+      ease: 'power3.out',
+      stagger: 0.05,
       scrollTrigger: { trigger: group, start: 'top 85%', once: true },
     });
   });
@@ -80,9 +80,9 @@ export function blockReveals() {
   gsap.utils.toArray<HTMLElement>('[data-reveal="row"]').forEach((row, i) => {
     gsap.from(row, {
       autoAlpha: 0,
-      y: 30,
-      duration: 1.1,
-      ease: 'expo.out',
+      y: 16,
+      duration: 0.8,
+      ease: 'power3.out',
       delay: (i % 6) * 0.04,
       scrollTrigger: { trigger: row, start: 'top 92%', once: true },
     });
@@ -107,7 +107,7 @@ export function blockReveals() {
     if (media)
       gsap.fromTo(
         media,
-        { scale: 1.15 },
+        { scale: 1.08 },
         { scale: 1, ease: 'none', scrollTrigger: { trigger: fig, start: 'top bottom', end: 'bottom top', scrub: true } },
       );
   });

@@ -1,5 +1,4 @@
 import { gsap } from 'gsap';
-import { splitLines } from '../split';
 import { getLenis } from '../lenis';
 
 /** Menu mobile plein écran. */
@@ -10,15 +9,15 @@ export function initMenu(animated: boolean) {
   if (!menu || !toggle) return;
   const label = toggle.querySelector<HTMLElement>('[data-menu-label]')!;
   const bg = menu.querySelector<HTMLElement>('[data-menu-bg]')!;
-  const lines = Array.from(menu.querySelectorAll<HTMLElement>('[data-menu-text]')).flatMap((t) => splitLines(t).lines);
+  const items = menu.querySelectorAll<HTMLElement>('[data-menu-item]');
   const foot = menu.querySelector<HTMLElement>('[data-menu-foot]');
   let open = false;
 
   const tl = gsap
     .timeline({ paused: true })
-    .fromTo(bg, { yPercent: -100 }, { yPercent: 0, duration: 0.8, ease: 'expo.inOut' })
-    .fromTo(lines, { yPercent: 105 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.05 }, 0.35)
-    .fromTo(foot, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, 0.6);
+    .fromTo(bg, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: 'power2.out' })
+    .fromTo(items, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out', stagger: 0.04 }, 0.1)
+    .fromTo(foot, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 0.3);
 
   const set = (next: boolean) => {
     open = next;
@@ -29,7 +28,7 @@ export function initMenu(animated: boolean) {
     const lenis = getLenis();
     open ? lenis?.stop() : lenis?.start();
     if (!animated) tl.progress(open ? 1 : 0);
-    else open ? tl.timeScale(1).play(0) : tl.timeScale(1.6).reverse();
+    else open ? tl.timeScale(1).play(0) : tl.timeScale(2).reverse();
   };
 
   toggle.addEventListener('click', () => set(!open));
@@ -39,6 +38,5 @@ export function initMenu(animated: boolean) {
       toggle.focus();
     }
   });
-  // Le menu disparaît si on repasse en desktop
   window.matchMedia('(min-width: 900px)').addEventListener('change', (e) => e.matches && open && set(false));
 }

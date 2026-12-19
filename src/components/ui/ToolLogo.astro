@@ -1,0 +1,99 @@
+---
+/**
+ * Logo d'outil, rendu en silhouette monochrome (masque CSS) à partir des
+ * icônes Iconify embarquées au build. Couleur de la marque au survol.
+ */
+import { getIconData, iconToSVG, iconToHTML } from '@iconify/utils';
+import simple from '@iconify-json/simple-icons/icons.json';
+import logos from '@iconify-json/logos/icons.json';
+import type { Tool } from '../../data/cv';
+
+interface Props {
+  tool: Tool;
+}
+const { tool } = Astro.props;
+
+const sets: Record<string, any> = { 'simple-icons': simple, logos };
+let mask: string | null = null;
+if (tool.icon) {
+  const [set, name] = tool.icon.split(':');
+  const data = getIconData(sets[set], name);
+  if (data) {
+    const r = iconToSVG(data, { height: 'auto' });
+    const svg = iconToHTML(r.body, { ...r.attributes, xmlns: 'http://www.w3.org/2000/svg' });
+    mask = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+  }
+}
+---
+
+<li class="tool" style={`--brand:${tool.color}`}>
+  {
+    mask ? (
+      <span class="tool__mark" style={`--icon:${mask}`} aria-hidden="true" />
+    ) : (
+      <span class="tool__mark tool__mark--text" aria-hidden="true">
+        {tool.name.split(' ')[0]}
+      </span>
+    )
+  }
+  <span class="tool__name">
+    {tool.name}
+    {tool.level && <span class="tool__level">{tool.level}</span>}
+  </span>
+</li>
+
+<style>
+  .tool {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 1rem 1.125rem;
+    background: var(--c-white);
+    border: 1px solid var(--line);
+    transition: border-color 0.4s var(--ease-out);
+  }
+  .tool:hover {
+    border-color: var(--line-strong);
+  }
+  .tool__mark {
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    background: var(--fg);
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+    transition: background-color 0.4s var(--ease-out);
+  }
+  .tool:hover .tool__mark {
+    background: var(--brand);
+  }
+  .tool__mark--text {
+    width: auto;
+    height: auto;
+    background: none;
+    -webkit-mask: none;
+    mask: none;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    padding: 0.3rem 0.4rem;
+    border: 1.5px solid currentColor;
+    line-height: 1;
+  }
+  .tool:hover .tool__mark--text {
+    background: none;
+  }
+  .tool__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.6rem;
+    font-size: var(--fs-small);
+    font-weight: 500;
+  }
+  .tool__level {
+    font-size: var(--fs-label);
+    font-weight: 400;
+    color: var(--fg-soft);
+  }
+</style>

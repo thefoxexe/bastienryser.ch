@@ -37,3 +37,22 @@ vercel link          # crée le projet
 vercel --prod        # déploie en production
 vercel domains add bastienryser.ch
 ```
+
+
+## Survol 3D de Sion (Google)
+
+L’accueil s’ouvre sur un survol 3D du Valais jusqu’à Sion (Google Photorealistic 3D Tiles).
+Sans clé, une version statique s’affiche à la place.
+
+1. Google Cloud Console → créer un projet → activer **Map Tiles API** (facturation requise, quota gratuit mensuel).
+2. Créer une clé API, la **restreindre** à l’API Map Tiles et aux référents `bastienryser.ch/*` et `*.vercel.app/*`.
+3. Définir un plafond de requêtes / une alerte de budget.
+4. En local : copier `.env.example` en `.env` et remplir `PUBLIC_GOOGLE_MAPS_KEY`.
+5. Sur Vercel : Settings → Environment Variables → `PUBLIC_GOOGLE_MAPS_KEY`, puis redéployer.
+
+Le logo Google et les attributions s’affichent automatiquement (obligatoire selon les conditions de Google).
+
+## Logos des projets
+
+Déposer `src/assets/logos/webalp.svg`, `cantia.svg`, `drone-valais-production.svg` (SVG, PNG ou WebP).
+Tant qu’un fichier manque, un monogramme s’affiche.

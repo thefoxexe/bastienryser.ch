@@ -1,294 +1,469 @@
 ---
 import Base from '../layouts/Base.astro';
 import Portrait from '../components/ui/Portrait.astro';
-import SectionLabel from '../components/ui/SectionLabel.astro';
-import LoopVideo from '../components/ui/LoopVideo.astro';
-import { identity, profile, experiences, education } from '../data/cv';
+import CrossSection from '../components/ui/CrossSection.astro';
+import Film from '../components/ui/Film.astro';
+import ToolLogo from '../components/ui/ToolLogo.astro';
+import ProjectList from '../components/ui/ProjectList.astro';
+import { getIconData, iconToSVG, iconToHTML } from '@iconify/utils';
+import logos from '@iconify-json/logos/icons.json';
+import { identity, profile, experiences, education, tools } from '../data/cv';
 
-const timeline = [...experiences].reverse();
+const g = iconToSVG(getIconData(logos as any, 'google')!, { height: 14 });
+const googleLogo = iconToHTML(g.body, { ...g.attributes, 'aria-label': 'Google', role: 'img' });
+
+const editech = experiences.filter((e) => e.company === 'Editech SA');
+const apprentissage = editech[0];
+const dessinateur = editech[1];
+const ete = editech[2];
 ---
 
 <Base
   page="accueil"
-  title="Bastien Ryser — Dessinateur en génie civil CFC, étudiant ingénieur HES-SO"
-  description="Bastien Ryser, dessinateur en génie civil CFC basé à Sion (Valais), étudiant en 3e année de Bachelor HES-SO en génie civil à l’HEPIA. Parcours, formation et contact."
+  title="Bastien Ryser — Dessinateur en génie civil CFC, Sion"
+  description="Bastien Ryser, dessinateur en génie civil CFC à Sion (Valais), étudiant en Bachelor HES-SO en génie civil à l’HEPIA, Genève. Parcours, formation, outils et projets."
 >
-  <!-- ============ HERO ============ -->
-  <section class="hero" data-hero>
-    <div class="hero__inner container grid">
-      <p class="hero__role" data-intro-fade>{identity.title}</p>
-      <p class="hero__role hero__role--2 soft" data-intro-fade>
-        Étudiant Bachelor HES-SO<br />en génie civil, HEPIA
-      </p>
+  <!-- 00 · Sion, vu du ciel -->
+  <section class="earth" data-earth aria-labelledby="hero-title">
+    <div class="earth__stage" data-earth-stage>
+      <canvas class="earth__canvas" data-earth-canvas aria-hidden="true"></canvas>
 
-      <div class="hero__portrait" data-intro-media>
-        <Portrait eager sizes="(min-width: 768px) 34vw, 92vw" />
+      <div class="earth__intro container" data-earth-intro>
+        <p class="earth__kicker" data-intro-fade>{identity.city}, {identity.region}</p>
+        <h1 id="hero-title" class="earth__title" data-intro-lines>{identity.fullName}</h1>
+        <p class="earth__sub" data-intro-fade>
+          {identity.title}.<br />Étudiant en Bachelor HES-SO à l’HEPIA, Genève.
+        </p>
+        <p class="earth__hint" data-intro-fade aria-hidden="true">Faites défiler</p>
       </div>
 
-      <h1 class="hero__name">
-        <span class="hero__line" data-intro-lines>{identity.firstName}</span>
-        <span class="hero__line" data-intro-lines>{identity.lastName}</span>
-        <span class="sr-only">, {identity.title.toLowerCase()} et étudiant ingénieur</span>
-      </h1>
+      <div class="earth__caps container" aria-hidden="true">
+        <p class="earth__cap" data-earth-cap="0.3">Le Valais</p>
+        <p class="earth__cap" data-earth-cap="0.62">Sion</p>
+        <p class="earth__cap earth__cap--end" data-earth-cap="0.9">
+          Je vis à Sion.<br /><span>Valère et Tourbillon, au centre.</span>
+        </p>
+      </div>
 
-      <p class="hero__place soft" data-intro-fade>{identity.city}, {identity.region}</p>
+      <div class="earth__attrib">
+        <span class="earth__glogo" set:html={googleLogo} />
+        <span data-earth-attrib></span>
+      </div>
     </div>
   </section>
 
-  <!-- ============ PROFIL ============ -->
-  <section class="intro section">
-    <div class="container">
-      <SectionLabel index="01" label="Profil" />
-      <div class="grid intro__grid">
-        <p class="intro__lead" data-split-lines>{profile.lead}</p>
-        <p class="intro__text soft" data-reveal="fade">{profile.body[1]} {profile.body[2]}</p>
-        <div class="intro__link" data-reveal="fade">
-          <a href="/profil" class="arrow-link"><span>Lire le profil</span><span aria-hidden="true">→</span></a>
+  <!-- 01 · Qui je suis -->
+  <section class="sec chapter">
+    <div class="container grid">
+      <div class="sec__head">
+        <p class="sec__kicker">Aujourd’hui</p>
+        <h2 class="sec__title" data-split-lines>Qui je suis</h2>
+      </div>
+      <div class="sec__body who">
+        <div class="who__media"><Portrait sizes="(min-width: 1024px) 22vw, 60vw" /></div>
+        <div class="who__text">
+          <p class="lead" data-split-lines>{profile.lead}</p>
+          <div class="prose soft" data-reveal="fade">
+            {profile.body.map((p) => <p>{p}</p>)}
+          </div>
+          <dl class="facts" data-reveal="stagger">
+            {
+              profile.facts.map((f) => (
+                <div>
+                  <dt>{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ============ PARCOURS ============ -->
-  <section class="summary section">
-    <div class="container">
-      <SectionLabel index="02" label="Parcours" />
-      <h2 class="summary__title" data-split-lines>Expérience</h2>
-      <ol class="rows">
-        {
-          timeline.map((e) => (
-            <li class="row grid" data-reveal="row">
-              <span class="row__period soft num">{e.period}</span>
-              <span class="row__title">{e.role}</span>
-              <span class="row__meta soft">
-                {e.company}, {e.place}
-              </span>
-            </li>
-          ))
-        }
-      </ol>
-      <div class="summary__link" data-reveal="fade">
-        <a href="/parcours" class="arrow-link"><span>Voir le parcours en détail</span><span aria-hidden="true">→</span></a>
+  <!-- 02 · 2019, le dessin -->
+  <section class="sec chapter">
+    <div class="container grid">
+      <div class="sec__head">
+        <p class="sec__kicker num">{apprentissage.period}</p>
+        <h2 class="sec__title" data-split-lines>Apprendre le dessin</h2>
+      </div>
+      <div class="sec__body">
+        <p class="lead" data-split-lines>
+          Apprentissage de dessinateur en génie civil chez {apprentissage.company}, à {apprentissage.place}.
+        </p>
+        <div class="draw">
+          <CrossSection />
+          <ul class="rows draw__rows">
+            {
+              apprentissage.tasks.map((t) => (
+                <li data-reveal="row">
+                  <span class="rows__title">{t}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ============ FILM ============ -->
-  <section class="film" data-film aria-label="Drone Valais Production">
-    <div class="film__frame" data-film-frame>
-      <LoopVideo name="drone-1" label="Prises de vues au drone en Valais, Drone Valais Production" class="film__video" />
-      <div class="film__overlay container" data-film-overlay>
-        <p class="label">Drone Valais Production</p>
-        <p class="film__title">Co-fondateur et filmmaker depuis 2021.</p>
-        <a href="/a-cote" class="arrow-link"><span>À côté des études</span><span aria-hidden="true">→</span></a>
+  <!-- 03 · Le terrain -->
+  <section class="sec chapter">
+    <div class="container grid">
+      <div class="sec__head">
+        <p class="sec__kicker num">{dessinateur.period}</p>
+        <h2 class="sec__title" data-split-lines>Au bureau et sur le terrain</h2>
+      </div>
+      <div class="sec__body">
+        <p class="lead" data-split-lines>
+          Après le CFC, je suis resté chez {dessinateur.company} comme dessinateur. J’y retourne chaque été depuis.
+        </p>
+        <div class="two">
+          <div>
+            <h3 class="two__title">{dessinateur.role}, {dessinateur.period}</h3>
+            <ul class="rows">
+              {
+                dessinateur.tasks.map((t) => (
+                  <li data-reveal="row">
+                    <span class="rows__title">{t}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div>
+            <h3 class="two__title">{ete.role}, {ete.period.toLowerCase()}</h3>
+            <ul class="rows">
+              {
+                ete.tasks.map((t) => (
+                  <li data-reveal="row">
+                    <span class="rows__title">{t}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+        <a class="more" href="/parcours">Tout le parcours <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
 
-  <!-- ============ FORMATION ============ -->
-  <section class="summary section">
-    <div class="container">
-      <SectionLabel index="03" label="Formation" />
-      <h2 class="summary__title" data-split-lines>Formation</h2>
-      <ol class="rows">
+  <!-- 04 · Drone -->
+  <Film
+    name="drone-1"
+    label="Prises de vues au drone en Valais, Drone Valais Production"
+    kicker="2021 · Drone Valais Production"
+    title="J’ai co-fondé Drone Valais Production. Je filme et je monte."
+  />
+
+  <!-- 05 · Formation -->
+  <section class="sec chapter">
+    <div class="container grid">
+      <div class="sec__head">
+        <p class="sec__kicker num">2019 — 2027</p>
+        <h2 class="sec__title" data-split-lines>Formation</h2>
+      </div>
+      <div class="sec__body">
+        <ul class="rows">
+          {
+            education.map((e) => (
+              <li data-reveal="row">
+                <span class="rows__date">{e.period}</span>
+                <span class="rows__title">{e.title}</span>
+                <span class="rows__meta">
+                  {e.school}, {e.place}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <a class="more" href="/formation">Détail de la formation <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 · Outils -->
+  <section class="sec chapter">
+    <div class="container grid">
+      <div class="sec__head">
+        <p class="sec__kicker">Au quotidien</p>
+        <h2 class="sec__title" data-split-lines>Mes outils</h2>
+      </div>
+      <div class="sec__body tools">
         {
-          education.map((e) => (
-            <li class="row grid" data-reveal="row">
-              <span class="row__period soft num">{e.period}</span>
-              <span class="row__title">{e.title}</span>
-              <span class="row__meta soft">
-                {e.school}, {e.place}
-              </span>
-            </li>
+          tools.map((g) => (
+            <div class="tools__group">
+              <h3 class="tools__title">{g.group}</h3>
+              <ul class="tools__list" data-reveal="stagger">
+                {g.items.map((t) => (
+                  <ToolLogo tool={t} />
+                ))}
+              </ul>
+            </div>
           ))
         }
-      </ol>
-      <div class="summary__link" data-reveal="fade">
-        <a href="/formation" class="arrow-link"><span>Voir la formation</span><span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 · À côté -->
+  <section class="sec chapter">
+    <div class="container grid">
+      <div class="sec__head">
+        <p class="sec__kicker">En parallèle</p>
+        <h2 class="sec__title" data-split-lines>Mes projets</h2>
+      </div>
+      <div class="sec__body">
+        <ProjectList />
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 · La suite -->
+  <section class="sec chapter next-step">
+    <div class="container grid">
+      <div class="sec__head">
+        <p class="sec__kicker num">{identity.graduation}</p>
+        <h2 class="sec__title" data-split-lines>La suite</h2>
+      </div>
+      <div class="sec__body">
+        <p class="lead" data-split-lines>Je termine mon Bachelor en génie civil à l’HEPIA en {identity.graduation}.</p>
+        <a class="cta" href="/contact" data-reveal="fade">Me contacter <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
 </Base>
 
 <style>
-  /* ---------- Hero ---------- */
-  .hero__inner {
-    min-height: 100svh;
-    grid-template-rows: auto 1fr auto auto;
-    row-gap: 1.5rem;
-    padding-top: calc(var(--header-h) + 1.5rem);
-    padding-bottom: var(--gutter);
-  }
-  .hero__role {
-    grid-column: span 2;
-    font-size: var(--fs-small);
-    line-height: 1.35;
-  }
-  .hero__portrait {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    align-self: center;
-    width: 72%;
-    justify-self: end;
-    margin-block: 2rem 1rem;
-  }
-  .hero__name {
-    grid-column: 1 / -1;
-    font-size: 23vw;
-    letter-spacing: -0.06em;
-    line-height: 0.84;
-    margin-left: -0.05em;
-    padding-bottom: 0.12em;
-  }
-  .hero__line {
-    display: block;
-  }
-  .hero__place {
-    grid-column: 1 / -1;
-    font-size: var(--fs-small);
-    padding-top: 1rem;
-    border-top: 1px solid var(--line);
-  }
-  @media (min-width: 768px) {
-    .hero__inner {
-      grid-template-rows: auto 1fr auto;
-    }
-    .hero__role {
-      grid-column: 1 / span 3;
-    }
-    .hero__role--2 {
-      grid-column: 4 / span 3;
-    }
-    .hero__portrait {
-      grid-column: 9 / -1;
-      grid-row: 1 / span 2;
-      width: min(100%, 44svh);
-      margin: 0 0 2rem;
-      align-self: start;
-      justify-self: end;
-    }
-    .hero__name {
-      grid-column: 1 / -1;
-      grid-row: 3;
-      font-size: clamp(5rem, 13.4vw, 19.5rem);
-      white-space: nowrap;
-      padding-bottom: 0.12em;
-    }
-    .hero__line {
-      display: inline-block;
-      margin-right: 0.2em;
-    }
-    .hero__line:last-of-type {
-      margin-right: 0;
-    }
-    .hero__place {
-      grid-row: 4;
-    }
-  }
-
-  /* ---------- Profil ---------- */
-  .intro__grid {
-    row-gap: 2rem;
-    margin-top: clamp(2.5rem, 6vw, 5rem);
-  }
-  .intro__lead {
-    grid-column: 1 / -1;
-    font-size: var(--fs-lead);
-    line-height: 1.12;
-    letter-spacing: -0.03em;
-  }
-  .intro__text {
-    grid-column: 1 / -1;
-    max-width: 44ch;
-  }
-  .intro__link {
-    grid-column: 1 / -1;
-  }
-  @media (min-width: 768px) {
-    .intro__lead {
-      grid-column: 4 / span 8;
-    }
-    .intro__text,
-    .intro__link {
-      grid-column: 4 / span 5;
-    }
-  }
-
-  /* ---------- Listes ---------- */
-  .summary__title {
-    font-size: var(--fs-h2);
-    margin-block: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 4vw, 3.5rem);
-  }
-  .rows {
-    border-top: 1px solid var(--line-strong);
-  }
-  .row {
-    row-gap: 0.35rem;
-    padding-block: clamp(1.25rem, 2.5vw, 2rem);
-    border-bottom: 1px solid var(--line);
-    align-items: baseline;
-  }
-  .row__period {
-    grid-column: 1 / -1;
-    font-size: var(--fs-small);
-  }
-  .row__title {
-    grid-column: 1 / -1;
-    font-size: var(--fs-h3);
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-  }
-  .row__meta {
-    grid-column: 1 / -1;
-    font-size: var(--fs-small);
-  }
-  .summary__link {
-    margin-top: clamp(2rem, 4vw, 3rem);
-  }
-  @media (min-width: 768px) {
-    .row__period {
-      grid-column: 1 / span 3;
-    }
-    .row__title {
-      grid-column: 4 / span 6;
-    }
-    .row__meta {
-      grid-column: 10 / span 3;
-      text-align: right;
-    }
-  }
-
-  /* ---------- Film ---------- */
-  .film__frame {
+  /* ---------- Survol de Sion ---------- */
+  .earth__stage {
     position: relative;
-    height: 100svh;
+    min-height: 72svh;
+    display: flex;
+    align-items: flex-end;
     overflow: hidden;
-    background: var(--c-ink-2);
   }
-  .film__frame :global(.film__video) {
+  .earth__canvas {
+    display: none;
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
   }
-  .film__frame::after {
+  .earth__intro {
+    position: relative;
+    z-index: 2;
+    padding-bottom: clamp(3rem, 8vh, 6rem);
+  }
+  .earth__kicker {
+    color: var(--fg-soft);
+    margin-bottom: 1rem;
+  }
+  .earth__title {
+    font-size: clamp(3rem, 1.6rem + 6.5vw, 8.5rem);
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+  }
+  .earth__sub {
+    margin-top: 1.5rem;
+    font-size: var(--fs-lead);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    max-width: 30ch;
+  }
+  .earth__hint {
+    display: none;
+    margin-top: 2.5rem;
+    font-size: var(--fs-small);
+  }
+  .earth__caps,
+  .earth__attrib {
+    display: none;
+  }
+
+  /* Version 3D active */
+  .earth.is-3d .earth__canvas {
+    display: block;
+  }
+  .earth.is-3d .earth__stage {
+    height: 100svh;
+    color: #fff;
+  }
+  .earth.is-3d .earth__stage::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: rgb(14 14 13 / 0.3);
-  }
-  .film__overlay {
-    position: absolute;
-    inset: auto 0 0 0;
     z-index: 1;
-    display: grid;
-    justify-items: start;
-    gap: 1.25rem;
-    padding-bottom: var(--gutter);
+    pointer-events: none;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.55), transparent 55%);
   }
-  .film__title {
-    max-width: 16ch;
-    font-size: var(--fs-h2);
+  .earth.is-3d .earth__kicker {
+    color: rgb(255 255 255 / 0.8);
+  }
+  .earth.is-3d .earth__hint {
+    display: block;
+    color: rgb(255 255 255 / 0.8);
+  }
+  .earth.is-3d .earth__caps {
+    display: block;
+    position: absolute;
+    inset: auto 0 clamp(3rem, 8vh, 6rem);
+    z-index: 2;
+  }
+  .earth__cap {
+    position: absolute;
+    bottom: 0;
+    visibility: hidden;
+    font-size: clamp(2.5rem, 1.5rem + 5vw, 6.5rem);
     font-weight: 500;
-    letter-spacing: -0.045em;
-    line-height: 0.95;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .earth__cap--end {
+    font-size: var(--fs-h2);
+    line-height: 1.15;
+  }
+  .earth__cap--end span {
+    font-size: var(--fs-body);
+    letter-spacing: 0;
+    opacity: 0.85;
+  }
+  .earth.is-3d .earth__attrib {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 0.75rem;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.6875rem;
+    color: rgb(255 255 255 / 0.85);
+  }
+  .earth__glogo :global(svg) {
+    height: 14px;
+    width: auto;
+  }
+
+  /* ---------- Chapitres ---------- */
+  .who {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .who__media {
+    max-width: 18rem;
+  }
+  .who__text {
+    display: grid;
+    gap: 1.75rem;
+    align-content: start;
+  }
+  @media (min-width: 768px) {
+    .who {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--gap) 3rem;
+    }
+    .who__media {
+      max-width: none;
+    }
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+  }
+  .facts div {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .facts dt {
+    font-size: var(--fs-label);
+    color: var(--fg-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.25rem;
+  }
+  .facts dd {
+    font-weight: 500;
+  }
+  @media (min-width: 1024px) {
+    .facts {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .draw {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: 2.5rem;
+  }
+  .two {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: 2.5rem;
+  }
+  @media (min-width: 900px) {
+    .two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3rem;
+    }
+  }
+  .two__title {
+    font-size: var(--fs-small);
+    font-weight: 500;
+    color: var(--fg-soft);
+    margin-bottom: 0.75rem;
+  }
+  .two :global(.rows > li),
+  .draw__rows > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .more {
+    display: inline-flex;
+    gap: 0.5rem;
+    margin-top: 2rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .more span {
+    transition: transform 0.4s var(--ease-out);
+  }
+  .more:hover span {
+    transform: translateX(0.25rem);
+  }
+
+  .tools {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .tools__title {
+    font-size: var(--fs-small);
+    font-weight: 500;
+    color: var(--fg-soft);
+    margin-bottom: 0.75rem;
+  }
+  .tools__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+    gap: 0.5rem;
+  }
+
+  .next-step .lead {
+    max-width: 26ch;
+  }
+  .cta {
+    display: inline-flex;
+    gap: 0.75rem;
+    margin-top: 2rem;
+    padding: 0.9rem 1.4rem;
+    background: var(--fg);
+    color: var(--bg);
+    font-weight: 500;
+    border-radius: 999px;
+    transition: background-color 0.3s;
+  }
+  .cta:hover {
+    background: var(--accent);
   }
 </style>

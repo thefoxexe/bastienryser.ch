@@ -10,12 +10,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   title="Parcours — Bastien Ryser"
   description="Parcours professionnel de Bastien Ryser : apprentissage et poste de dessinateur en génie civil chez Editech SA à Ayent, jobs d’été, co-fondateur de Drone Valais Production."
 >
-  <PageHero
-    index="02"
-    label="Parcours"
-    title="Parcours"
-    lead="Quatre étapes, de l’apprentissage chez Editech SA à la production audiovisuelle."
-  />
+  <PageHero title="Parcours" lead="De l’apprentissage chez Editech SA à aujourd’hui." />
 
   <section class="tl" aria-label="Expériences professionnelles" data-parcours>
     <div class="tl__pin" data-parcours-pin>
@@ -113,7 +108,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .tl__vline {
     position: absolute;
     inset: 0;
-    background: var(--fg);
+    background: var(--accent);
     transform-origin: top;
   }
   :global(html.js:not(.reduced-motion)) .tl__vline {
@@ -139,8 +134,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .pstep.is-active .pstep__dot,
   :global(html.reduced-motion) .pstep__dot,
   :global(html:not(.js)) .pstep__dot {
-    background: var(--fg);
-    border-color: var(--fg);
+    background: var(--accent);
+    border-color: var(--accent);
   }
   .pstep__period {
     display: flex;
@@ -148,8 +143,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
   .pstep__role {
     font-size: var(--fs-h3);
-    line-height: 1;
-    letter-spacing: -0.035em;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
   }
   .pstep__company {
     font-size: var(--fs-small);
@@ -233,7 +228,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     stroke-dasharray: 2 6;
   }
   .tl__draw {
-    stroke: var(--fg);
+    stroke: var(--accent);
     stroke-width: 1.5;
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
@@ -255,7 +250,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   .tl__year {
     display: flex;
-    font-size: clamp(5rem, 2rem + 8vw, 12rem);
+    font-size: clamp(3.5rem, 1.5rem + 5vw, 7rem);
+    color: var(--fg-soft);
     font-weight: 500;
     line-height: 1;
     letter-spacing: -0.05em;

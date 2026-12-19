@@ -9,33 +9,23 @@ import { education } from '../data/cv';
   title="Formation — Bastien Ryser"
   description="Formation de Bastien Ryser : Bachelor of Science HES-SO en génie civil à l’HEPIA (Genève), maturité professionnelle technique à l’EPTM et CFC de dessinateur en génie civil à l’EPCA (Sion)."
 >
-  <PageHero
-    index="03"
-    label="Formation"
-    title="Formation"
-    lead="Un CFC, une maturité professionnelle, puis le Bachelor HES-SO en génie civil."
-  />
+  <PageHero title="Formation" lead="Un CFC, une maturité professionnelle technique, puis le Bachelor HES-SO en génie civil." />
 
-  <section class="edu section">
+  <section class="edu">
     <ol class="stack container">
       {
         education.map((e, i) => (
           <li class="card" data-stack-card style={`--i:${i}`}>
             <div class="card__inner" data-stack-inner>
               <span class="card__shade" aria-hidden="true" data-stack-shade />
-              <div class="card__top label soft">
-                <span class="num">
-                  {String(i + 1).padStart(2, '0')} / {String(education.length).padStart(2, '0')}
-                </span>
-                <span class="num">
-                  {e.period}
-                  {'note' in e && e.note ? ` (${e.note})` : ''}
-                </span>
+              <div class="card__top">
+                <span class="num">{e.period}</span>
+                {'note' in e && e.note && <span class="card__note">{e.note}</span>}
               </div>
               <div class="card__body">
                 <h2 class="card__title">{e.title}</h2>
                 <p class="card__school">
-                  {e.school} <span class="soft">— {e.place}</span>
+                  {e.school}, {e.place}
                 </p>
               </div>
             </div>
@@ -47,13 +37,16 @@ import { education } from '../data/cv';
 </Base>
 
 <style>
+  .edu {
+    padding-bottom: var(--section);
+  }
   .stack {
     display: grid;
-    gap: 1.5rem;
+    gap: 1.25rem;
   }
   .card {
     position: sticky;
-    top: calc(var(--header-h) + 1rem + var(--i) * 1.25rem);
+    top: calc(var(--header-h) + 1rem + var(--i) * 1rem);
   }
   .card__inner {
     position: relative;
@@ -61,16 +54,13 @@ import { education } from '../data/cv';
     flex-direction: column;
     justify-content: space-between;
     gap: 3rem;
-    min-height: min(70svh, 40rem);
-    padding: clamp(1.5rem, 3vw, 3rem);
-    background: var(--c-ink-2);
-    border: 1px solid var(--line);
+    min-height: min(56svh, 30rem);
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    background: var(--c-white);
+    border: 1px solid var(--line-strong);
     overflow: hidden;
     transform-origin: 50% 0%;
     will-change: transform;
-  }
-  .card:nth-child(2) .card__inner {
-    background: var(--c-ink-3);
   }
   .card__shade {
     position: absolute;
@@ -84,21 +74,20 @@ import { education } from '../data/cv';
     display: flex;
     justify-content: space-between;
     gap: 1rem;
+    font-size: var(--fs-small);
+    color: var(--fg-soft);
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
   }
-  .card__body {
-    display: grid;
-    gap: 1rem;
+  .card__note {
+    color: var(--accent);
   }
   .card__title {
-    font-size: clamp(2.25rem, 1rem + 4.5vw, 6.5rem);
-    max-width: 15ch;
-    letter-spacing: -0.045em;
+    font-size: var(--fs-h2);
+    max-width: 20ch;
   }
   .card__school {
-    font-size: var(--fs-body);
-  }
-  :global(html.reduced-motion) .card {
-    position: relative;
-    top: auto;
+    margin-top: 1rem;
+    color: var(--fg-soft);
   }
 </style>

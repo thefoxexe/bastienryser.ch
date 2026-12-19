@@ -4,14 +4,18 @@ import Base from '../layouts/Base.astro';
 
 <Base page="contact" title="Page introuvable — Bastien Ryser" description="Cette page n’existe pas.">
   <section class="nf container">
-    <p class="label soft">Erreur 404</p>
+    <p class="soft">Erreur 404</p>
     <h1>Page introuvable.</h1>
     <p>Cette page n’existe pas.</p>
-    <a class="arrow-link" href="/"><span>Retour à l’accueil</span><span aria-hidden="true">→</span></a>
+    <a class="nf__back" href="/">Retour à l’accueil →</a>
   </section>
 </Base>
 
 <style>
+  .nf__back {
+    color: var(--accent);
+    font-weight: 500;
+  }
   .nf {
     min-height: 100svh;
     display: grid;

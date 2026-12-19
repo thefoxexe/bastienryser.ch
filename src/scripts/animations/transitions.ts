@@ -12,12 +12,9 @@ function isInternal(a: HTMLAnchorElement, e: MouseEvent) {
   return true;
 }
 
-/** Sortie : un panneau monte, puis on navigue. */
+/** Sortie : le contenu s'efface en fondu, puis on navigue. */
 export function initTransitions() {
-  const curtain = document.querySelector<HTMLElement>('[data-curtain]');
-  if (!curtain) return;
   let busy = false;
-
   document.addEventListener('click', (e) => {
     const a = (e.target as Element).closest?.('a') as HTMLAnchorElement | null;
     if (!a || busy || !isInternal(a, e)) return;
@@ -26,40 +23,42 @@ export function initTransitions() {
     try {
       sessionStorage.setItem(KEY, '1');
     } catch {}
-    gsap.fromTo(
-      curtain,
-      { yPercent: 100 },
-      { yPercent: 0, duration: 0.7, ease: 'expo.inOut', onComplete: () => (location.href = a.href) },
-    );
-    gsap.to('main', { y: -60, duration: 0.7, ease: 'expo.inOut' });
+    gsap.to('main, footer', {
+      autoAlpha: 0,
+      y: -12,
+      duration: 0.35,
+      ease: 'power2.in',
+      onComplete: () => (location.href = a.href),
+    });
   });
 
   window.addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
     busy = false;
-    gsap.set(curtain, { yPercent: 100 });
-    gsap.set('main', { y: 0 });
+    gsap.set('main, footer', { autoAlpha: 1, y: 0 });
   });
 }
 
-/** Entrée : la page arrive couverte, le panneau continue vers le haut. */
-export function curtainIn(): Promise<void> {
-  const curtain = document.querySelector<HTMLElement>('[data-curtain]')!;
+/** Entrée : le contenu apparaît en fondu. */
+export function fadeIn(): Promise<void> {
   try {
     sessionStorage.removeItem(KEY);
   } catch {}
-  gsap.set(curtain, { yPercent: 0 });
+  const root = document.documentElement;
   return new Promise((resolve) => {
-    gsap.to(curtain, {
-      yPercent: -100,
-      duration: 0.9,
-      ease: 'expo.inOut',
-      delay: 0.05,
-      onStart: () => setTimeout(resolve, 350),
-      onComplete: () => {
-        document.documentElement.classList.remove('is-entering');
-        gsap.set(curtain, { yPercent: 100 });
+    gsap.fromTo(
+      'main',
+      { autoAlpha: 0, y: 12 },
+      {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.5,
+        ease: 'power2.out',
+        onStart: () => {
+          root.classList.remove('is-entering');
+          resolve();
+        },
       },
-    });
+    );
   });
 }

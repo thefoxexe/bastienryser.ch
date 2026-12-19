@@ -18,11 +18,11 @@ export const identity = {
 } as const;
 
 export const profile = {
-  lead: 'Je dessine des ouvrages de génie civil depuis 2019. Aujourd’hui, j’étudie pour les concevoir.',
+  lead: 'Je suis dessinateur en génie civil CFC et étudiant en troisième année de Bachelor HES-SO en génie civil à l’HEPIA, à Genève.',
   body: [
-    'Je suis titulaire d’un CFC de dessinateur en génie civil et j’étudie en troisième année de Bachelor à l’HEPIA, à Genève.',
-    'Je suis curieux, autonome et dynamique. J’aime le travail en équipe et la diversité des projets.',
-    'Je m’intéresse particulièrement à la construction, à l’innovation et aux nouvelles technologies.',
+    'J’ai fait mon apprentissage chez Editech SA, à Ayent, de 2019 à 2023, puis j’y ai travaillé comme dessinateur jusqu’en 2024. J’y retourne pendant les étés.',
+    'En parallèle de l’apprentissage, j’ai obtenu une maturité professionnelle technique à l’EPTM, à Sion.',
+    'En dehors du génie civil, je filme au drone avec Drone Valais Production, que j’ai co-fondé en 2021, et je développe des sites web et une application de gestion.',
   ],
   facts: [
     { label: 'Basé à', value: 'Sion, Valais' },
@@ -118,18 +118,21 @@ export const education = [
 
 export const sideProjects = [
   {
+    slug: 'webalp',
     name: 'WebAlp',
     role: 'Fondateur',
     text: 'Des sites web codés sur mesure, sans CMS.',
     url: undefined as string | undefined,
   },
   {
+    slug: 'cantia',
     name: 'Cantia',
     role: 'Fondateur',
     text: 'Une application de gestion pour les entreprises qui travaillent par projets.',
     url: 'https://app.cantia.ch' as string | undefined,
   },
   {
+    slug: 'drone-valais-production',
     name: 'Drone Valais Production',
     role: 'Co-fondateur et filmmaker',
     text: 'Prises de vues aériennes, montage et post-production pour des événements et des clients.',
@@ -140,7 +143,7 @@ export const sideProjects = [
 export const skills = [
   {
     group: 'Technique',
-    items: ['Dessin technique et DAO', 'Lecture de plans', 'Normes SIA', 'Suivi de chantier'],
+    items: ['Dessin technique et DAO', 'Lecture de plans', 'Normes SIA', 'Suivi de chantier', 'Relevés et implantations'],
   },
   {
     group: 'Projets',
@@ -148,13 +151,54 @@ export const skills = [
   },
   {
     group: 'Numérique',
-    items: ['Informatique', 'Intelligence artificielle'],
-  },
-  {
-    group: 'Savoir-être',
-    items: ['Autonomie', 'Esprit d’équipe', 'Rigueur', 'Adaptation'],
+    items: ['Développement web', 'Intelligence artificielle'],
   },
 ] as const;
+
+export type Tool = {
+  name: string;
+  /** icône Iconify « set:nom », ou null : nom affiché en texte */
+  icon: string | null;
+  color: string;
+  level?: 'notions';
+};
+
+/** Outils indiqués par Bastien. « notions » = utilisé un peu. */
+export const tools: { group: string; items: Tool[] }[] = [
+  {
+    group: 'Plans et modélisation',
+    items: [
+      { name: 'AutoCAD', icon: 'simple-icons:autocad', color: '#E51050' },
+      { name: 'Civil 3D', icon: 'simple-icons:autodesk', color: '#0696D7' },
+      { name: 'Revit', icon: 'simple-icons:autodeskrevit', color: '#186BFF', level: 'notions' },
+    ],
+  },
+  {
+    group: 'Calcul et données',
+    items: [
+      { name: 'Excel', icon: 'simple-icons:microsoftexcel', color: '#217346' },
+      { name: 'QGIS', icon: 'simple-icons:qgis', color: '#589632' },
+      { name: 'SCIA Engineer', icon: null, color: '#121211', level: 'notions' },
+    ],
+  },
+  {
+    group: 'Vidéo et drone',
+    items: [
+      { name: 'Premiere Pro', icon: 'simple-icons:adobepremierepro', color: '#6E6EF0' },
+      { name: 'DJI', icon: 'simple-icons:dji', color: '#121211' },
+    ],
+  },
+  {
+    group: 'Web et applications',
+    items: [
+      { name: 'VS Code', icon: 'logos:visual-studio-code', color: '#007ACC' },
+      { name: 'Supabase', icon: 'simple-icons:supabase', color: '#3ECF8E' },
+      { name: 'Vercel', icon: 'simple-icons:vercel', color: '#121211' },
+      { name: 'Claude', icon: 'simple-icons:claude', color: '#D97757' },
+      { name: 'ChatGPT', icon: 'simple-icons:openai', color: '#121211' },
+    ],
+  },
+];
 
 export const languages = [
   { name: 'Français', level: 'Langue maternelle' },
@@ -162,15 +206,15 @@ export const languages = [
   { name: 'Anglais', level: 'Intermédiaire' },
 ] as const;
 
-export type PageKey = 'accueil' | 'profil' | 'parcours' | 'formation' | 'a-cote' | 'contact';
+export type PageKey = 'accueil' | 'profil' | 'parcours' | 'formation' | 'projets' | 'contact';
 
-export const pages: { key: PageKey; href: string; label: string; index: string; teaser: string }[] = [
-  { key: 'accueil', href: '/', label: 'Accueil', index: '00', teaser: 'Bastien Ryser, Sion.' },
-  { key: 'profil', href: '/profil', label: 'Profil', index: '01', teaser: 'Qui je suis, ce que je sais faire.' },
-  { key: 'parcours', href: '/parcours', label: 'Parcours', index: '02', teaser: 'Editech SA, Drone Valais Production.' },
-  { key: 'formation', href: '/formation', label: 'Formation', index: '03', teaser: 'CFC, maturité, Bachelor HES-SO.' },
-  { key: 'a-cote', href: '/a-cote', label: 'À côté', index: '04', teaser: 'WebAlp, Cantia, Drone Valais Production.' },
-  { key: 'contact', href: '/contact', label: 'Contact', index: '05', teaser: 'Un poste, un stage, un projet.' },
+export const pages: { key: PageKey; href: string; label: string }[] = [
+  { key: 'accueil', href: '/', label: 'Accueil' },
+  { key: 'profil', href: '/profil', label: 'Profil' },
+  { key: 'parcours', href: '/parcours', label: 'Parcours' },
+  { key: 'formation', href: '/formation', label: 'Formation' },
+  { key: 'projets', href: '/projets', label: 'Projets' },
+  { key: 'contact', href: '/contact', label: 'Contact' },
 ];
 
 export const nextPage = (key: PageKey) => {

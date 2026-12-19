@@ -1,52 +1,41 @@
 ---
 interface Props {
-  index: string;
-  label: string;
   title: string;
   lead?: string;
 }
-const { index, label, title, lead } = Astro.props;
+const { title, lead } = Astro.props;
 ---
 
-<section class="phero" data-phero>
-  <div class="phero__inner container grid">
-    <p class="phero__eyebrow label soft" data-intro-fade>{index} — {label}</p>
-    <h1 class="phero__title" data-intro-lines>{title}</h1>
-    {lead && <p class="phero__lead" data-intro-fade>{lead}</p>}
-  </div>
+<section class="phero container" data-phero>
+  <nav class="phero__crumbs" aria-label="Fil d’Ariane" data-intro-fade>
+    <a href="/">Accueil</a><span aria-hidden="true">/</span><span aria-current="page">{title}</span>
+  </nav>
+  <h1 class="phero__title" data-intro-lines>{title}</h1>
+  {lead && <p class="phero__lead lead" data-intro-fade>{lead}</p>}
 </section>
 
 <style>
-  .phero__inner {
-    min-height: 78svh;
-    align-content: end;
-    row-gap: clamp(1.5rem, 3vw, 2.5rem);
-    padding-top: calc(var(--header-h) + 3rem);
+  .phero {
+    padding-top: calc(var(--header-h) + clamp(3rem, 8vw, 7rem));
     padding-bottom: clamp(3rem, 6vw, 5rem);
-    border-bottom: 1px solid var(--line);
   }
-  .phero__eyebrow {
-    grid-column: 1 / -1;
+  .phero__crumbs {
+    display: flex;
+    gap: 0.6rem;
+    font-size: var(--fs-small);
+    color: var(--fg-soft);
+    margin-bottom: 1.5rem;
+  }
+  .phero__crumbs a:hover {
+    color: var(--fg);
   }
   .phero__title {
-    grid-column: 1 / -1;
     font-size: var(--fs-page);
-    letter-spacing: -0.055em;
-    line-height: 0.88;
-    margin-left: -0.04em;
+    letter-spacing: -0.035em;
+    line-height: 1;
   }
   .phero__lead {
-    grid-column: 1 / -1;
-    max-width: 32ch;
-    font-size: var(--fs-lead);
-    line-height: 1.15;
-    letter-spacing: -0.025em;
+    margin-top: 1.5rem;
     color: var(--fg-soft);
-  }
-  @media (min-width: 768px) {
-    .phero__lead {
-      grid-column: 6 / -1;
-      margin-top: 2rem;
-    }
   }
 </style>
