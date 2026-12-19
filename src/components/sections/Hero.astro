@@ -1,0 +1,201 @@
+---
+import { Picture } from 'astro:assets';
+import { identity } from '../../data/cv';
+import { portrait, portraitAlt } from '../../data/media';
+import GridLines from '../ui/GridLines.astro';
+---
+
+<section class="hero" id="top" data-hero>
+  <GridLines />
+  <div class="hero__inner container">
+    <div class="hero__meta grid mono">
+      <p class="hero__meta-a" data-hero-fade>{identity.title}</p>
+      <p class="hero__meta-b" data-hero-fade>Bachelor HES-SO<br />génie civil — HEPIA</p>
+      <p class="hero__meta-c" data-hero-fade>{identity.city}, {identity.region}<br /><span class="soft">{identity.coords}</span></p>
+    </div>
+
+    <figure class="hero__portrait" data-hero-portrait>
+      <div class="hero__portrait-inner" data-parallax="-12">
+        <Picture
+          src={portrait}
+          alt={portraitAlt}
+          formats={['avif', 'webp']}
+          widths={[320, 480, 640, 960]}
+          sizes="(min-width: 768px) 25vw, 55vw"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </div>
+      <figcaption class="mono" data-hero-fade>
+        <span>Fig. 01</span><span>Sion, {new Date().getFullYear()}</span>
+      </figcaption>
+    </figure>
+
+    <h1 class="hero__name" data-hero-name>
+      <span class="hero__line hero__line--1" data-split-chars>{identity.firstName}</span>
+      <span class="hero__line hero__line--2" data-split-chars>{identity.lastName}</span>
+      <span class="sr-only">, {identity.title.toLowerCase()} et étudiant ingénieur</span>
+    </h1>
+
+    <div class="hero__foot grid">
+      <p class="hero__intro" data-hero-fade>
+        Dessinateur en génie civil CFC, en 3<sup>e</sup> année de Bachelor à l’HEPIA. Fin des études prévue en {identity.graduation}.
+      </p>
+      <a href="#profil" class="hero__scroll mono" data-hero-fade>
+        <span class="hero__scroll-line" aria-hidden="true"></span>
+        Défiler
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    overflow: clip;
+  }
+  .hero__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    padding-top: calc(var(--header-h) + 1.5rem);
+    padding-bottom: var(--gutter);
+  }
+
+  .hero__meta {
+    row-gap: 0.75rem;
+    align-self: stretch;
+    margin-bottom: auto;
+  }
+  .hero__meta-a {
+    grid-column: 1 / span 2;
+  }
+  .hero__meta-b {
+    grid-column: 3 / span 2;
+  }
+  .hero__meta-c {
+    grid-column: 1 / -1;
+  }
+
+  .hero__portrait {
+    width: min(58vw, 22rem);
+    align-self: flex-end;
+  }
+  .hero__portrait-inner {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: #dcdad3;
+  }
+  .hero__portrait :global(img) {
+    width: 100%;
+    height: 115%;
+    object-fit: cover;
+    object-position: 50% 30%;
+    filter: grayscale(1) contrast(1.05);
+  }
+  .hero__portrait figcaption {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+    color: var(--c-ink-soft);
+  }
+
+  .hero__name {
+    font-size: 23.5vw;
+    font-weight: 500;
+    line-height: 0.8;
+    letter-spacing: -0.055em;
+    text-transform: uppercase;
+    margin-left: -0.04em;
+    text-wrap: nowrap;
+  }
+  .hero__line {
+    display: block;
+  }
+  .hero__line--2 {
+    text-align: right;
+  }
+
+  .hero__foot {
+    row-gap: 1.25rem;
+    align-items: end;
+    border-top: 1px solid var(--c-line-strong);
+    padding-top: 1rem;
+  }
+  .hero__intro {
+    grid-column: 1 / -1;
+    max-width: 28ch;
+    font-size: var(--fs-small);
+  }
+  .hero__scroll {
+    grid-column: 1 / -1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    justify-self: start;
+  }
+  .hero__scroll-line {
+    position: relative;
+    width: 3rem;
+    height: 1px;
+    background: var(--c-line-strong);
+    overflow: hidden;
+  }
+  .hero__scroll-line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--c-accent);
+    animation: scroll-hint 2.4s var(--ease-io) infinite;
+  }
+  @keyframes scroll-hint {
+    0% {
+      transform: translateX(-101%);
+    }
+    50% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(101%);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .hero__meta-a {
+      grid-column: 1 / span 3;
+    }
+    .hero__meta-b {
+      grid-column: 4 / span 3;
+    }
+    .hero__meta-c {
+      grid-column: 10 / span 3;
+      text-align: right;
+    }
+    .hero__portrait {
+      position: absolute;
+      top: calc(var(--header-h) + clamp(4rem, 9vh, 8rem));
+      right: var(--gutter);
+      width: clamp(13rem, 20vw, 24rem);
+    }
+    .hero__name {
+      font-size: var(--fs-display);
+    }
+    .hero__line--2 {
+      text-align: left;
+      padding-left: 0.9em;
+    }
+    .hero__intro {
+      grid-column: 1 / span 5;
+    }
+    .hero__scroll {
+      grid-column: 10 / span 3;
+      justify-self: end;
+    }
+  }
+</style>

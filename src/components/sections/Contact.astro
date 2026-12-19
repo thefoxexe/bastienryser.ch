@@ -1,0 +1,177 @@
+---
+import { identity } from '../../data/cv';
+import GridLines from '../ui/GridLines.astro';
+const year = new Date().getFullYear();
+---
+
+<footer class="contact" id="contact" aria-labelledby="contact-title" data-contact>
+  <GridLines tone="paper" />
+  <div class="contact__inner container">
+    <p class="contact__label mono" data-reveal="fade">
+      <span class="accent-dot" aria-hidden="true"></span> 06 / Contact
+    </p>
+    <h2 class="contact__title" id="contact-title" data-split-lines>
+      Un poste, un stage, un projet&nbsp;? Écrivez-moi.
+    </h2>
+
+    <div class="contact__actions">
+      <a class="cbtn cbtn--primary" href={`mailto:${identity.email}`} data-magnetic="0.25" data-cursor="Écrire">
+        <span data-magnetic-inner>
+          <span class="mono cbtn__k">E-mail</span>
+          <span class="cbtn__v">{identity.email}</span>
+        </span>
+      </a>
+      <a
+        class="cbtn"
+        href={identity.linkedin}
+        target="_blank"
+        rel="noopener me"
+        data-magnetic="0.25"
+        data-cursor="Profil"
+      >
+        <span data-magnetic-inner>
+          <span class="mono cbtn__k">LinkedIn</span>
+          <span class="cbtn__v">Voir mon profil ↗<span class="sr-only"> (nouvel onglet)</span></span>
+        </span>
+      </a>
+    </div>
+
+    <div class="contact__meta grid mono">
+      <p>{identity.city}, {identity.region}<br /><span class="paper-soft">{identity.coords}</span></p>
+      <p>Bachelor HES-SO<br /><span class="paper-soft">Fin prévue en {identity.graduation}</span></p>
+      <a href="#top" class="contact__top u-link">Retour en haut ↑</a>
+    </div>
+
+    <p class="contact__giant" data-footer-name aria-hidden="true">
+      <span data-footer-line>{identity.firstName}</span>
+      <span data-footer-line>{identity.lastName}</span>
+    </p>
+
+    <div class="contact__legal mono">
+      <span>© {year} {identity.fullName}</span>
+      <span class="paper-soft">bastienryser.ch</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .contact {
+    position: relative;
+    background: var(--c-ink);
+    color: var(--c-paper);
+    overflow: clip;
+  }
+  .contact :global(.grid-lines span) {
+    background: var(--c-line-inv);
+  }
+  .contact__inner {
+    position: relative;
+    z-index: 1;
+    padding-top: var(--section);
+  }
+  .contact__label {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    margin-bottom: 2rem;
+  }
+  .contact__title {
+    font-size: var(--fs-h2);
+    max-width: 13ch;
+  }
+  .contact__actions {
+    display: grid;
+    gap: var(--gap);
+    margin-top: clamp(3rem, 7vw, 6rem);
+  }
+  .cbtn {
+    display: block;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    border: 1px solid var(--c-line-inv);
+    transition:
+      background-color 0.5s var(--ease-out),
+      color 0.5s var(--ease-out),
+      border-color 0.5s var(--ease-out);
+  }
+  .cbtn > span {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .cbtn__k {
+    color: var(--c-paper-soft);
+  }
+  .cbtn__v {
+    font-size: clamp(1.1rem, 0.8rem + 1.6vw, 2.25rem);
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+  .cbtn--primary {
+    background: var(--c-paper);
+    color: var(--c-ink);
+    border-color: var(--c-paper);
+  }
+  .cbtn--primary .cbtn__k {
+    color: var(--c-ink-soft);
+  }
+  @media (hover: hover) {
+    .cbtn:hover {
+      background: var(--c-accent);
+      border-color: var(--c-accent);
+      color: var(--c-ink);
+    }
+    .cbtn:hover .cbtn__k {
+      color: var(--c-ink);
+    }
+  }
+  .paper-soft {
+    color: var(--c-paper-soft);
+  }
+  .contact__meta {
+    row-gap: 1.25rem;
+    margin-top: clamp(4rem, 9vw, 8rem);
+  }
+  .contact__meta > * {
+    grid-column: span 2;
+  }
+  .contact__top {
+    justify-self: start;
+  }
+  .contact__giant {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 0.2em;
+    margin-top: clamp(3rem, 8vw, 6rem);
+    font-size: 19.5vw;
+    font-weight: 500;
+    letter-spacing: -0.06em;
+    line-height: 0.78;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .contact__giant span {
+    display: block;
+  }
+  .contact__legal {
+    display: flex;
+    justify-content: space-between;
+    padding-block: 1.5rem var(--gutter);
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--c-line-inv);
+  }
+  @media (min-width: 768px) {
+    .contact__actions {
+      grid-template-columns: 1fr 1fr;
+    }
+    .contact__meta > * {
+      grid-column: span 4;
+    }
+    .contact__top {
+      justify-self: end;
+    }
+    .contact__giant {
+      font-size: 12.2vw;
+      flex-wrap: nowrap;
+    }
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+import { jobs } from '../../data/cv';
+---
+
+<div class="marquee" data-marquee aria-label={jobs.join(', ')} role="img">
+  <div class="marquee__track" data-marquee-track aria-hidden="true">
+    {
+      [0, 1].map(() => (
+        <div class="marquee__group">
+          {jobs.map((j) => (
+            <span class="marquee__item">
+              {j}
+              <span class="marquee__sep" />
+            </span>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .marquee {
+    overflow: clip;
+    border-block: 1px solid var(--c-line-strong);
+    padding-block: clamp(1rem, 2vw, 1.75rem);
+    user-select: none;
+  }
+  .marquee__track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+  .marquee__group {
+    display: flex;
+    flex-shrink: 0;
+  }
+  .marquee__item {
+    display: inline-flex;
+    align-items: center;
+    font-size: clamp(2.25rem, 1.2rem + 5vw, 6.5rem);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .marquee__sep {
+    display: inline-block;
+    width: 0.32em;
+    height: 0.32em;
+    margin-inline: 0.55em;
+    background: var(--c-accent);
+    transform: rotate(45deg);
+  }
+</style>

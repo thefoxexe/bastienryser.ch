@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Preloader from '../components/sections/Preloader.astro';
+import Header from '../components/sections/Header.astro';
+import Hero from '../components/sections/Hero.astro';
+import Profil from '../components/sections/Profil.astro';
+import Marquee from '../components/ui/Marquee.astro';
+import Parcours from '../components/sections/Parcours.astro';
+import Formation from '../components/sections/Formation.astro';
+import ACote from '../components/sections/ACote.astro';
+import Competences from '../components/sections/Competences.astro';
+import Contact from '../components/sections/Contact.astro';
+---
+
+<Base>
+  <Preloader />
+  <Header />
+  <main id="contenu">
+    <Hero />
+    <Profil />
+    <Marquee />
+    <Parcours />
+    <Formation />
+    <ACote />
+    <Competences />
+  </main>
+  <Contact />
+</Base>
+
+<script>
+  import '../scripts/main';
+</script>

@@ -1,0 +1,33 @@
+:root {
+  /* Couleurs */
+  --c-paper: #f2f1ed;
+  --c-ink: #111111;
+  --c-ink-soft: #5c5b57; /* 6.1:1 sur paper */
+  --c-line: rgb(17 17 17 / 0.12);
+  --c-line-strong: rgb(17 17 17 / 0.28);
+  --c-accent: #ff4d1a; /* graphisme + grands titres uniquement sur fond clair */
+  --c-paper-soft: #a3a29d; /* texte secondaire sur fond ink, 7.6:1 */
+  --c-line-inv: rgb(242 241 237 / 0.14);
+
+  /* Typo */
+  --f-sans: 'Space Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
+  --f-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --fs-mono: clamp(0.6875rem, 0.64rem + 0.18vw, 0.8125rem);
+  --fs-small: clamp(0.875rem, 0.83rem + 0.2vw, 1rem);
+  --fs-body: clamp(1rem, 0.94rem + 0.3vw, 1.1875rem);
+  --fs-lead: clamp(1.5rem, 1.1rem + 2vw, 3.25rem);
+  --fs-h3: clamp(1.375rem, 1.1rem + 1.2vw, 2.25rem);
+  --fs-h2: clamp(2.75rem, 1.6rem + 6vw, 8.5rem);
+  --fs-display: clamp(4.25rem, 0.5rem + 17.5vw, 23rem);
+
+  /* Espace */
+  --gutter: clamp(1.25rem, 0.6rem + 2.8vw, 3rem);
+  --gap: clamp(0.75rem, 0.4rem + 1.2vw, 1.5rem);
+  --section: clamp(6rem, 3rem + 12vw, 14rem);
+  --header-h: 4rem;
+
+  /* Mouvement */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.76, 0, 0.24, 1);
+}

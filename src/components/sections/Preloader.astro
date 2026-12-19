@@ -1,0 +1,80 @@
+---
+import { identity } from '../../data/cv';
+---
+
+<div class="preloader" data-preloader aria-hidden="true">
+  <div class="preloader__top mono">
+    <span>{identity.coords}</span>
+    <span>Chargement</span>
+  </div>
+  <p class="preloader__name" data-preloader-name>
+    <span>{identity.firstName.toUpperCase()}</span>
+    <span>{identity.lastName.toUpperCase()}</span>
+  </p>
+  <div class="preloader__bottom">
+    <span class="mono">Portfolio — {new Date().getFullYear()}</span>
+    <span class="preloader__count" data-preloader-count>000</span>
+  </div>
+  <div class="preloader__bar"><span data-preloader-bar></span></div>
+</div>
+
+<style>
+  .preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: var(--gutter);
+    background: var(--c-ink);
+    color: var(--c-paper);
+    clip-path: inset(0 0 0 0);
+  }
+  /* visible uniquement avec JS et sans mouvement réduit */
+  :global(html.js:not(.reduced-motion)) .preloader {
+    display: flex;
+  }
+  :global(html.is-loaded) .preloader {
+    display: none;
+  }
+  .preloader__top,
+  .preloader__bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    color: var(--c-paper-soft);
+  }
+  .preloader__name {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.25em;
+    font-size: clamp(2.5rem, 1rem + 7vw, 8rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 0.9;
+  }
+  .preloader__count {
+    font-family: var(--f-mono);
+    font-size: clamp(3.5rem, 2rem + 8vw, 10rem);
+    line-height: 0.8;
+    color: var(--c-accent);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+  }
+  .preloader__bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--c-line-inv);
+  }
+  .preloader__bar span {
+    display: block;
+    height: 100%;
+    background: var(--c-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+</style>

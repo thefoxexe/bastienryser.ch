@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page introuvable — Bastien Ryser" description="Cette page n’existe pas.">
+  <main id="contenu" class="nf container">
+    <p class="mono"><span class="accent-dot" aria-hidden="true"></span> Erreur 404</p>
+    <h1>Hors du plan.</h1>
+    <p>Cette page n’existe pas.</p>
+    <a class="mono u-link" href="/">Retour à l’accueil ↗</a>
+  </main>
+</Base>
+
+<style>
+  .nf {
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    gap: 1.5rem;
+  }
+  h1 {
+    font-size: var(--fs-h2);
+  }
+</style>
