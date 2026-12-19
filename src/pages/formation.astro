@@ -1,0 +1,143 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import SectionLabel from '../components/ui/SectionLabel.astro';
+import { education } from '../data/cv';
+const abbr = ['BSc', 'MP', 'CFC'];
+---
+
+<Base
+  page="formation"
+  title="Formation — Bastien Ryser"
+  description="Formation de Bastien Ryser : Bachelor of Science HES-SO en génie civil à l’HEPIA (Genève), maturité professionnelle technique à l’EPTM et CFC de dessinateur en génie civil à l’EPCA (Sion)."
+>
+  <PageHero
+    index="03"
+    label="Formation"
+    title="Formation"
+    lead="Un CFC, une maturité professionnelle, puis le Bachelor HES-SO en génie civil."
+    seed={7}
+  />
+
+  <section class="edu section">
+    <div class="container">
+      <SectionLabel index="01" label="Diplômes" />
+    </div>
+    <ol class="stack container" data-stack>
+      {
+        education.map((e, i) => (
+          <li class="card" data-stack-card style={`--i:${i}`}>
+            <div class="card__inner" data-stack-inner>
+              <span class="card__shade" aria-hidden="true" data-stack-shade />
+              <div class="card__top mono">
+                <span>
+                  <span class="accent">{String(i + 1).padStart(2, '0')}</span> / {String(education.length).padStart(2, '0')}
+                </span>
+                <span>
+                  {e.period}
+                  {'note' in e && e.note ? ` (${e.note})` : ''}
+                </span>
+              </div>
+              <p class="card__abbr outline" aria-hidden="true">
+                {abbr[i]}
+              </p>
+              <div class="card__body">
+                <h2 class="card__title">{e.title}</h2>
+                <p class="card__school">
+                  <strong>{e.school}</strong> <span class="soft">— {e.place}</span>
+                </p>
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</Base>
+
+<style>
+  .stack {
+    display: grid;
+    gap: 2rem;
+    margin-top: clamp(2.5rem, 6vw, 5rem);
+  }
+  .card {
+    position: sticky;
+    top: calc(var(--header-h) + 1rem + var(--i) * 1.5rem);
+  }
+  .card__inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    min-height: min(78svh, 46rem);
+    padding: clamp(1.5rem, 3vw, 3rem);
+    background: var(--c-ink-2);
+    border: 1px solid var(--line-strong);
+    overflow: hidden;
+    transform-origin: 50% 0%;
+    will-change: transform;
+  }
+  .card:nth-child(2) .card__inner {
+    background: var(--c-ink-3);
+  }
+  .card:first-child .card__inner {
+    background: var(--c-accent);
+    color: var(--c-ink);
+    border-color: var(--c-accent);
+  }
+  .card:first-child .soft {
+    color: var(--c-ink);
+  }
+  .card:first-child .accent {
+    color: var(--c-ink);
+  }
+  .card:first-child .card__abbr {
+    -webkit-text-stroke-color: rgb(13 13 12 / 0.35);
+  }
+  .card__shade {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: var(--c-ink);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .card__top {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .card__abbr {
+    position: absolute;
+    right: -0.05em;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: clamp(9rem, 4rem + 26vw, 34rem);
+    font-weight: 600;
+    letter-spacing: -0.07em;
+    line-height: 0.8;
+    pointer-events: none;
+  }
+  .card__body {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+  }
+  .card__title {
+    font-size: clamp(2.25rem, 1rem + 4.5vw, 6.5rem);
+    max-width: 14ch;
+    letter-spacing: -0.05em;
+  }
+  .card__school {
+    font-size: var(--fs-small);
+  }
+  .card__school strong {
+    font-weight: 600;
+  }
+  :global(html.reduced-motion) .card {
+    position: relative;
+    top: auto;
+  }
+</style>

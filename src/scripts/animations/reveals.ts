@@ -76,6 +76,28 @@ export function blockReveals() {
     });
   });
 
+  // Lignes de liste : montée + filet
+  gsap.utils.toArray<HTMLElement>('[data-reveal="row"]').forEach((row, i) => {
+    gsap.from(row, {
+      autoAlpha: 0,
+      yPercent: 40,
+      duration: 1.1,
+      ease: 'expo.out',
+      delay: (i % 6) * 0.04,
+      scrollTrigger: { trigger: row, start: 'top 92%', once: true },
+    });
+  });
+
+  // Portrait hors hero : clip + zoom
+  gsap.utils.toArray<HTMLElement>('[data-reveal="media-wrap"]').forEach((wrap) => {
+    const media = wrap.querySelector<HTMLElement>('[data-portrait-media]');
+    const img = media?.querySelector('img');
+    if (!media) return;
+    const tl = gsap.timeline({ scrollTrigger: { trigger: wrap, start: 'top 85%', once: true } });
+    tl.fromTo(media, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut' });
+    if (img) tl.fromTo(img, { scale: 1.4 }, { scale: 1, duration: 2, ease: 'expo.out' }, 0.2);
+  });
+
   // Images / vidéos : clip-path + léger zoom out lié au scroll
   gsap.utils.toArray<HTMLElement>('[data-reveal="media"]').forEach((fig) => {
     const box = fig.firstElementChild as HTMLElement;

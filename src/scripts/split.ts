@@ -25,11 +25,11 @@ function restore(el: HTMLElement) {
 }
 
 /** Découpe en caractères, chacun dans un masque. Les éléments enfants (<br>…) sont conservés tels quels. */
-export function splitChars(el: HTMLElement): HTMLElement[] {
+export function splitChars(el: HTMLElement, readable = true): HTMLElement[] {
   remember(el);
   restore(el);
   const chars: HTMLElement[] = [];
-  const readable = (el.textContent ?? '').replace(/[ \t\n\r]+/g, ' ').trim();
+  const text = (el.textContent ?? '').replace(/[ \t\n\r]+/g, ' ').trim();
   const nodes = Array.from(el.childNodes);
   el.innerHTML = '';
   for (const node of nodes) {
@@ -59,9 +59,14 @@ export function splitChars(el: HTMLElement): HTMLElement[] {
       }
     } else if (node instanceof HTMLElement) {
       el.appendChild(node);
+      // élément enfant (ex. point en couleur d'accent) : découpé aussi, sans copie lisible
+      if (node.tagName !== 'BR' && !node.classList.contains('sr-only')) {
+        node.setAttribute('aria-hidden', 'true');
+        chars.push(...splitChars(node, false));
+      }
     }
   }
-  addReadable(el, readable);
+  if (readable) addReadable(el, text);
   return chars;
 }
 

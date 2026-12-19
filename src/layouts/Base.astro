@@ -2,24 +2,27 @@
 import '../styles/global.css';
 import groteskUrl from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
 import monoUrl from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
-import { identity, education, languages } from '../data/cv';
+import { identity, education, languages, type PageKey } from '../data/cv';
+import Header from '../components/chrome/Header.astro';
+import Menu from '../components/chrome/Menu.astro';
+import Curtain from '../components/chrome/Curtain.astro';
+import Preloader from '../components/chrome/Preloader.astro';
+import Footer from '../components/chrome/Footer.astro';
 
 interface Props {
-  title?: string;
-  description?: string;
+  page: PageKey;
+  title: string;
+  description: string;
 }
 
-const {
-  title = `${identity.fullName} — Dessinateur en génie civil CFC, étudiant ingénieur HES-SO`,
-  description = `${identity.fullName}, dessinateur en génie civil CFC basé à Sion (Valais), étudiant en 3e année de Bachelor HES-SO en génie civil à l’HEPIA. Parcours, formation et contact.`,
-} = Astro.props;
+const { page, title, description } = Astro.props;
 
 const site = Astro.site ?? new URL('https://bastienryser.ch');
 const canonical = new URL(Astro.url.pathname, site).href;
 const ogImage = new URL('/og-image.jpg', site).href;
 
 const unicodeRange =
-  'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD';
+  'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+2733, U+FEFF, U+FFFD';
 
 const person = {
   '@context': 'https://schema.org',
@@ -31,7 +34,6 @@ const person = {
   image: ogImage,
   email: `mailto:${identity.email}`,
   jobTitle: identity.title,
-  description,
   address: {
     '@type': 'PostalAddress',
     addressLocality: identity.city,
@@ -43,10 +45,7 @@ const person = {
     name: e.school,
     address: { '@type': 'PostalAddress', addressLocality: e.place, addressCountry: 'CH' },
   })),
-  hasCredential: education.map((e) => ({
-    '@type': 'EducationalOccupationalCredential',
-    name: e.title,
-  })),
+  hasCredential: education.map((e) => ({ '@type': 'EducationalOccupationalCredential', name: e.title })),
   knowsLanguage: languages.map((l) => l.name),
   knowsAbout: ['Génie civil', 'Dessin technique', 'DAO', 'Normes SIA', 'Suivi de chantier', 'Gestion de projets'],
   sameAs: [identity.linkedin],
@@ -61,8 +60,8 @@ const person = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#F2F1ED" />
-    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#0D0D0C" />
+    <meta name="color-scheme" content="dark" />
     <meta name="author" content={identity.fullName} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
@@ -90,18 +89,37 @@ const person = {
 `}
     />
 
-    <!-- Classe "js" posée avant le rendu : les états initiaux d'animation n'existent qu'avec JS -->
+    <!-- États posés avant le premier rendu : préchargement (1re visite) ou rideau d'entrée (navigation) -->
     <script is:inline>
-      document.documentElement.classList.add('js');
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-        document.documentElement.classList.add('reduced-motion');
-      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) d.classList.add('reduced-motion');
+        try {
+          if (!reduced && sessionStorage.getItem('br:transition')) d.classList.add('is-entering');
+          else if (!sessionStorage.getItem('br:visited')) d.classList.add('is-first');
+        } catch (e) {}
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      })();
     </script>
 
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
   </head>
-  <body>
+  <body data-page={page}>
     <a class="skip-link" href="#contenu">Aller au contenu</a>
-    <slot />
+    <Preloader />
+    <Curtain />
+    <Header page={page} />
+    <Menu page={page} />
+    <main id="contenu" tabindex="-1">
+      <slot />
+    </main>
+    <Footer page={page} />
+    <div class="grain" aria-hidden="true"></div>
+
+    <script>
+      import '../scripts/main';
+    </script>
   </body>
 </html>

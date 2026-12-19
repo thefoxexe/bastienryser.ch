@@ -37,6 +37,7 @@ export function parcoursDesktop() {
   const svg = section.querySelector<SVGSVGElement>('[data-parcours-svg]')!;
   const steps = Array.from(section.querySelectorAll<HTMLElement>('[data-pstep]'));
   const indexEl = section.querySelector<HTMLElement>('[data-parcours-index]')!;
+  const bgYear = section.querySelector<HTMLElement>('[data-parcours-bgyear]');
   const setYear = makeYearCounter(section.querySelector<HTMLElement>('[data-parcours-year]')!);
   setYear(Number(steps[0].dataset.year), true);
 
@@ -80,6 +81,10 @@ export function parcoursDesktop() {
       active = idx;
       indexEl.textContent = String(idx + 1).padStart(2, '0');
       setYear(Number(steps[idx].dataset.year));
+      if (bgYear) {
+        gsap.fromTo(bgYear, { yPercent: -40, opacity: 0 }, { yPercent: -50, opacity: 1, duration: 0.9, ease: 'expo.out', overwrite: true });
+        bgYear.textContent = steps[idx].dataset.year ?? '';
+      }
     }
   };
 

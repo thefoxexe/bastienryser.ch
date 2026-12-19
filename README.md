@@ -1,6 +1,9 @@
 # bastienryser.ch
 
-Site personnel de Bastien Ryser. Astro + TypeScript, 100 % statique, GSAP + ScrollTrigger, Lenis.
+Site personnel de Bastien Ryser. Astro + TypeScript, 100 % statique, GSAP + ScrollTrigger, Lenis, WebGL2.
+
+Pages : `/` (accueil), `/profil`, `/parcours`, `/formation`, `/a-cote`, `/contact`.
+Transitions en rideau entre les pages, preloader à la première visite seulement.
 
 ## Développement
 

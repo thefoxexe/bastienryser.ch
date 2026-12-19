@@ -1,32 +1,454 @@
 ---
 import Base from '../layouts/Base.astro';
-import Preloader from '../components/sections/Preloader.astro';
-import Header from '../components/sections/Header.astro';
-import Hero from '../components/sections/Hero.astro';
-import Profil from '../components/sections/Profil.astro';
+import Topo from '../components/ui/Topo.astro';
+import Portrait from '../components/ui/Portrait.astro';
+import Badge from '../components/ui/Badge.astro';
 import Marquee from '../components/ui/Marquee.astro';
-import Parcours from '../components/sections/Parcours.astro';
-import Formation from '../components/sections/Formation.astro';
-import ACote from '../components/sections/ACote.astro';
-import Competences from '../components/sections/Competences.astro';
-import Contact from '../components/sections/Contact.astro';
+import SectionLabel from '../components/ui/SectionLabel.astro';
+import LoopVideo from '../components/ui/LoopVideo.astro';
+import { identity, profile, jobs, pages, education, languages } from '../data/cv';
+
+const chapters = pages.filter((p) => p.key !== 'accueil');
+const stats = [
+  { value: 2019, label: 'Premiers plans en bureau d’ingénieurs', prefix: 'Depuis' },
+  { value: education.length, label: 'Formations : CFC, maturité, Bachelor', prefix: '' },
+  { value: languages.length, label: 'Langues : français, allemand, anglais', prefix: '' },
+  { value: Number(identity.graduation), label: 'Fin prévue du Bachelor HES-SO', prefix: 'En' },
+];
 ---
 
-<Base>
-  <Preloader />
-  <Header />
-  <main id="contenu">
-    <Hero />
-    <Profil />
-    <Marquee />
-    <Parcours />
-    <Formation />
-    <ACote />
-    <Competences />
-  </main>
-  <Contact />
+<Base
+  page="accueil"
+  title="Bastien Ryser — Dessinateur en génie civil CFC, étudiant ingénieur HES-SO"
+  description="Bastien Ryser, dessinateur en génie civil CFC basé à Sion (Valais), étudiant en 3e année de Bachelor HES-SO en génie civil à l’HEPIA. Parcours, formation et contact."
+>
+  <!-- ============ HERO ============ -->
+  <section class="hero" data-hero>
+    <Topo seed={1} />
+    <div class="hero__inner container">
+      <div class="hero__meta mono">
+        <p data-intro-fade><span class="dot"></span> <span data-scramble>{identity.title}</span></p>
+        <p data-intro-fade><span data-scramble>Bachelor HES-SO — HEPIA</span></p>
+        <p data-intro-fade class="hero__meta-r"><span data-scramble>{identity.coords}</span></p>
+      </div>
+
+      <div class="hero__portrait" data-intro-portrait>
+        <Portrait eager caption={`Fig. 01 — ${identity.city}, ${identity.region}`} sizes="(min-width: 768px) 22vw, 60vw" />
+      </div>
+
+      <h1 class="hero__name split-3d" data-hero-name>
+        <span class="hero__line" data-intro-chars>{identity.firstName}</span>
+        <span class="hero__line hero__line--2" data-intro-chars>{identity.lastName}<span class="accent">.</span></span>
+        <span class="sr-only">, {identity.title.toLowerCase()} et étudiant ingénieur</span>
+      </h1>
+
+      <div class="hero__foot">
+        <p class="hero__intro" data-intro-fade>
+          Dessinateur en génie civil CFC.<br />
+          <span class="soft">En 3<sup>e</sup> année de Bachelor à l’HEPIA. Fin prévue en {identity.graduation}.</span>
+        </p>
+        <div data-intro-fade>
+          <Badge href="#intro" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ INTRO ============ -->
+  <section class="intro section" id="intro">
+    <div class="container">
+      <SectionLabel index="01" label="En bref" />
+      <p class="intro__statement" data-word-scrub>
+        {`${profile.lead} ${profile.body[1]}`}
+      </p>
+      <div class="intro__cta" data-reveal="fade">
+        <a href="/profil" class="pill" data-magnetic="0.3" data-cursor="Profil">
+          <span>Découvrir mon profil</span><span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MARQUEE ============ -->
+  <div class="marquees" data-skew-group>
+    <Marquee items={jobs} />
+    <div data-marquee-reverse>
+      <Marquee items={['Sion', 'Valais', 'HEPIA Genève', 'Editech SA', 'Drone Valais Production']} outline />
+    </div>
+  </div>
+
+  <!-- ============ CHAPITRES ============ -->
+  <section class="chapters section">
+    <div class="container">
+      <SectionLabel index="02" label="Chapitres" />
+      <ul class="chapters__list" data-hover-list>
+        {
+          chapters.map((c) => (
+            <li class="chap" data-reveal="row">
+              <a href={c.href} class="chap__link" data-hover-item={c.key} data-cursor="Ouvrir">
+                <span class="chap__idx mono soft">{c.index}</span>
+                <span class="chap__label">{c.label}</span>
+                <span class="chap__teaser soft">{c.teaser}</span>
+                <span class="chap__arrow" aria-hidden="true">↗</span>
+                <span class="chap__fill" aria-hidden="true" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <!-- Média qui suit le curseur (desktop) -->
+    <div class="float-media" aria-hidden="true" data-float-media>
+      <div class="float-media__inner" data-float-inner>
+        <div class="float-media__slide" data-float-slide="profil">
+          <Portrait caption="" sizes="20vw" />
+        </div>
+        <div class="float-media__slide" data-float-slide="parcours">
+          <img src="/videos/drone-2-poster.webp" alt="" loading="lazy" />
+        </div>
+        <div class="float-media__slide float-media__slide--type" data-float-slide="formation">
+          <span>CFC</span><span>MP</span><span>BSc</span>
+        </div>
+        <div class="float-media__slide" data-float-slide="a-cote">
+          <img src="/videos/drone-1-poster.webp" alt="" loading="lazy" />
+        </div>
+        <div class="float-media__slide float-media__slide--type float-media__slide--accent" data-float-slide="contact">
+          <span>@</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHIFFRES ============ -->
+  <section class="stats section">
+    <div class="container">
+      <SectionLabel index="03" label="Repères" />
+      <ul class="stats__grid grid">
+        {
+          stats.map((s) => (
+            <li class="stat" data-reveal="fade">
+              <p class="stat__value">
+                {s.prefix && <span class="stat__prefix mono soft">{s.prefix}</span>}
+                <span data-count={s.value}>{s.value}</span>
+              </p>
+              <p class="stat__label soft">{s.label}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ FILM ============ -->
+  <section class="film" data-film>
+    <div class="film__frame" data-film-frame>
+      <LoopVideo name="drone-1" label="Prises de vues au drone en Valais, Drone Valais Production" class="film__video" />
+      <div class="film__overlay container" data-film-overlay>
+        <p class="mono">Drone Valais Production — depuis 2021</p>
+        <p class="film__title">Vu d’en haut.</p>
+        <a href="/a-cote" class="pill pill--solid" data-magnetic="0.3">
+          <span>Ce que je fais à côté</span><span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
 </Base>
 
-<script>
-  import '../scripts/main';
-</script>
+<style>
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    overflow: clip;
+  }
+  .hero__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: clamp(1.25rem, 2.5vw, 2rem);
+    padding-top: calc(var(--header-h) + 1.5rem);
+    padding-bottom: var(--gutter);
+  }
+  .hero__meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem var(--gap);
+    margin-bottom: auto;
+    padding-top: 1rem;
+  }
+  .hero__meta-r {
+    grid-column: 1 / -1;
+  }
+  .hero__portrait {
+    width: min(56vw, 20rem);
+    align-self: flex-end;
+  }
+  .hero__name {
+    font-size: 25vw;
+    font-weight: 500;
+    line-height: 0.78;
+    letter-spacing: -0.07em;
+    text-transform: uppercase;
+    margin-left: -0.05em;
+    text-wrap: nowrap;
+  }
+  .hero__line {
+    display: block;
+  }
+  .hero__line--2 {
+    text-align: right;
+  }
+  .hero__foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line-strong);
+  }
+  .hero__intro {
+    max-width: 30ch;
+    font-size: var(--fs-small);
+  }
+  @media (min-width: 768px) {
+    .hero__meta {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .hero__meta-r {
+      grid-column: auto;
+      text-align: right;
+    }
+    .hero__portrait {
+      position: absolute;
+      top: calc(var(--header-h) + clamp(4rem, 12vh, 9rem));
+      right: var(--gutter);
+      width: clamp(11rem, 16vw, 20rem);
+    }
+    .hero__name {
+      font-size: clamp(6rem, 19.5vw, 30rem);
+    }
+    .hero__line--2 {
+      text-align: left;
+      padding-left: 1.1em;
+    }
+  }
+
+  /* ---------- Intro ---------- */
+  .intro__statement {
+    margin-top: clamp(2.5rem, 6vw, 5rem);
+    font-size: var(--fs-lead);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    max-width: 22ch;
+  }
+  @media (min-width: 768px) {
+    .intro__statement {
+      max-width: 24ch;
+      margin-left: 25%;
+    }
+    .intro__cta {
+      margin-left: 25%;
+    }
+  }
+  .intro__cta {
+    margin-top: clamp(2rem, 5vw, 4rem);
+  }
+
+  /* ---------- Marquees ---------- */
+  .marquees {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* ---------- Chapitres ---------- */
+  .chapters__list {
+    margin-top: clamp(2rem, 5vw, 4rem);
+    border-top: 1px solid var(--line-strong);
+  }
+  .chap {
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .chap__link {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.5rem 1fr auto;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    padding-block: clamp(1.25rem, 3vw, 2.5rem);
+    isolation: isolate;
+    transition: color 0.5s var(--ease-out), padding 0.6s var(--ease-out);
+  }
+  .chap__label {
+    font-size: clamp(2.5rem, 1rem + 6vw, 8rem);
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+  }
+  .chap__teaser {
+    grid-column: 2 / -1;
+    font-size: var(--fs-small);
+  }
+  .chap__arrow {
+    grid-row: 1;
+    grid-column: 3;
+    font-size: clamp(1.5rem, 1rem + 2vw, 3rem);
+    transition: transform 0.6s var(--ease-out);
+  }
+  .chap__fill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--c-accent);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.6s var(--ease-io);
+  }
+  @media (hover: hover) {
+    .chap__link:hover {
+      color: var(--c-ink);
+      padding-inline: 1.25rem;
+    }
+    .chap__link:hover .soft {
+      color: var(--c-ink);
+    }
+    .chap__link:hover .chap__fill {
+      transform: scaleY(1);
+    }
+    .chap__link:hover .chap__arrow {
+      transform: rotate(45deg);
+    }
+  }
+  @media (min-width: 900px) {
+    .chap__link {
+      grid-template-columns: 5rem 1fr 22rem auto;
+    }
+    .chap__teaser {
+      grid-column: 3;
+      grid-row: 1;
+    }
+    .chap__arrow {
+      grid-column: 4;
+    }
+  }
+
+  .float-media {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 600;
+    width: clamp(14rem, 20vw, 22rem);
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .float-media__inner {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--c-ink-3);
+  }
+  .float-media__slide {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(100% 0 0 0);
+  }
+  .float-media__slide > * {
+    width: 100%;
+    height: 100%;
+  }
+  .float-media__slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .float-media__slide :global(figcaption) {
+    display: none;
+  }
+  .float-media__slide--type {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.5rem;
+    background: var(--c-paper);
+    color: var(--c-ink);
+    font-size: 4.5rem;
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    line-height: 0.9;
+  }
+  .float-media__slide--type > * {
+    height: auto;
+  }
+  .float-media__slide--accent {
+    background: var(--c-accent);
+    align-items: center;
+    font-size: 10rem;
+  }
+
+  /* ---------- Chiffres ---------- */
+  .stats__grid {
+    row-gap: 2.5rem;
+    margin-top: clamp(2.5rem, 6vw, 5rem);
+  }
+  .stat {
+    grid-column: span 2;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line-strong);
+  }
+  .stat__value {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: clamp(3rem, 1.5rem + 5vw, 7.5rem);
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat__label {
+    margin-top: 1rem;
+    font-size: var(--fs-small);
+    max-width: 22ch;
+  }
+  @media (min-width: 768px) {
+    .stat {
+      grid-column: span 3;
+    }
+  }
+
+  /* ---------- Film ---------- */
+  .film__frame {
+    position: relative;
+    height: 100svh;
+    overflow: hidden;
+    background: var(--c-ink-2);
+  }
+  .film__frame :global(.film__video) {
+    position: absolute;
+    inset: 0;
+  }
+  .film__frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(13 13 12 / 0.35);
+  }
+  .film__overlay {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 1;
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+    padding-bottom: var(--gutter);
+  }
+  .film__title {
+    font-size: var(--fs-h2);
+    font-weight: 500;
+    letter-spacing: -0.055em;
+    line-height: 0.88;
+  }
+</style>

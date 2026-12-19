@@ -169,3 +169,19 @@ export const languages = [
   { name: 'Allemand', level: 'Courant' },
   { name: 'Anglais', level: 'Intermédiaire' },
 ] as const;
+
+export type PageKey = 'accueil' | 'profil' | 'parcours' | 'formation' | 'a-cote' | 'contact';
+
+export const pages: { key: PageKey; href: string; label: string; index: string; teaser: string }[] = [
+  { key: 'accueil', href: '/', label: 'Accueil', index: '00', teaser: 'Bastien Ryser, Sion.' },
+  { key: 'profil', href: '/profil', label: 'Profil', index: '01', teaser: 'Qui je suis, ce que je sais faire.' },
+  { key: 'parcours', href: '/parcours', label: 'Parcours', index: '02', teaser: 'Editech SA, Drone Valais Production.' },
+  { key: 'formation', href: '/formation', label: 'Formation', index: '03', teaser: 'CFC, maturité, Bachelor HES-SO.' },
+  { key: 'a-cote', href: '/a-cote', label: 'À côté', index: '04', teaser: 'WebAlp, Cantia, Drone Valais Production.' },
+  { key: 'contact', href: '/contact', label: 'Contact', index: '05', teaser: 'Un poste, un stage, un projet.' },
+];
+
+export const nextPage = (key: PageKey) => {
+  const i = pages.findIndex((p) => p.key === key);
+  return pages[(i + 1) % pages.length];
+};
