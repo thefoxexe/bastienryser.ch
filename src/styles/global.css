@@ -299,3 +299,14 @@ html.lenis body {
   color: var(--fg-soft);
   font-size: var(--fs-small);
 }
+
+/* Drone qui suit le défilement (src/scripts/drone/flyer.ts) */
+.flyer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 600;
+  transition: opacity 0.3s;
+}

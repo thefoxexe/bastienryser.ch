@@ -17,6 +17,7 @@ import {
   stationPont,
 } from './stations';
 import { buildWorld, heightAt, riverZ, WORLD } from './world';
+import { loadDrone, rigDrone } from '../drone/model';
 
 export type Input = { fwd: number; turn: number; lift: number; boost: boolean };
 export type Station = { name: string; year: string; label: string };
@@ -375,6 +376,20 @@ export function createBubble(renderer: THREE.WebGLRenderer, defs: Station[], med
   });
 
   const drone = makeDrone();
+  // Le drone modélisé dans Blender remplace la version simplifiée dès qu'il est chargé
+  let realSpin: ((dt: number, speed?: number) => void) | null = null;
+  loadDrone()
+    .then((src) => {
+      const r = rigDrone(src);
+      r.model.scale.setScalar(0.72);
+      drone.frame.clear();
+      drone.frame.add(r.model);
+      drone.gimbal = r.gimbal as THREE.Group;
+      drone.props.length = 0;
+      drone.leds.length = 0;
+      realSpin = r.spin;
+    })
+    .catch(() => {});
   scene.add(drone.d, drone.shadow, drone.wash);
   const bursts = makeBursts(scene);
 
@@ -438,9 +453,10 @@ export function createBubble(renderer: THREE.WebGLRenderer, defs: Station[], med
     drone.frame.rotation.z = THREE.MathUtils.lerp(drone.frame.rotation.z, -input.turn * 0.3, 0.1);
     drone.gimbal.rotation.x = -drone.frame.rotation.x;
     const spin = 0.9 + Math.abs(input.fwd) * 0.4 + Math.abs(input.lift) * 0.3;
-    drone.props.forEach((p, i) => (p.rotation.y += (i % 2 ? 1 : -1) * spin));
+    if (realSpin) realSpin(dt, 0.8 + Math.min(0.2, Math.abs(input.fwd) * 0.2));
+    else drone.props.forEach((p, i) => (p.rotation.y += (i % 2 ? 1 : -1) * spin));
     const blink = Math.sin(time * 6) > 0.4;
-    drone.leds[2].visible = drone.leds[3].visible = blink;
+    if (drone.leds.length) drone.leds[2].visible = drone.leds[3].visible = blink;
     drone.shadow.position.set(pos.x, ground + 0.06, pos.z);
     const alt = pos.y - ground;
     const sh = THREE.MathUtils.clamp(1 - alt / 26, 0.2, 1);

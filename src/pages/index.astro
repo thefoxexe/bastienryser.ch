@@ -41,7 +41,7 @@ const steps: Step[] = [
   description="Bastien Ryser, dessinateur en génie civil CFC à Sion (Valais), étudiant en Bachelor HES-SO en génie civil à l’HEPIA, Genève. Son parcours, de l’apprentissage à 2027."
 >
   <!-- Le jeu : le ciel de Sion, puis la bulle -->
-  <section class="game" data-game data-video="/videos/fpv.mp4" data-poster="/videos/fpv-poster.webp" aria-labelledby="hero-title">
+  <section class="game" data-game data-video="/videos/fpv.mp4" data-poster="/videos/fpv-poster.webp" aria-labelledby="hero-title" data-fly="0.76 0.34 1.05 2.55 0.28" data-fly-m="0.7 0.3 1.1 2.55 0.3">
     <div class="game__photo" aria-hidden="true">
       <Picture src={valais} alt="" formats={['avif', 'webp']} widths={[960, 1440, 1920]} sizes="100vw" loading="eager" fetchpriority="high" />
     </div>
@@ -169,7 +169,7 @@ const steps: Step[] = [
   </section>
 
   <!-- Version classique -->
-  <section class="sec" id="parcours">
+  <section class="sec" id="parcours" data-fly="0.16 0.8 0.5 3.9 0.3" data-fly-m="0.8 0.13 0.55 3.9 0.3">
     <div class="container grid">
       <div class="sec__head">
         <p class="sec__kicker">En bref</p>
@@ -204,7 +204,7 @@ const steps: Step[] = [
     </div>
   </section>
 
-  <section class="sec">
+  <section class="sec" data-fly="0.15 0.8 0.5 2.2 0.25" data-fly-m="0.8 0.13 0.55 2.2 0.3">
     <div class="container grid">
       <div class="sec__head">
         <p class="sec__kicker">Aujourd’hui</p>
@@ -230,7 +230,7 @@ const steps: Step[] = [
   </section>
 
   <div class="dark">
-    <section class="dvp">
+    <section class="dvp" data-fly="0.42 0.2 0.55 3.5 0.18" data-fly-m="0.78 0.12 0.55 3.5 0.2">
       <div class="container dvp__grid">
         <div class="dvp__head">
           <img class="dvp__logo" src={dvpLogo.src} width="72" height="72" alt="" />
@@ -257,7 +257,7 @@ const steps: Step[] = [
     </section>
   </div>
 
-  <section class="sec">
+  <section class="sec" data-fly="0.16 0.8 0.5 3.6 0.3" data-fly-m="0.8 0.13 0.55 3.6 0.3">
     <div class="container grid">
       <div class="sec__head">
         <p class="sec__kicker">Au quotidien</p>
@@ -280,7 +280,7 @@ const steps: Step[] = [
     </div>
   </section>
 
-  <section class="sec">
+  <section class="sec" data-fly="0.15 0.8 0.5 5.7 0.25" data-fly-m="0.8 0.13 0.55 5.7 0.25">
     <div class="container grid">
       <div class="sec__head">
         <p class="sec__kicker">En parallèle</p>
@@ -292,7 +292,7 @@ const steps: Step[] = [
     </div>
   </section>
 
-  <section class="summit" aria-labelledby="suite-title">
+  <section class="summit" aria-labelledby="suite-title" data-fly="0.63 0.44 0.17 6.28 0.04" data-fly-m="0.62 0.48 0.2 6.28 0.04">
     <Picture src={sommet} alt="" formats={['avif', 'webp']} widths={[960, 1600, 2400]} sizes="100vw" class="summit__img" loading="lazy" />
     <div class="summit__in container">
       <p class="summit__k">2027</p>
@@ -334,7 +334,7 @@ const steps: Step[] = [
     transition: opacity 1.2s ease;
     touch-action: none;
   }
-  :global(html.has-world) .game__canvas {
+  :global(html.has-game) .game__canvas {
     display: block;
   }
   :global(.game.is-sky) .game__canvas,
@@ -380,8 +380,8 @@ const steps: Step[] = [
     font-size: var(--fs-small);
     opacity: 0.75;
   }
-  :global(html:not(.has-world)) .game__start,
-  :global(html:not(.has-world)) .game__note {
+  :global(html:not(.has-game)) .game__start,
+  :global(html:not(.has-game)) .game__note {
     display: none;
   }
   .btn {

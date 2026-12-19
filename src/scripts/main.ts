@@ -27,7 +27,7 @@ async function boot() {
     initMenu(false);
     document.querySelectorAll('video[data-lazy-video]').forEach((v) => v.setAttribute('controls', ''));
     lazyVideos(false);
-    if (root.classList.contains('has-world') && document.querySelector('[data-game]')) {
+    if (root.classList.contains('has-game') && document.querySelector('[data-game]')) {
       const { initGame } = await import('./game');
       initGame(null, true);
     }
@@ -71,8 +71,14 @@ async function boot() {
   ScrollTrigger.refresh();
   window.addEventListener('load', () => ScrollTrigger.refresh());
 
+  // Le drone modélisé (Blender) qui se balade au défilement
+  if (root.classList.contains('has-world') && document.querySelectorAll('[data-fly]').length > 1) {
+    const start = () => import('./drone/flyer').then((m) => m.initFlyer()).catch(() => {});
+    'requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 1200);
+  }
+
   // Le jeu (three.js + relief swisstopo) : chargé à part, seulement si WebGL tient la route
-  if (root.classList.contains('has-world') && document.querySelector('[data-game]')) {
+  if (root.classList.contains('has-game') && document.querySelector('[data-game]')) {
     const { initGame } = await import('./game');
     initGame(lenis, false);
   }
