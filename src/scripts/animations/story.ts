@@ -33,7 +33,16 @@ export function opening() {
     tl.fromTo(cap, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.07 }, at);
     tl.to(cap, { autoAlpha: 0, y: -40, duration: 0.06 }, at + (at > 0.7 ? 0.12 : 0.17));
   });
-  if (wipe) tl.to(wipe, { yPercent: -100, duration: 0.08, ease: 'power2.inOut' }, 0.92);
+  // Entrée dans la bulle : un cercle clair s'ouvre au centre
+  const ring = section.querySelector<HTMLElement>('[data-op-ring]');
+  if (ring) tl.fromTo(ring, { scale: 0.05, autoAlpha: 0 }, { scale: 3.4, autoAlpha: 1, duration: 0.12, ease: 'power2.in' }, 0.86);
+  if (wipe)
+    tl.fromTo(
+      wipe,
+      { clipPath: 'circle(0% at 50% 50%)' },
+      { clipPath: 'circle(75% at 50% 50%)', duration: 0.1, ease: 'power2.in' },
+      0.9,
+    );
 }
 
 /** Intertitres : chiffres de l'année qui montent un à un, puis la phrase. */
@@ -74,6 +83,7 @@ function pinScene(name: string, length: string) {
 
 /** Profil en travers : traits, remplissage, cotes, puis zoom sur la chaussée. */
 export function drawScene() {
+  if (document.documentElement.classList.contains('has-world')) return;
   const s = pinScene('draw', '220%');
   if (!s) return;
   const { scene, tl } = s;
@@ -92,6 +102,7 @@ export function drawScene() {
 
 /** Implantation : points un à un, puis l'emprise qui les relie. */
 export function stakeScene() {
+  if (document.documentElement.classList.contains('has-world')) return;
   const s = pinScene('stake', '180%');
   if (!s) return;
   const { scene, tl } = s;
@@ -107,6 +118,7 @@ export function stakeScene() {
 
 /** Carte : contour de la Suisse, Sion, puis le trajet jusqu'à Genève. */
 export function mapScene() {
+  if (document.documentElement.classList.contains('has-world')) return;
   const s = pinScene('map', '180%');
   if (!s) return;
   const { scene, tl } = s;
@@ -127,6 +139,7 @@ export function mapScene() {
 
 /** Repère fixe : l'année roule d'un chapitre à l'autre. */
 export function storyHud() {
+  if (document.documentElement.classList.contains('has-world')) return;
   const hud = document.querySelector<HTMLElement>('[data-hud]');
   if (!hud) return;
   const cols = Array.from(hud.querySelectorAll<HTMLElement>('.hud__col'));

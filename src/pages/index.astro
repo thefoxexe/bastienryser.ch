@@ -21,6 +21,18 @@ const g = iconToSVG(getIconData(logos as any, 'google')!, { height: 14 });
 const googleLogo = iconToHTML(g.body, { ...g.attributes, 'aria-label': 'Google', role: 'img' });
 
 const [apprentissage, dvp, dessinateur, ete] = experiences;
+
+type Level = { year: string; label: string; title: string; text?: string; items?: readonly string[]; links?: { label: string; href: string }[] };
+const worldLevels: Level[] = [
+  { year: 'Sion', label: 'Valais', title: 'C’est ici que je vis.', text: 'Valère et Tourbillon, le Rhône, la vallée. Tout part d’ici.' },
+  { year: '2019', label: 'Apprentissage', title: `Dessinateur en génie civil chez ${apprentissage.company}, à ${apprentissage.place}.`, items: apprentissage.tasks },
+  { year: '2019', label: 'Terrain', title: 'Relevés et implantations.', text: 'Sur le chantier, on reporte les points du plan au sol, coordonnée par coordonnée.' },
+  { year: '2021', label: 'Drone', title: 'Je co-fonde Drone Valais Production.', items: dvp.tasks, links: [{ label: 'dronevalais-production.ch ↗', href: 'https://dronevalais-production.ch' }] },
+  { year: '2023', label: 'Dessinateur', title: `CFC en poche. Dessinateur chez ${dessinateur.company}.`, items: dessinateur.tasks },
+  { year: '2024', label: 'HEPIA', title: 'Bachelor HES-SO en génie civil à l’HEPIA, Genève.', text: 'Avant : maturité professionnelle technique à l’EPTM et CFC à l’EPCA, à Sion.' },
+  { year: 'Auj.', label: 'Projets', title: 'En parallèle : WebAlp, Cantia, Drone Valais Production.', links: [{ label: 'webalp.ch ↗', href: 'https://webalp.ch' }, { label: 'cantia.ch ↗', href: 'https://cantia.ch' }, { label: 'Tous les projets', href: '/projets' }] },
+  { year: '2027', label: 'La suite', title: 'Je termine mon Bachelor en génie civil.', links: [{ label: 'Me contacter →', href: '/contact' }] },
+];
 ---
 
 <Base
@@ -69,10 +81,66 @@ const [apprentissage, dvp, dessinateur, ete] = experiences;
         <span class="op__glogo" set:html={googleLogo} />
         <span data-earth-attrib></span>
       </div>
+      <div class="op__ring" data-op-ring aria-hidden="true"></div>
       <div class="op__wipe" data-op-wipe aria-hidden="true"></div>
     </div>
   </section>
 
+  <!-- La bulle : maquette 3D (si WebGL) -->
+  <section class="world" data-world aria-label="Parcours en maquette 3D">
+    <div class="world__stage" data-world-stage>
+      <canvas class="world__canvas" data-world-canvas aria-hidden="true"></canvas>
+      <div class="world__bar" aria-hidden="true"><span data-world-bar></span></div>
+
+      <nav class="world__levels" aria-label="Étapes">
+        <ol>
+          {
+            worldLevels.map((l, i) => (
+              <li>
+                <button type="button" data-world-level aria-current={i === 0 ? 'step' : 'false'}>
+                  <span class="num">{l.year}</span>
+                  <span class="world__lvl-label">{l.label}</span>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      <div class="world__panels container">
+        {
+          worldLevels.map((l) => (
+            <article class="wpanel" data-world-panel>
+              <p class="wpanel__kicker">
+                <span class="num">{l.year}</span> · {l.label}
+              </p>
+              <h2 class="wpanel__title">{l.title}</h2>
+              {l.text && <p class="wpanel__text">{l.text}</p>}
+              {l.items && (
+                <ul class="wpanel__list">
+                  {l.items.map((it) => (
+                    <li>{it}</li>
+                  ))}
+                </ul>
+              )}
+              {l.links && (
+                <p class="wpanel__links">
+                  {l.links.map((lk) => (
+                    <a href={lk.href} target={lk.href.startsWith('http') ? '_blank' : undefined} rel={lk.href.startsWith('http') ? 'noopener' : undefined}>
+                      {lk.label}
+                    </a>
+                  ))}
+                </p>
+              )}
+            </article>
+          ))
+        }
+      </div>
+      <p class="world__hint" aria-hidden="true">Faites défiler pour avancer · cliquez sur une maquette pour y aller</p>
+    </div>
+  </section>
+
+  <div class="fallback" data-fallback>
   <!-- 2019 · L'apprentissage -->
   <div data-chapter data-year="2019" data-label="Apprentissage">
     <YearBreak year="2019" text={`Je commence un apprentissage de dessinateur en génie civil chez ${apprentissage.company}, à ${apprentissage.place}.`} />
@@ -204,6 +272,8 @@ const [apprentissage, dvp, dessinateur, ete] = experiences;
     </section>
   </div>
 
+  </div>
+
   <!-- Aujourd'hui -->
   <div data-chapter data-year="2026" data-label="Aujourd’hui">
     <section class="sec">
@@ -268,7 +338,7 @@ const [apprentissage, dvp, dessinateur, ete] = experiences;
   </div>
 
   <!-- 2027 -->
-  <div data-chapter data-year="2027" data-label="La suite">
+  <div data-fallback data-chapter data-year="2027" data-label="La suite">
     <YearBreak year="2027" text="Je termine mon Bachelor en génie civil." />
     <div class="container end">
       <a class="cta" href="/contact">Me contacter <span aria-hidden="true">→</span></a>
@@ -422,7 +492,193 @@ const [apprentissage, dvp, dessinateur, ete] = experiences;
     inset: 0;
     z-index: 3;
     background: var(--bg);
-    transform: translateY(100%);
+    clip-path: circle(0% at 50% 50%);
+  }
+  .op__ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 3;
+    width: 40vmax;
+    aspect-ratio: 1;
+    margin: -20vmax 0 0 -20vmax;
+    border: 1.5px solid #fff;
+    border-radius: 50%;
+    opacity: 0;
+    transform: scale(0.2);
+    box-shadow: 0 0 60px rgb(255 255 255 / 0.35), inset 0 0 60px rgb(255 255 255 / 0.25);
+  }
+
+  /* ---------- Monde 3D ---------- */
+  .world {
+    display: none;
+  }
+  :global(html.has-world) .world {
+    display: block;
+  }
+  :global(html.has-world) [data-fallback] {
+    display: none;
+  }
+  .world__stage {
+    position: relative;
+    height: 100svh;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .world__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .world__bar {
+    position: absolute;
+    top: var(--header-h);
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--line);
+    z-index: 2;
+  }
+  .world__bar span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .world__levels {
+    position: absolute;
+    z-index: 2;
+    right: var(--gutter);
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .world__levels ol {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .world__levels button {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    color: var(--fg-soft);
+    background: rgb(244 244 241 / 0.7);
+    transition: background-color 0.3s, color 0.3s;
+  }
+  .world__levels button .num {
+    font-weight: 600;
+    min-width: 2.6em;
+  }
+  .world__levels button:hover {
+    color: var(--fg);
+  }
+  .world__levels button[aria-current='step'] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .world__panels {
+    position: absolute;
+    inset: auto 0 clamp(1.5rem, 6vh, 4rem);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .wpanel {
+    position: absolute;
+    left: var(--gutter);
+    bottom: 0;
+    width: min(26rem, calc(100% - 2 * var(--gutter)));
+    padding: 1.4rem 1.5rem;
+    background: rgb(255 255 255 / 0.94);
+    border: 1px solid var(--line);
+    box-shadow: 0 20px 50px rgb(0 0 0 / 0.08);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(16px);
+    transition: opacity 0.5s var(--ease-out), transform 0.6s var(--ease-out), visibility 0s 0.5s;
+    pointer-events: auto;
+  }
+  .wpanel.is-on {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.5s var(--ease-out), transform 0.6s var(--ease-out), visibility 0s;
+  }
+  .wpanel__kicker {
+    font-size: var(--fs-small);
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .wpanel__title {
+    margin-top: 0.5rem;
+    font-size: var(--fs-h3);
+    line-height: 1.2;
+  }
+  .wpanel__text {
+    margin-top: 0.75rem;
+    color: var(--fg-soft);
+    font-size: var(--fs-small);
+  }
+  .wpanel__list {
+    margin-top: 0.9rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-small);
+  }
+  .wpanel__list li {
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .wpanel__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin-top: 1rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .world__hint {
+    position: absolute;
+    z-index: 2;
+    right: var(--gutter);
+    bottom: 1rem;
+    font-size: 0.75rem;
+    color: var(--fg-soft);
+  }
+  @media (max-width: 899px) {
+    .world__levels {
+      top: auto;
+      bottom: auto;
+      left: 0;
+      right: 0;
+      top: calc(var(--header-h) + 0.75rem);
+      transform: none;
+      overflow-x: auto;
+      padding-inline: var(--gutter);
+      scrollbar-width: none;
+    }
+    .world__levels ol {
+      display: flex;
+      gap: 0.35rem;
+    }
+    .world__lvl-label {
+      display: none;
+    }
+    .world__levels button {
+      padding: 0.35rem 0.6rem;
+    }
+    .world__hint {
+      display: none;
+    }
+    .wpanel {
+      padding: 1rem 1.1rem;
+    }
+    .wpanel__list li:nth-child(n + 3) {
+      display: none;
+    }
   }
   :global(html.reduced-motion) .op__caps,
   :global(html.reduced-motion) .op__hint,

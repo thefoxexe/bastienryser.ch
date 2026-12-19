@@ -74,6 +74,14 @@ async function boot() {
   ScrollTrigger.refresh();
   window.addEventListener('load', () => ScrollTrigger.refresh());
 
+  // Maquette 3D : chargée à part (three.js) si WebGL est disponible
+  if (root.classList.contains('has-world') && document.querySelector('[data-world]')) {
+    const { initWorld } = await import('./world/world');
+    initWorld();
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
+  }
+
   // Survol 3D de Sion : chargé à part, après le reste
   if (document.querySelector('[data-earth]')) {
     const { initEarth } = await import('./animations/earth');
