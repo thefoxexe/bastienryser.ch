@@ -4,7 +4,7 @@
  * courbes de niveau, Rhône, vignes en terrasses, forêts, routes, ponts, nuages.
  */
 import * as THREE from 'three';
-import { C, mat } from './stations';
+import { C, mat, instancesOf } from './stations';
 
 export const WORLD = { floor: 46, edge: 86, riverW: 3.2 };
 
@@ -192,63 +192,93 @@ function ribbon(curve: THREE.Curve<THREE.Vector3>, width: number, y: number, n =
   return g;
 }
 
-function buildRoads(stations: THREE.Vector3[]) {
+/**
+ * Le parcours : une seule route qui serpente dans la vallée, de Sion (à l'est)
+ * jusqu'au pont (au bord du Rhône). Les étapes s'y suivent dans l'ordre.
+ */
+export const ROUTE = new THREE.CatmullRomCurve3(
+  [
+    [38, -2],
+    [33, -16],
+    [22, -27],
+    [6, -33],
+    [-10, -32],
+    [-24, -24],
+    [-34, -10],
+    [-36, 6],
+    [-30, 24],
+    [-17, 32],
+    [0, 35],
+    [16, 31],
+    [27, 24],
+    [33, 19],
+  ].map(([x, z]) => new THREE.Vector3(x, 0, z)),
+  false,
+  'centripetal',
+);
+/** Position de chaque étape le long du parcours (0 → 1). */
+export const STOPS = [0.035, 0.17, 0.305, 0.44, 0.575, 0.71, 0.845, 0.975];
+
+function buildRoute() {
   const group = new THREE.Group();
   const roadMat = new THREE.MeshStandardMaterial({ color: 0xd9d6ce, roughness: 1 });
+  const edgeMat = new THREE.MeshStandardMaterial({ color: 0xc4c0b5, roughness: 1 });
   const dashMat = new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 0.8, gapSize: 0.8 });
-  const bridges: THREE.Vector3[] = [];
-  const curves: THREE.Curve<THREE.Vector3>[] = [];
-  // Rayons depuis Sion vers chaque étape, légèrement courbés
-  stations.slice(1).forEach((p, i) => {
-    const mid = p.clone().multiplyScalar(0.5);
-    mid.add(new THREE.Vector3(-p.z, 0, p.x).normalize().multiplyScalar(i % 2 ? 3 : -3));
-    curves.push(new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 0, 0), mid, p.clone()));
-  });
-  // Boucle extérieure entre les étapes
-  const ring = stations.slice(1);
-  ring.forEach((p, i) => {
-    const q = ring[(i + 1) % ring.length];
-    const mid = p.clone().add(q).multiplyScalar(0.5);
-    mid.setLength(mid.length() * 1.12);
-    curves.push(new THREE.QuadraticBezierCurve3(p.clone(), mid, q.clone()));
-  });
-  curves.forEach((cv) => {
-    const m = new THREE.Mesh(ribbon(cv, 1.7, 0.03), roadMat);
-    m.receiveShadow = true;
-    group.add(m);
-    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(cv.getPoints(80).map((p) => p.setY(0.05))), dashMat);
-    line.computeLineDistances();
-    group.add(line);
-    // Croisement avec le Rhône → pont
-    const pts = cv.getPoints(200);
-    for (let i = 1; i < pts.length; i++) {
-      const a = pts[i - 1].z - riverZ(pts[i - 1].x);
-      const b = pts[i].z - riverZ(pts[i].x);
-      if (Math.sign(a) !== Math.sign(b)) {
-        const p = pts[i];
-        const dir = pts[i].clone().sub(pts[i - 1]).normalize();
-        bridges.push(p);
-        const br = new THREE.Group();
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.3, WORLD.riverW + 3), mat.white);
-        deck.position.y = 0.45;
-        deck.castShadow = deck.receiveShadow = true;
-        br.add(deck);
-        for (const s of [-1, 1]) {
-          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.35, WORLD.riverW + 3), mat.ink);
-          rail.position.set(s * 1.1, 0.75, 0);
-          br.add(rail);
-        }
-        br.position.copy(p);
-        br.rotation.y = Math.atan2(dir.x, dir.z);
-        group.add(br);
-      }
+  const n = 700;
+  const edge = new THREE.Mesh(ribbon(ROUTE, 2.6, 0.02, n), edgeMat);
+  const road = new THREE.Mesh(ribbon(ROUTE, 2.1, 0.035, n), roadMat);
+  edge.receiveShadow = road.receiveShadow = true;
+  group.add(edge, road);
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ROUTE.getSpacedPoints(n).map((p) => p.setY(0.06))), dashMat);
+  line.computeLineDistances();
+  group.add(line);
+  // Bornes kilométriques tous les ~10 m
+  const postGeo = new THREE.BoxGeometry(0.14, 0.5, 0.14);
+  postGeo.translate(0, 0.25, 0);
+  const len = ROUTE.getLength();
+  const posts = new THREE.InstancedMesh(postGeo, mat.white, Math.ceil(len / 5) * 2);
+  const m4 = new THREE.Matrix4();
+  let k = 0;
+  for (let d = 2; d < len; d += 5) {
+    const t = d / len;
+    const p = ROUTE.getPointAt(t);
+    const tg = ROUTE.getTangentAt(t);
+    for (const sd of [-1, 1]) {
+      posts.setMatrixAt(k++, m4.makeTranslation(p.x - tg.z * 1.55 * sd, 0, p.z + tg.x * 1.55 * sd));
     }
-  });
-  return { group, curves };
+  }
+  posts.count = k;
+  posts.castShadow = true;
+  group.add(posts);
+  // Croisement avec le Rhône → pont
+  const pts = ROUTE.getSpacedPoints(400);
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1].z - riverZ(pts[i - 1].x);
+    const b = pts[i].z - riverZ(pts[i].x);
+    if (Math.sign(a) === Math.sign(b)) continue;
+    const p = pts[i];
+    const dir = pts[i].clone().sub(pts[i - 1]).normalize();
+    const br = new THREE.Group();
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.3, WORLD.riverW + 4), mat.white);
+    deck.position.y = 0.45;
+    deck.castShadow = deck.receiveShadow = true;
+    br.add(deck);
+    for (const s of [-1, 1]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.35, WORLD.riverW + 4), mat.ink);
+      rail.position.set(s * 1.25, 0.75, 0);
+      br.add(rail);
+    }
+    br.position.copy(p);
+    br.rotation.y = Math.atan2(dir.x, dir.z);
+    group.add(br);
+  }
+  return { group };
 }
 
 let keepOut: THREE.Vector3[] = [];
-const clear = (x: number, z: number, r = 9.5) => keepOut.every((p) => Math.hypot(p.x - x, p.z - z) > r);
+const routePts = ROUTE.getSpacedPoints(300);
+const clear = (x: number, z: number, r = 10) =>
+  keepOut.every((p) => Math.hypot(p.x - x, p.z - z) > r) && routePts.every((p) => Math.hypot(p.x - x, p.z - z) > 2.4);
 
 /** Vignes en rangées sur le coteau sud, forêts sur les pentes. */
 function buildVegetation() {
@@ -309,16 +339,19 @@ function buildVegetation() {
   // Quelques arbres isolés dans la plaine
   const roundGeo = new THREE.IcosahedronGeometry(0.75, 0);
   roundGeo.translate(0, 1.4, 0);
-  const plainTrees = new THREE.InstancedMesh(roundGeo, new THREE.MeshStandardMaterial({ color: 0xa9b59b, roughness: 1, flatShading: true }), 90);
+  const plainTrees = new THREE.InstancedMesh(roundGeo, new THREE.MeshStandardMaterial({ color: 0xa9b59b, roughness: 1, flatShading: true }), 240);
   n = 0;
-  for (let i = 0; i < 4000 && n < 90; i++) {
+  for (let i = 0; i < 20000 && n < 240; i++) {
     const x = (hash(i, 5) - 0.5) * 2 * WORLD.floor;
     const z = (hash(i, 6) - 0.5) * 2 * WORLD.floor;
     const r = Math.hypot(x, z);
     if (r > WORLD.floor - 2 || !clear(x, z)) continue;
     const dr = Math.abs(z - riverZ(x));
     // ripisylve le long du Rhône, quelques bosquets ailleurs
-    if (!(dr < 3.6 && dr > 2.2) && hash(i, 8) > 0.05) continue;
+    let dRoute = Infinity;
+    for (const q of routePts) dRoute = Math.min(dRoute, Math.hypot(q.x - x, q.z - z));
+    const alley = dRoute < 4.6 && hash(i, 11) < 0.55; // arbres le long de la route
+    if (!(dr < 3.6 && dr > 2.2) && !alley && hash(i, 8) > 0.05) continue;
     const sc = 0.45 + hash(i, 4) * 0.4;
     s.set(sc, sc, sc);
     p.set(x, 0, z);
@@ -327,7 +360,20 @@ function buildVegetation() {
   plainTrees.count = n;
   plainTrees.castShadow = true;
   group.add(plainTrees);
-  return group;
+  /** Remplace les formes simples par les modèles Blender (Sapin, Feuillu, Vigne). */
+  const swap = (lib: THREE.Object3D) => {
+    for (const [name, src] of [
+      ['Vigne', vines],
+      ['Sapin', trees],
+      ['Feuillu', plainTrees],
+    ] as [string, THREE.InstancedMesh][]) {
+      const prop = lib.getObjectByName(name);
+      if (!prop) continue;
+      group.add(instancesOf(prop, src));
+      src.visible = false;
+    }
+  };
+  return Object.assign(group, { swap });
 }
 
 /** Ciel dégradé. */
@@ -427,7 +473,7 @@ export function buildWorld(stations: THREE.Vector3[]) {
   const group = new THREE.Group();
   const terrain = buildTerrain();
   const river = buildRiver();
-  const roads = buildRoads(stations);
+  const roads = buildRoute();
   const veg = buildVegetation();
   const clouds = buildClouds();
   const birds = buildBirds();
@@ -436,8 +482,7 @@ export function buildWorld(stations: THREE.Vector3[]) {
   return {
     group,
     sky,
-    roads: roads.curves,
-    loop: roads.curves.slice(stations.length - 1),
+    useModels: (lib: THREE.Object3D) => veg.swap(lib),
     update: (t: number) => {
       river.uniforms.uTime.value = t;
       clouds.update(t);

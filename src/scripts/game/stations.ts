@@ -49,8 +49,8 @@ export function polyline(points: [number, number, number][], m: THREE.LineBasicM
 /** Socle rond de chaque étape (plaque de maquette). */
 export function plinth(r = 6.5) {
   const g = new THREE.Group();
-  const base = cyl(r, r, 0.6, mat.model, 64);
-  base.position.y = -0.3;
+  const base = cyl(r, r, 0.04, mat.model, 64);
+  base.position.y = 0.02;
   g.add(base);
   const ring = new THREE.Mesh(new THREE.RingGeometry(r - 0.06, r, 96), new THREE.MeshBasicMaterial({ color: C.soft }));
   ring.rotation.x = -Math.PI / 2;
@@ -430,3 +430,166 @@ export function stationPont() {
 
 // ---------------------------------------------------------------------------
 
+
+// ---------------------------------------------------------------------------
+// Maquettes modélisées dans Blender (tools/blender/stations.py → public/models/stations.glb)
+// ---------------------------------------------------------------------------
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { loadDrone, rigDrone } from '../drone/model';
+
+let lib: Promise<THREE.Object3D> | null = null;
+export function loadStations() {
+  if (!lib) {
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    lib = loader.loadAsync('/models/stations.glb').then((g) => g.scene);
+  }
+  return lib;
+}
+
+/** Instances d'un objet en plusieurs pièces (une InstancedMesh par pièce), aux positions d'une InstancedMesh existante. */
+export function instancesOf(prop: THREE.Object3D, source: THREE.InstancedMesh) {
+  const group = new THREE.Group();
+  prop.updateMatrixWorld(true);
+  const inv = prop.matrixWorld.clone().invert();
+  const m = new THREE.Matrix4();
+  const local = new THREE.Matrix4();
+  prop.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    local.multiplyMatrices(inv, mesh.matrixWorld);
+    const inst = new THREE.InstancedMesh(mesh.geometry, mesh.material, source.count);
+    for (let i = 0; i < source.count; i++) {
+      source.getMatrixAt(i, m);
+      inst.setMatrixAt(i, m.multiply(local));
+    }
+    inst.castShadow = true;
+    inst.receiveShadow = true;
+    group.add(inst);
+  });
+  return group;
+}
+
+type Live = { g: THREE.Object3D; update: (t: number, local: number) => void };
+
+/** Copie animée de la maquette n° i. */
+export function stationFromModel(root: THREE.Object3D, i: number): Live | null {
+  const src = root.getObjectByName(`Station_${i}`);
+  if (!src) return null;
+  const g = src.clone(true);
+  g.position.set(0, 0, 0);
+  g.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh) {
+      (o as THREE.Mesh).castShadow = true;
+      (o as THREE.Mesh).receiveShadow = true;
+    }
+  });
+  const get = (n: string) => g.getObjectByName(n);
+  const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+
+  switch (i) {
+    case 0: {
+      const pin = get('Repere');
+      return { g, update: (t) => pin && (pin.position.y = Math.sin(t * 2) * 0.12) };
+    }
+    case 1: {
+      const road = get('Route');
+      return { g, update: (_t, local) => road && road.scale.setZ(0.12 + 0.88 * clamp01(local + 0.6)) };
+    }
+    case 2: {
+      const vis = get('Visee') as THREE.Mesh | undefined;
+      if (vis) {
+        vis.material = (vis.material as THREE.MeshStandardMaterial).clone();
+        (vis.material as THREE.MeshStandardMaterial).transparent = true;
+      }
+      const stakes = [0, 1, 2, 3, 4, 5].map((k) => get(`Piquet_${k}`)).filter(Boolean) as THREE.Object3D[];
+      return {
+        g,
+        update: (t) => {
+          if (vis) (vis.material as THREE.MeshStandardMaterial).opacity = 0.35 + 0.65 * Math.abs(Math.sin(t * 3));
+          const k = Math.floor(t * 1.2) % Math.max(1, stakes.length);
+          stakes.forEach((s, j) => s.scale.setY(j === k ? 1.25 : 1));
+        },
+      };
+    }
+    case 3: {
+      const anchor = get('Vol');
+      let spin: ((dt: number, s?: number) => void) | null = null;
+      let drone: THREE.Object3D | null = null;
+      loadDrone()
+        .then((d) => {
+          const r = rigDrone(d);
+          r.model.scale.setScalar(0.55);
+          anchor?.add(r.model);
+          drone = r.model;
+          spin = r.spin;
+        })
+        .catch(() => {});
+      let last = 0;
+      return {
+        g,
+        update: (t) => {
+          const dt = last ? Math.min(0.05, t - last) : 0.016;
+          last = t;
+          if (drone) {
+            drone.position.y = Math.sin(t * 1.6) * 0.18;
+            drone.rotation.y = Math.sin(t * 0.4) * 0.5;
+          }
+          spin?.(dt, 1);
+        },
+      };
+    }
+    case 4: {
+      const jib = get('Fleche');
+      const trolley = get('Chariot');
+      const base = jib?.rotation.y ?? 0;
+      return {
+        g,
+        update: (t) => {
+          if (jib) jib.rotation.y = base + Math.sin(t * 0.3) * 0.9;
+          if (trolley) trolley.position.x = 2.4 + (Math.sin(t * 0.5) + 1) * 1.5;
+        },
+      };
+    }
+    case 5: {
+      const jet = get('Jet');
+      return { g, update: (t) => jet && jet.scale.setY(0.92 + Math.sin(t * 2.4) * 0.08) };
+    }
+    case 6: {
+      const loader = new THREE.TextureLoader();
+      [webalpUrl, cantiaUrl, dvpUrl].forEach((url, k) => {
+        const s = get(`Ecran_${k}`) as THREE.Mesh | undefined;
+        if (!s) return;
+        const tex = loader.load(url);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 4;
+        s.material = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+      });
+      const totems = [0, 1, 2].map((k) => get(`Totem_${k}`)).filter(Boolean) as THREE.Object3D[];
+      const y0 = totems.map((o) => o.position.y);
+      return { g, update: (t) => totems.forEach((o, k) => (o.position.y = y0[k] + Math.sin(t * 1.2 + k) * 0.08)) };
+    }
+    case 7: {
+      const segs: THREE.Object3D[] = [];
+      for (let k = 0; k < 60; k++) {
+        const s = get(`Voussoir_${String(k).padStart(2, '0')}`);
+        if (!s) break;
+        segs.push(s);
+      }
+      return {
+        g,
+        update: (_t, local) => {
+          // Encorbellement : les voussoirs se posent dans l'ordre à mesure qu'on approche
+          const built = clamp01((local + 0.85) / 0.95) * segs.length;
+          segs.forEach((s, k) => {
+            const f = clamp01(built - k);
+            s.visible = f > 0.02;
+            s.scale.setScalar(Math.max(0.001, f));
+          });
+        },
+      };
+    }
+  }
+  return { g, update: () => {} };
+}

@@ -1,7 +1,7 @@
 /**
  * La bulle : une vallée-maquette où l'on pilote un drone.
- * Chaque étape de la vie de Bastien est une maquette posée dans la plaine ;
- * en volant au-dessus, on ouvre son histoire. Des anneaux balisent les routes.
+ * Une route serpente dans la vallée ; chaque étape de la vie de Bastien est
+ * une maquette posée à son bord, dans l'ordre. Des anneaux balisent le parcours.
  */
 import * as THREE from 'three';
 import {
@@ -16,15 +16,17 @@ import {
   stationProjets,
   stationPont,
 } from './stations';
-import { buildWorld, heightAt, riverZ, WORLD } from './world';
+import { buildWorld, heightAt, riverZ, WORLD, ROUTE, STOPS } from './world';
 import { loadDrone, rigDrone } from '../drone/model';
+import { loadStations, stationFromModel } from './stations';
 
 export type Input = { fwd: number; turn: number; lift: number; boost: boolean };
 export type Station = { name: string; year: string; label: string };
 export type StepEvents = { current: number; discovered: number; gate: number };
 
-const RING_R = 34;
-const TRIGGER = 8;
+const TRIGGER = 10;
+const SIDE = 8.2; // distance entre la route et le centre d'une maquette
+const PER_LEG = 3; // anneaux entre deux étapes
 const ALT_MAX = 36;
 
 function makeLabel(text: string, sub: string) {
@@ -163,7 +165,7 @@ function makeDrone() {
 /** Anneau à traverser. */
 function makeGate() {
   const g = new THREE.Group();
-  const ringMat = new THREE.MeshStandardMaterial({ color: C.blue, roughness: 0.35, metalness: 0.2, emissive: C.blue, emissiveIntensity: 0.25 });
+  const ringMat = new THREE.MeshStandardMaterial({ color: C.blue, roughness: 0.35, metalness: 0.2, emissive: C.blue, emissiveIntensity: 0.25, transparent: true });
   const ring = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.13, 12, 56), ringMat);
   g.add(ring);
   // Petites balises sur l'anneau
@@ -311,12 +313,16 @@ export function createBubble(renderer: THREE.WebGLRenderer, defs: Station[], med
   sun.shadow.normalBias = 0.04;
   scene.add(sun, sun.target);
 
-  // Disposition des étapes
-  const positions = defs.map((_, i) =>
-    i === 0
-      ? new THREE.Vector3(0, 0, 0)
-      : new THREE.Vector3(Math.cos(((i - 1) / 7) * Math.PI * 2 - Math.PI / 2) * RING_R, 0, Math.sin(((i - 1) / 7) * Math.PI * 2 - Math.PI / 2) * RING_R),
-  );
+  // Disposition des étapes : au bord de la route, côté intérieur de la vallée
+  const roadAt = STOPS.map((t) => ROUTE.getPointAt(t));
+  const positions = STOPS.map((t, i) => {
+    const p = roadAt[i];
+    const tg = ROUTE.getTangentAt(t);
+    const n = new THREE.Vector3(-tg.z, 0, tg.x);
+    const a = p.clone().addScaledVector(n, SIDE);
+    const b = p.clone().addScaledVector(n, -SIDE);
+    return a.lengthSq() < b.lengthSq() ? a : b;
+  }).slice(0, defs.length);
 
   const world = buildWorld(positions);
   scene.add(world.sky, world.group);
@@ -326,7 +332,7 @@ export function createBubble(renderer: THREE.WebGLRenderer, defs: Station[], med
     const s = b();
     const pos = positions[i];
     s.g.position.copy(pos);
-    if (i > 0) s.g.lookAt(0, 0, 0);
+    s.g.lookAt(roadAt[i]); // la façade regarde la route
     s.g.traverse((o) => {
       if ((o as THREE.Mesh).isMesh) {
         (o as THREE.Mesh).castShadow = true;
@@ -334,14 +340,7 @@ export function createBubble(renderer: THREE.WebGLRenderer, defs: Station[], med
       }
     });
     scene.add(s.g);
-    const ring = new THREE.Mesh(
-      new THREE.RingGeometry(TRIGGER - 0.25, TRIGGER, 96),
-      new THREE.MeshBasicMaterial({ color: C.blue, transparent: true, opacity: 0.85, depthWrite: false }),
-    );
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.copy(pos).setY(0.08);
-    scene.add(ring);
-    // Faisceau vertical qui signale une étape pas encore vue
+    // Faisceau vertical qui signale la prochaine étape
     const beam = new THREE.Mesh(
       new THREE.CylinderGeometry(0.5, 0.5, 40, 16, 1, true),
       new THREE.MeshBasicMaterial({ color: C.blue, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide }),
@@ -351,29 +350,67 @@ export function createBubble(renderer: THREE.WebGLRenderer, defs: Station[], med
     const label = makeLabel(defs[i]?.year ?? '', defs[i]?.label ?? '');
     label.position.copy(pos).setY(9.5);
     scene.add(label);
-    return { ...s, pos, ring, beam, label, visited: false };
+    return { ...s, pos, beam, label, visited: false };
   });
+
+  // Les maquettes Blender remplacent les maquettes simplifiées dès qu'elles sont chargées
+  loadStations()
+    .then((lib) => {
+      stations.forEach((s, i) => {
+        const live = stationFromModel(lib, i);
+        if (!live) return;
+        s.g.clear();
+        s.g.add(live.g);
+        s.update = live.update;
+      });
+      world.useModels(lib);
+    })
+    .catch(() => {});
 
   // Écran vidéo derrière l'étape « Drone »
   const screen = makeScreen(media.video, media.poster);
-  const sp = positions[3].clone();
-  const out = sp.clone().setY(0).normalize();
-  const side = new THREE.Vector3(-out.z, 0, out.x);
-  screen.g.position.copy(sp).addScaledVector(out, 4).addScaledVector(side, 9.5).setY(screen.height / 2 + 3);
-  screen.g.lookAt(0, screen.g.position.y, 0);
+  {
+    // de l'autre côté de la route, face à la maquette « Drone »
+    const r3 = roadAt[3];
+    const across = r3.clone().sub(positions[3]).setY(0).normalize();
+    screen.g.position.copy(r3).addScaledVector(across, 5.5).setY(screen.height / 2 + 3);
+    screen.g.lookAt(r3.x, screen.g.position.y, r3.z);
+  }
   scene.add(screen.g);
 
-  // Anneaux le long des routes
-  const gates = world.loop.map((cv, i) => {
-    const t = 0.5;
-    const p = cv.getPoint(t);
-    const tg = cv.getTangent(t);
-    const gt = makeGate();
-    gt.g.position.set(p.x, 4 + (i % 3) * 2.2, p.z);
-    gt.g.lookAt(gt.g.position.clone().add(tg));
-    scene.add(gt.g);
-    return { ...gt, pos: gt.g.position.clone(), normal: tg.clone().setY(0).normalize(), done: false, spin: 0 };
-  });
+  // Anneaux le long de la route, entre deux étapes : un slalom à suivre dans l'ordre
+  const gates: (ReturnType<typeof makeGate> & { pos: THREE.Vector3; normal: THREE.Vector3; done: boolean; spin: number })[] = [];
+  for (let i = 0; i < STOPS.length - 1; i++) {
+    for (let k = 1; k <= PER_LEG; k++) {
+      const t = STOPS[i] + ((STOPS[i + 1] - STOPS[i]) * k) / (PER_LEG + 1);
+      const p = ROUTE.getPointAt(t);
+      const tg = ROUTE.getTangentAt(t);
+      const n = new THREE.Vector3(-tg.z, 0, tg.x);
+      const j = gates.length;
+      const gt = makeGate();
+      gt.g.position.copy(p).addScaledVector(n, Math.sin(j * 1.9) * 2.2).setY(4.2 + Math.sin(j * 0.8) * 1.6 + (k === 2 ? 1.2 : 0));
+      gt.g.lookAt(gt.g.position.clone().add(tg));
+      scene.add(gt.g);
+      gates.push({ ...gt, pos: gt.g.position.clone(), normal: tg.clone().setY(0).normalize(), done: false, spin: 0 });
+    }
+  }
+  // Trajectoire idéale : une ligne pointillée en l'air qui relie les anneaux
+  const linePts = [roadAt[0].clone().setY(5), ...gates.map((g) => g.pos)];
+  const racing = new THREE.CatmullRomCurve3(linePts, false, 'centripetal');
+  const guide = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(racing.getSpacedPoints(600)),
+    new THREE.LineDashedMaterial({ color: C.blue, dashSize: 0.5, gapSize: 0.7, transparent: true, opacity: 0.55 }),
+  );
+  guide.computeLineDistances();
+  scene.add(guide);
+  // Flèche au-dessus du prochain anneau
+  const chevron = new THREE.Mesh(
+    new THREE.ConeGeometry(0.55, 1.1, 4),
+    new THREE.MeshBasicMaterial({ color: C.blue }),
+  );
+  chevron.rotation.x = Math.PI;
+  scene.add(chevron);
+  let nextGate = 0;
 
   const drone = makeDrone();
   // Le drone modélisé dans Blender remplace la version simplifiée dès qu'il est chargé
@@ -394,12 +431,14 @@ export function createBubble(renderer: THREE.WebGLRenderer, defs: Station[], med
   const bursts = makeBursts(scene);
 
   // État de vol
-  const pos = new THREE.Vector3(0, 7, 20);
+  const startTg = ROUTE.getTangentAt(0);
+  const pos = ROUTE.getPointAt(0).addScaledVector(startTg, -4).setY(5);
   const prev = pos.clone();
   const vel = new THREE.Vector3();
-  let yaw = 0; // 0 = vers -Z (le centre)
+  let yaw = Math.atan2(-startTg.x, -startTg.z); // 0 = vers -Z ; au départ, dans l'axe de la route
   let vy = 0;
-  const camPos = new THREE.Vector3(0, 70, 120);
+  const introFrom = pos.clone().add(new THREE.Vector3(-30, 60, 20));
+  const camPos = introFrom.clone();
   const camLook = new THREE.Vector3();
   let intro = 0; // 0 → 1 : plongée de la caméra à l'entrée
 
@@ -411,6 +450,7 @@ export function createBubble(renderer: THREE.WebGLRenderer, defs: Station[], med
   };
 
   let current = -1;
+  const nextStop = () => stations.findIndex((s) => !s.visited);
   const fwdV = new THREE.Vector3();
   const tmp = new THREE.Vector3();
   const tmp2 = new THREE.Vector3();
@@ -476,7 +516,7 @@ export function createBubble(renderer: THREE.WebGLRenderer, defs: Station[], med
     if (intro < 1) {
       intro = Math.min(1, intro + dt / 2.8);
       const k = 1 - Math.pow(1 - intro, 3);
-      camPos.lerpVectors(tmp2.set(0, 85, 55), tmp, k);
+      camPos.lerpVectors(introFrom, tmp, k);
     } else camPos.lerp(tmp, 1 - Math.exp(-dt * 3.2));
     camera.position.copy(camPos);
     tmp.copy(pos).addScaledVector(fwdV, 5).add(tmp2.set(0, 0.5, 0));
@@ -496,31 +536,42 @@ export function createBubble(renderer: THREE.WebGLRenderer, defs: Station[], med
     // Écran vidéo : lecture quand on s'approche
     screen.setActive(pos.distanceTo(screen.g.position) < 34);
 
-    // Anneaux
+    // Anneaux : seul le prochain compte
     gates.forEach((g, i) => {
       g.g.rotation.z += dt * (g.done ? 0.2 : 0.6);
       if (g.done) {
         g.spin = Math.max(0, g.spin - dt);
-        const s = 1 + g.spin * 0.6;
-        g.g.scale.setScalar(s);
+        g.g.scale.setScalar(1 + g.spin * 0.6);
         return;
       }
-      g.ringMat.emissiveIntensity = 0.25 + Math.sin(time * 4 + i) * 0.2;
+      const isNext = i === nextGate;
+      const ahead = i - nextGate;
+      g.ringMat.emissiveIntensity = isNext ? 0.55 + Math.sin(time * 5) * 0.35 : 0.12;
+      g.ringMat.opacity = isNext ? 1 : THREE.MathUtils.clamp(1 - ahead * 0.18, 0.3, 0.8);
+      (g.inner.material as THREE.MeshBasicMaterial).opacity = isNext ? 0.12 + Math.sin(time * 5) * 0.05 : 0.03;
+      if (!isNext) return;
       const a = local.copy(prev).sub(g.pos).dot(g.normal);
       const b = local.copy(pos).sub(g.pos).dot(g.normal);
       if (Math.sign(a) !== Math.sign(b) || Math.abs(b) < 0.05) {
         const lateral = local.copy(pos).sub(g.pos).addScaledVector(g.normal, -b).length();
-        if (lateral < 2.7) {
+        if (lateral < 2.8) {
           g.done = true;
           g.spin = 1;
           g.ringMat.color.set(C.ink);
           g.ringMat.emissiveIntensity = 0;
+          g.ringMat.opacity = 0.5;
           (g.inner.material as THREE.MeshBasicMaterial).opacity = 0;
           bursts.burst(g.pos, 36, 8);
           ev.gate = i;
+          nextGate = gates.findIndex((x) => !x.done);
         }
       }
     });
+    if (nextGate >= 0) {
+      chevron.visible = true;
+      chevron.position.copy(gates[nextGate].pos).setY(gates[nextGate].pos.y + 3.6 + Math.sin(time * 4) * 0.3);
+      chevron.rotation.y += dt * 2;
+    } else chevron.visible = false;
 
     // Étapes
     let near = -1;
@@ -529,9 +580,7 @@ export function createBubble(renderer: THREE.WebGLRenderer, defs: Station[], med
       s.update(time, THREE.MathUtils.clamp(-1 + (1 - d / 26) * 1.2, -1, 0.4));
       s.label.position.y = 9.5 + Math.sin(time * 1.5 + i) * 0.25;
       (s.label.material as THREE.SpriteMaterial).opacity = THREE.MathUtils.clamp((d - 6) / 8, 0, 1);
-      const pulse = s.visited ? 0.35 : 0.55 + Math.sin(time * 3 + i) * 0.3;
-      (s.ring.material as THREE.MeshBasicMaterial).opacity = pulse;
-      (s.beam.material as THREE.MeshBasicMaterial).opacity = s.visited ? 0 : 0.08 + Math.sin(time * 2 + i) * 0.04;
+      (s.beam.material as THREE.MeshBasicMaterial).opacity = i === nextStop() ? 0.1 + Math.sin(time * 2) * 0.05 : 0;
       if (d < TRIGGER) near = i;
     });
     if (near === -1 && current !== -1) {
@@ -542,7 +591,6 @@ export function createBubble(renderer: THREE.WebGLRenderer, defs: Station[], med
       current = near;
       if (near >= 0 && !stations[near].visited) {
         stations[near].visited = true;
-        (stations[near].ring.material as THREE.MeshBasicMaterial).color.set(C.ink);
         bursts.burst(tmp.copy(stations[near].pos).setY(6), 70, 11);
         ev.discovered = near;
       }
@@ -551,35 +599,29 @@ export function createBubble(renderer: THREE.WebGLRenderer, defs: Station[], med
     return ev;
   };
 
-  /** Étape non visitée la plus proche, angle relatif au cap du drone. */
+  /** Prochaine cible du parcours (anneau, sinon étape), angle relatif au cap du drone. */
   const compass = () => {
-    let best = -1;
-    let bd = Infinity;
-    stations.forEach((s, i) => {
-      if (s.visited) return;
-      const d = s.pos.distanceTo(pos);
-      if (d < bd) {
-        bd = d;
-        best = i;
-      }
-    });
-    if (best < 0) return null;
-    const t = stations[best].pos;
+    const stop = nextStop();
+    if (stop < 0) return null;
+    const t = nextGate >= 0 ? gates[nextGate].pos : stations[stop].pos;
     const ang = Math.atan2(t.x - pos.x, t.z - pos.z);
     const head = Math.atan2(-Math.sin(yaw), -Math.cos(yaw));
-    return { angle: head - ang, index: best, dist: bd };
+    return { angle: head - ang, index: stop, dist: t.distanceTo(pos) };
   };
 
   const goTo = (i: number) => {
     const s = stations[i];
-    const dir = s.pos.clone().setY(0);
-    if (dir.lengthSq() < 1) dir.set(0, 0, 1);
-    dir.normalize();
-    pos.copy(s.pos).addScaledVector(dir, -6.5).setY(7);
+    const r = roadAt[i];
+    const tg = ROUTE.getTangentAt(STOPS[i]);
+    pos.copy(r).addScaledVector(tg, -5).setY(6);
     prev.copy(pos);
     vel.set(0, 0, 0);
+    const dir = s.pos.clone().sub(pos).setY(0).normalize();
     yaw = Math.atan2(-dir.x, -dir.z);
     intro = 1;
+    // les anneaux de ce tronçon deviennent la suite du parcours
+    const first = gates.findIndex((g, k) => !g.done && k >= i * PER_LEG);
+    if (first >= 0) nextGate = first;
   };
 
   const state = () => ({
@@ -635,5 +677,12 @@ export function drawMapBase(ctx: CanvasRenderingContext2D, size: number) {
       img.data[k + 3] = 255;
     }
   ctx.putImageData(img, 0, 0);
+  const toPx = (v: number) => (v / R / 2 + 0.5) * size;
+  ctx.strokeStyle = '#a39d90';
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ROUTE.getSpacedPoints(160).forEach((p, i) => (i ? ctx.lineTo(toPx(p.x), toPx(p.z)) : ctx.moveTo(toPx(p.x), toPx(p.z))));
+  ctx.stroke();
 }
 export const MAP_R = WORLD.edge;
