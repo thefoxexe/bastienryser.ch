@@ -3,9 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/ui/PageHero.astro';
 import Portrait from '../components/ui/Portrait.astro';
 import SectionLabel from '../components/ui/SectionLabel.astro';
-import Marquee from '../components/ui/Marquee.astro';
 import { profile, skills, languages } from '../data/cv';
-const allSkills = skills.flatMap((g) => g.items);
 ---
 
 <Base
@@ -13,58 +11,40 @@ const allSkills = skills.flatMap((g) => g.items);
   title="Profil — Bastien Ryser"
   description="Profil de Bastien Ryser : dessinateur en génie civil CFC, étudiant Bachelor HES-SO à l’HEPIA. Compétences, savoir-être et langues."
 >
-  <PageHero index="01" label="Profil" title="Profil" lead="Curieux, autonome, dynamique. Du dessin technique à l’ingénierie." seed={3} />
+  <PageHero index="01" label="Profil" title="Profil" lead={profile.lead} />
 
-  <!-- ============ QUI ============ -->
   <section class="who section">
-    <div class="container">
-      <SectionLabel index="01" label="Qui je suis" />
-      <div class="who__grid grid">
-        <div class="who__portrait" data-reveal="media-wrap">
-          <Portrait caption="Fig. 01 — Bastien Ryser" />
-        </div>
-        <div class="who__text">
-          <p class="who__lead" data-word-scrub>{profile.lead}</p>
-          <div class="who__body">
-            {profile.body.map((p) => <p data-reveal="fade">{p}</p>)}
-          </div>
-        </div>
+    <div class="container grid who__grid">
+      <div class="who__portrait">
+        <Portrait sizes="(min-width: 768px) 33vw, 90vw" />
       </div>
-
-      <dl class="facts grid">
-        {
-          profile.facts.map((f, i) => (
-            <div class="fact" data-reveal="fade">
-              <dt class="mono soft">
-                {String(i + 1).padStart(2, '0')} — {f.label}
-              </dt>
-              <dd data-scramble-in>{f.value}</dd>
-            </div>
-          ))
-        }
-      </dl>
+      <div class="who__text">
+        {profile.body.map((p) => <p data-reveal="fade">{p}</p>)}
+        <dl class="facts">
+          {
+            profile.facts.map((f) => (
+              <div class="fact" data-reveal="fade">
+                <dt class="soft">{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
     </div>
   </section>
 
-  <Marquee items={allSkills} outline />
-
-  <!-- ============ COMPÉTENCES ============ -->
   <section class="skills section">
     <div class="container">
       <SectionLabel index="02" label="Compétences" />
-      <h2 class="skills__title" data-split-lines>Outils, méthode et savoir-être.</h2>
-      <div class="skills__grid">
+      <div class="skills__grid grid">
         {
-          skills.map((g, gi) => (
-            <div class="sgroup" data-sgroup>
-              <h3 class="sgroup__title mono">
-                <span class="accent">{String(gi + 1).padStart(2, '0')}</span> {g.group}
-              </h3>
-              <ul class="sgroup__list">
+          skills.map((g) => (
+            <div class="sgroup" data-reveal="fade">
+              <h2 class="sgroup__title">{g.group}</h2>
+              <ul class="sgroup__list soft">
                 {g.items.map((it) => (
-                  <li class="skill" data-skill>
-                    <span class="skill__text">{it}</span>
-                  </li>
+                  <li>{it}</li>
                 ))}
               </ul>
             </div>
@@ -74,19 +54,15 @@ const allSkills = skills.flatMap((g) => g.items);
     </div>
   </section>
 
-  <!-- ============ LANGUES ============ -->
   <section class="langs section">
     <div class="container">
       <SectionLabel index="03" label="Langues" />
-      <ul class="langs__list">
+      <ul class="rows">
         {
-          languages.map((l, i) => (
-            <li class="lang" data-reveal="row">
-              <span class="lang__idx mono soft">{String(i + 1).padStart(2, '0')}</span>
-              <span class="lang__name">{l.name}</span>
-              <span class="lang__level mono" data-scramble-in>
-                {l.level}
-              </span>
+          languages.map((l) => (
+            <li class="row grid" data-reveal="row">
+              <span class="row__title">{l.name}</span>
+              <span class="row__meta soft">{l.level}</span>
             </li>
           ))
         }
@@ -98,143 +74,96 @@ const allSkills = skills.flatMap((g) => g.items);
 <style>
   .who__grid {
     row-gap: 3rem;
-    margin-top: clamp(2.5rem, 6vw, 5rem);
   }
   .who__portrait {
-    grid-column: 1 / span 3;
+    grid-column: 1 / -1;
   }
   .who__text {
     grid-column: 1 / -1;
-  }
-  .who__lead {
-    font-size: var(--fs-lead);
-    line-height: 1.08;
-    letter-spacing: -0.03em;
-  }
-  .who__body {
     display: grid;
     gap: 1.25em;
-    margin-top: clamp(2rem, 5vw, 4rem);
+    align-content: start;
     max-width: 40ch;
-    color: var(--fg-soft);
+    font-size: var(--fs-body);
   }
   .facts {
-    row-gap: 0;
-    margin-top: clamp(4rem, 9vw, 8rem);
-  }
-  .fact {
-    grid-column: span 2;
-    padding-block: 1.25rem;
+    margin-top: 2rem;
     border-top: 1px solid var(--line-strong);
   }
-  .fact dt {
-    margin-bottom: 0.5rem;
+  .fact {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-small);
   }
   .fact dd {
-    font-size: clamp(1.1rem, 0.9rem + 0.8vw, 1.6rem);
-    letter-spacing: -0.02em;
+    text-align: right;
   }
   @media (min-width: 768px) {
     .who__portrait {
-      grid-column: 1 / span 4;
+      grid-column: 1 / span 5;
     }
     .who__text {
-      grid-column: 6 / -1;
+      grid-column: 7 / span 6;
+      max-width: none;
     }
-    .fact {
+  }
+
+  .skills__grid {
+    row-gap: 3rem;
+    margin-top: clamp(2.5rem, 6vw, 5rem);
+  }
+  .sgroup {
+    grid-column: 1 / -1;
+  }
+  .sgroup__title {
+    font-size: var(--fs-h3);
+    letter-spacing: -0.03em;
+    margin-bottom: 1.25rem;
+  }
+  .sgroup__list {
+    display: grid;
+    gap: 0.35rem;
+  }
+  @media (min-width: 768px) {
+    .sgroup {
+      grid-column: span 6;
+    }
+  }
+  @media (min-width: 1100px) {
+    .sgroup {
       grid-column: span 3;
     }
   }
 
-  .skills__title {
-    font-size: var(--fs-h2);
-    margin-top: clamp(2rem, 5vw, 4rem);
-    max-width: 12ch;
-  }
-  .skills__grid {
-    display: grid;
-    gap: 3rem var(--gap);
-    margin-top: clamp(3rem, 7vw, 6rem);
-  }
-  .sgroup__title {
-    padding-bottom: 1rem;
-    margin-bottom: 0.5rem;
-    border-bottom: 1px solid var(--line-strong);
-    font-weight: 400;
-  }
-  .skill {
-    position: relative;
-    overflow: hidden;
-    border-bottom: 1px solid var(--line);
-  }
-  .skill__text {
-    display: block;
-    padding-block: 0.7rem;
-    font-size: clamp(1.35rem, 1rem + 1.1vw, 2rem);
-    letter-spacing: -0.025em;
-    transition: transform 0.6s var(--ease-out), color 0.4s;
-  }
-  .skill::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 50%;
-    width: 0.6rem;
-    height: 0.6rem;
-    margin-top: -0.3rem;
-    border-radius: 50%;
-    background: var(--c-accent);
-    transform: scale(0);
-    transition: transform 0.5s var(--ease-out);
-  }
-  @media (hover: hover) {
-    .skill:hover .skill__text {
-      transform: translateX(1.25rem);
-      color: var(--c-accent);
-    }
-    .skill:hover::before {
-      transform: scale(1);
-    }
-  }
-  @media (min-width: 768px) {
-    .skills__grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (min-width: 1100px) {
-    .skills__grid {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
-
-  .langs__list {
+  .rows {
     margin-top: clamp(2.5rem, 6vw, 5rem);
     border-top: 1px solid var(--line-strong);
   }
-  .lang {
-    display: grid;
-    grid-template-columns: 2.5rem 1fr;
+  .row {
+    row-gap: 0.35rem;
+    padding-block: clamp(1.25rem, 2.5vw, 2rem);
+    border-bottom: 1px solid var(--line);
     align-items: baseline;
-    gap: 0.5rem 1rem;
-    padding-block: clamp(1.25rem, 3vw, 2.5rem);
-    border-bottom: 1px solid var(--line-strong);
   }
-  .lang__name {
-    font-size: clamp(3rem, 1.2rem + 7vw, 9rem);
-    font-weight: 500;
-    letter-spacing: -0.055em;
-    line-height: 0.9;
+  .row__title {
+    grid-column: 1 / -1;
+    font-size: var(--fs-h2);
+    letter-spacing: -0.045em;
+    line-height: 1;
   }
-  .lang__level {
-    grid-column: 2;
-    color: var(--c-accent);
+  .row__meta {
+    grid-column: 1 / -1;
   }
   @media (min-width: 768px) {
-    .lang {
-      grid-template-columns: 5rem 1fr auto;
+    .row__title {
+      grid-column: 1 / span 8;
     }
-    .lang__level {
-      grid-column: 3;
+    .row__meta {
+      grid-column: 10 / span 3;
+      text-align: right;
     }
   }
 </style>

@@ -1,53 +1,15 @@
-<div class="curtain" aria-hidden="true" data-curtain>
-  <div class="curtain__a" data-curtain-a></div>
-  <div class="curtain__b" data-curtain-b>
-    <p class="curtain__label" data-curtain-label></p>
-    <p class="curtain__meta mono" data-curtain-meta>Bastien Ryser</p>
-  </div>
-</div>
+<div class="curtain" aria-hidden="true" data-curtain></div>
 
 <style>
   .curtain {
     position: fixed;
     inset: 0;
     z-index: 880;
-    pointer-events: none;
-    visibility: hidden;
-  }
-  .curtain.is-active,
-  :global(html.is-entering) .curtain {
-    visibility: visible;
-    pointer-events: auto;
-  }
-  .curtain__a,
-  .curtain__b {
-    position: absolute;
-    inset: 0;
-    transform: translateY(100%);
-  }
-  :global(html.is-entering) .curtain__a,
-  :global(html.is-entering) .curtain__b {
-    transform: none;
-  }
-  .curtain__a {
-    background: var(--c-accent);
-  }
-  .curtain__b {
     background: var(--c-ink-2);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1.5rem;
-    color: var(--c-paper);
+    transform: translateY(100%);
+    pointer-events: none;
   }
-  .curtain__label {
-    font-size: clamp(3.5rem, 1rem + 11vw, 13rem);
-    font-weight: 500;
-    letter-spacing: -0.05em;
-    line-height: 0.9;
-  }
-  .curtain__meta {
-    color: var(--fg-soft);
+  :global(html.is-entering) .curtain {
+    transform: none;
   }
 </style>

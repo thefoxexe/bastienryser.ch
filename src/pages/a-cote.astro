@@ -15,8 +15,7 @@ import { sideProjects } from '../data/cv';
     index="04"
     label="À côté"
     title="À côté"
-    lead="Ce que je construis en parallèle des études : du web, une application, des films."
-    seed={9}
+    lead="En parallèle des études : du web, une application de gestion et des films."
   />
 
   <section class="projects section">
@@ -24,24 +23,25 @@ import { sideProjects } from '../data/cv';
       <SectionLabel index="01" label="Projets" />
       <ul class="plist">
         {
-          sideProjects.map((p, i) => {
+          sideProjects.map((p) => {
             const Tag = p.url ? 'a' : 'div';
             return (
               <li class="proj" data-reveal="row">
-                <Tag
-                  class="proj__inner"
-                  {...(p.url ? { href: p.url, target: '_blank', rel: 'noopener', 'data-cursor': 'Ouvrir' } : {})}
-                >
-                  <span class="proj__idx mono">{String(i + 1).padStart(2, '0')}</span>
-                  <span class="proj__name">{p.name}</span>
-                  <span class="proj__role mono soft">{p.role}</span>
-                  <span class="proj__text soft">{p.text}</span>
-                  {p.url && (
-                    <span class="proj__url mono">
-                      {p.url.replace('https://', '')} ↗<span class="sr-only"> (nouvel onglet)</span>
-                    </span>
-                  )}
-                  <span class="proj__fill" aria-hidden="true" />
+                <Tag class="proj__inner grid" {...(p.url ? { href: p.url, target: '_blank', rel: 'noopener' } : {})}>
+                  <span class="proj__name">
+                    {p.name}
+                    {p.url && (
+                      <span class="proj__arrow" aria-hidden="true">
+                        ↗
+                      </span>
+                    )}
+                  </span>
+                  <span class="proj__role soft">{p.role}</span>
+                  <span class="proj__text">
+                    {p.text}
+                    {p.url && <span class="soft"> {p.url.replace('https://', '')}</span>}
+                    {p.url && <span class="sr-only"> (nouvel onglet)</span>}
+                  </span>
                 </Tag>
               </li>
             );
@@ -55,26 +55,25 @@ import { sideProjects } from '../data/cv';
     <div class="film__frame" data-film-frame>
       <LoopVideo name="drone-1" label="Prises de vues au drone en Valais, Drone Valais Production" class="film__video" />
       <div class="film__overlay container" data-film-overlay>
-        <p class="mono">Drone Valais Production — co-fondateur et filmmaker, depuis 2021</p>
-        <p class="film__title">Vu d’en haut.</p>
+        <p class="label">Drone Valais Production — depuis 2021</p>
+        <p class="film__title">Co-fondateur et filmmaker.</p>
       </div>
     </div>
   </section>
 
   <section class="dvp section">
     <div class="container dvp__grid grid">
-      <figure class="dvp__media" data-reveal="media">
-        <div class="dvp__box">
+      <figure class="dvp__media" data-media>
+        <div class="dvp__box" data-media-box>
           <LoopVideo name="drone-2" label="Vue aérienne en Valais, filmée au drone" />
         </div>
-        <figcaption class="mono soft">Fig. 02 — Valais, vue aérienne</figcaption>
       </figure>
       <div class="dvp__text">
-        <h2 class="dvp__title" data-split-lines>Prises de vues, montage, post-production.</h2>
-        <ul class="dvp__list" data-reveal="stagger">
-          <li>Projets audiovisuels et prises de vues pour des événements</li>
-          <li>Gestion de projets clients et coordination</li>
-          <li>Montage vidéo et post-production</li>
+        <h2 class="dvp__title" data-split-lines>Prises de vues, montage et post-production.</h2>
+        <ul class="dvp__list">
+          <li data-reveal="fade">Projets audiovisuels et prises de vues pour des événements</li>
+          <li data-reveal="fade">Gestion de projets clients et coordination</li>
+          <li data-reveal="fade">Montage vidéo et post-production</li>
         </ul>
       </div>
     </div>
@@ -87,72 +86,46 @@ import { sideProjects } from '../data/cv';
     border-top: 1px solid var(--line-strong);
   }
   .proj {
-    border-bottom: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line);
   }
   .proj__inner {
-    position: relative;
-    display: grid;
-    grid-template-columns: 2.5rem 1fr;
-    gap: 0.5rem 1rem;
-    padding-block: clamp(1.5rem, 4vw, 3.5rem);
-    isolation: isolate;
-    transition: color 0.5s var(--ease-out), padding 0.6s var(--ease-out);
-  }
-  .proj__idx {
-    padding-top: 0.6em;
+    row-gap: 0.75rem;
+    padding-block: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: baseline;
   }
   .proj__name {
-    font-size: clamp(2.75rem, 1rem + 7vw, 9rem);
+    grid-column: 1 / -1;
+    display: inline-flex;
+    gap: 0.4em;
+    font-size: var(--fs-h2);
     font-weight: 500;
-    letter-spacing: -0.055em;
-    line-height: 0.9;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+  }
+  .proj__arrow {
+    font-size: 0.45em;
+    transition: transform 0.6s var(--ease-out);
+  }
+  a.proj__inner:hover .proj__arrow {
+    transform: translate(0.15em, -0.15em);
   }
   .proj__role,
-  .proj__text,
-  .proj__url {
-    grid-column: 2;
-  }
   .proj__text {
-    max-width: 38ch;
+    grid-column: 1 / -1;
     font-size: var(--fs-small);
   }
-  .proj__url {
-    color: var(--c-accent);
-  }
-  .proj__fill {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--c-accent);
-    transform: scaleY(0);
-    transform-origin: bottom;
-    transition: transform 0.6s var(--ease-io);
-  }
-  @media (hover: hover) {
-    a.proj__inner:hover {
-      color: var(--c-ink);
-      padding-inline: 1.25rem;
-    }
-    a.proj__inner:hover .soft,
-    a.proj__inner:hover .proj__url {
-      color: var(--c-ink);
-    }
-    a.proj__inner:hover .proj__fill {
-      transform: scaleY(1);
-    }
+  .proj__text {
+    max-width: 40ch;
   }
   @media (min-width: 900px) {
-    .proj__inner {
-      grid-template-columns: 5rem 1.4fr 1fr;
-      align-items: end;
-    }
     .proj__name {
-      grid-row: 1 / span 3;
+      grid-column: 1 / span 7;
     }
-    .proj__role,
-    .proj__text,
-    .proj__url {
-      grid-column: 3;
+    .proj__role {
+      grid-column: 8 / span 2;
+    }
+    .proj__text {
+      grid-column: 10 / span 3;
     }
   }
 
@@ -170,7 +143,7 @@ import { sideProjects } from '../data/cv';
     content: '';
     position: absolute;
     inset: 0;
-    background: rgb(13 13 12 / 0.35);
+    background: rgb(14 14 13 / 0.3);
   }
   .film__overlay {
     position: absolute;
@@ -183,8 +156,8 @@ import { sideProjects } from '../data/cv';
   .film__title {
     font-size: var(--fs-h2);
     font-weight: 500;
-    letter-spacing: -0.055em;
-    line-height: 0.88;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
   }
 
   .dvp__grid {
@@ -198,24 +171,21 @@ import { sideProjects } from '../data/cv';
     aspect-ratio: 4 / 5;
     overflow: hidden;
   }
-  .dvp__media figcaption {
-    margin-top: 0.9rem;
-  }
   .dvp__text {
     grid-column: 1 / -1;
   }
   .dvp__title {
-    font-size: clamp(2.5rem, 1rem + 4.5vw, 6rem);
+    font-size: clamp(2.25rem, 1rem + 3.5vw, 5rem);
+    letter-spacing: -0.04em;
   }
   .dvp__list {
-    display: grid;
-    gap: 0.75rem;
     margin-top: 2.5rem;
+    border-top: 1px solid var(--line-strong);
     color: var(--fg-soft);
   }
   .dvp__list li {
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--line);
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--line);
   }
   @media (min-width: 768px) {
     .dvp__media {

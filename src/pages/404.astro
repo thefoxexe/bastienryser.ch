@@ -4,10 +4,10 @@ import Base from '../layouts/Base.astro';
 
 <Base page="contact" title="Page introuvable — Bastien Ryser" description="Cette page n’existe pas.">
   <section class="nf container">
-    <p class="mono"><span class="dot" aria-hidden="true"></span> Erreur 404</p>
-    <h1>Hors du plan.</h1>
+    <p class="label soft">Erreur 404</p>
+    <h1>Page introuvable.</h1>
     <p>Cette page n’existe pas.</p>
-    <a class="mono u-link" href="/">Retour à l’accueil ↗</a>
+    <a class="arrow-link" href="/"><span>Retour à l’accueil</span><span aria-hidden="true">→</span></a>
   </section>
 </Base>
 
@@ -16,6 +16,7 @@ import Base from '../layouts/Base.astro';
     min-height: 100svh;
     display: grid;
     align-content: center;
+    justify-items: start;
     gap: 1.5rem;
   }
   h1 {

@@ -1,37 +1,35 @@
 :root {
-  /* Palette — sombre et cinéma */
-  --c-ink: #0d0d0c;
-  --c-ink-2: #161614;
-  --c-ink-3: #22221f;
-  --c-paper: #f2f1ed;
+  /* Palette */
+  --c-ink: #0e0e0d;
+  --c-ink-2: #151514;
+  --c-ink-3: #1d1d1b;
+  --c-paper: #edece8;
   --c-accent: #ff4d1a;
 
-  /* Rôles */
   --bg: var(--c-ink);
   --fg: var(--c-paper);
-  --fg-soft: #8f8e89; /* 6.3:1 sur --c-ink */
-  --line: rgb(242 241 237 / 0.12);
-  --line-strong: rgb(242 241 237 / 0.26);
+  --fg-soft: #8b8a85; /* 5.9:1 sur --bg */
+  --line: rgb(237 236 232 / 0.1);
+  --line-strong: rgb(237 236 232 / 0.22);
 
-  /* Typo */
-  --f-sans: 'Space Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
-  --f-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  /* Typo : une seule famille */
+  --f-sans: 'Inter Tight Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
-  --fs-mono: clamp(0.6875rem, 0.64rem + 0.18vw, 0.8125rem);
-  --fs-small: clamp(0.9375rem, 0.88rem + 0.2vw, 1.0625rem);
-  --fs-body: clamp(1rem, 0.94rem + 0.3vw, 1.1875rem);
-  --fs-lead: clamp(1.75rem, 1.1rem + 2.6vw, 4rem);
-  --fs-h3: clamp(1.5rem, 1.1rem + 1.6vw, 2.75rem);
-  --fs-h2: clamp(3rem, 1.4rem + 7.5vw, 10rem);
-  --fs-page: clamp(4.5rem, 0.5rem + 19vw, 26rem);
+  --fs-label: 0.75rem;
+  --fs-small: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --fs-body: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+  --fs-lead: clamp(1.625rem, 1.1rem + 2vw, 3.25rem);
+  --fs-h3: clamp(1.5rem, 1.15rem + 1.3vw, 2.5rem);
+  --fs-h2: clamp(2.75rem, 1.5rem + 5.5vw, 7.5rem);
+  --fs-page: clamp(3.75rem, 1rem + 12vw, 15rem);
 
   /* Espace */
   --gutter: clamp(1.25rem, 0.6rem + 2.8vw, 3rem);
   --gap: clamp(0.75rem, 0.4rem + 1.2vw, 1.5rem);
-  --section: clamp(6rem, 3rem + 12vw, 14rem);
+  --section: clamp(6rem, 3rem + 10vw, 12rem);
   --header-h: 4.5rem;
 
   /* Mouvement */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-io: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
 }

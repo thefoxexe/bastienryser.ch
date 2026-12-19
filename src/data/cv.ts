@@ -9,7 +9,6 @@ export const identity = {
   fullName: 'Bastien Ryser',
   city: 'Sion',
   region: 'Valais',
-  coords: '46.2331° N — 7.3606° E',
   title: 'Dessinateur en génie civil CFC',
   status: 'Étudiant en 3e année de Bachelor HES-SO en génie civil',
   school: 'HEPIA, Genève',
@@ -32,13 +31,6 @@ export const profile = {
     { label: 'Fin prévue', value: '2027' },
   ],
 } as const;
-
-export const jobs = [
-  'Dessinateur en génie civil',
-  'Étudiant ingénieur HES-SO',
-  'Filmmaker drone',
-  'Fondateur',
-] as const;
 
 export type Experience = {
   start: number;

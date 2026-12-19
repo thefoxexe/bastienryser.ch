@@ -8,178 +8,118 @@ const next = nextPage(page);
 const year = new Date().getFullYear();
 ---
 
-<footer class="footer" data-footer>
-  <a href={next.href} class="next" data-next data-label={next.label} data-cursor="Suivant">
-    <span class="next__top container mono">
-      <span>Page suivante</span>
-      <span class="soft">{next.index} / 05</span>
-    </span>
-    <span class="next__title container" data-next-title>
-      <span class="next__label">{next.label}</span>
-      <span class="next__arrow" aria-hidden="true">→</span>
-    </span>
-    <span class="next__fill" aria-hidden="true" data-next-fill></span>
-  </a>
+<footer class="footer">
+  <div class="container">
+    {
+      page !== 'contact' && (
+        <a href={next.href} class="next" data-label={next.label}>
+          <span class="label soft">Page suivante</span>
+          <span class="next__title">
+            <span data-next-title>{next.label}</span>
+            <span class="next__arrow" aria-hidden="true">
+              →
+            </span>
+          </span>
+        </a>
+      )
+    }
 
-  <div class="footer__body container">
-    <div class="footer__cols grid">
-      <div class="footer__col">
-        <p class="mono soft">Pages</p>
-        <ul>
-          {
-            pages.map((p) => (
-              <li>
-                <a href={p.href} class="u-link" aria-current={p.key === page ? 'page' : undefined}>
-                  {p.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
+    <div class="footer__grid grid">
+      <div class="footer__cta">
+        <p class="footer__lead">Un poste, un stage, un projet&nbsp;?</p>
+        <a class="arrow-link" href={`mailto:${identity.email}`}>
+          <span>{identity.email}</span><span aria-hidden="true">→</span>
+        </a>
       </div>
-      <div class="footer__col">
-        <p class="mono soft">Contact</p>
-        <ul>
-          <li><a class="u-link" href={`mailto:${identity.email}`}>E-mail</a></li>
-          <li>
-            <a class="u-link" href={identity.linkedin} target="_blank" rel="noopener me"
-              >LinkedIn<span class="sr-only"> (nouvel onglet)</span></a
-            >
-          </li>
-        </ul>
-      </div>
-      <div class="footer__col footer__col--wide">
-        <p class="mono soft">Base</p>
-        <p>{identity.city}, {identity.region}</p>
-        <p class="mono soft">{identity.coords}</p>
-      </div>
-      <button class="footer__top mono u-link" type="button" data-to-top>Retour en haut ↑</button>
+      <ul class="footer__col">
+        {
+          pages.map((p) => (
+            <li>
+              <a href={p.href} class="u-link" aria-current={p.key === page ? 'page' : undefined}>
+                {p.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="footer__col">
+        <li>
+          <a class="u-link" href={identity.linkedin} target="_blank" rel="noopener me"
+            >LinkedIn<span class="sr-only"> (nouvel onglet)</span></a
+          >
+        </li>
+        <li><a class="u-link" href={`mailto:${identity.email}`}>E-mail</a></li>
+      </ul>
     </div>
 
-    <p class="footer__giant" aria-hidden="true" data-footer-name>
-      <span data-footer-line>{identity.firstName}</span>
-      <span data-footer-line class="accent">{identity.lastName}</span>
-    </p>
-
-    <div class="footer__legal mono soft">
+    <div class="footer__legal soft">
       <span>© {year} {identity.fullName}</span>
-      <span>Génie civil — Valais</span>
+      <span>{identity.city}, {identity.region}</span>
     </div>
   </div>
 </footer>
 
 <style>
   .footer {
-    position: relative;
-    background: var(--c-ink);
     border-top: 1px solid var(--line);
-    overflow: clip;
+    font-size: var(--fs-small);
   }
   .next {
-    position: relative;
-    display: block;
-    padding-block: clamp(3rem, 8vw, 7rem) clamp(2rem, 5vw, 4rem);
-    isolation: isolate;
+    display: grid;
+    gap: 1rem;
+    padding-block: clamp(3.5rem, 8vw, 7rem);
     border-bottom: 1px solid var(--line);
-    transition: color 0.6s var(--ease-out);
-  }
-  .next__top {
-    display: flex;
-    justify-content: space-between;
   }
   .next__title {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    margin-top: 1.5rem;
-    font-size: clamp(3.5rem, 1rem + 12vw, 16rem);
+    font-size: var(--fs-h2);
     font-weight: 500;
-    letter-spacing: -0.055em;
-    line-height: 0.85;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
   }
   .next__arrow {
-    font-size: 0.6em;
-    transition: transform 0.7s var(--ease-out);
+    font-size: 0.55em;
+    transition: transform 0.8s var(--ease-out);
   }
-  .next__fill {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--c-accent);
-    transform: scaleY(0);
-    transform-origin: bottom;
-    transition: transform 0.7s var(--ease-io);
+  .next:hover .next__arrow {
+    transform: translateX(0.25em);
   }
-  @media (hover: hover) {
-    .next:hover {
-      color: var(--c-ink);
-    }
-    .next:hover .soft {
-      color: var(--c-ink);
-    }
-    .next:hover .next__fill {
-      transform: scaleY(1);
-    }
-    .next:hover .next__arrow {
-      transform: translateX(0.15em) rotate(-45deg);
-    }
+  .footer__grid {
+    row-gap: 2.5rem;
+    padding-block: clamp(3rem, 6vw, 5rem);
   }
-
-  .footer__body {
-    padding-top: clamp(3rem, 7vw, 6rem);
+  .footer__cta {
+    grid-column: 1 / -1;
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
   }
-  .footer__cols {
-    row-gap: 2rem;
-    font-size: var(--fs-small);
+  .footer__lead {
+    font-size: var(--fs-h3);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
   }
   .footer__col {
     grid-column: span 2;
     display: grid;
-    gap: 0.6rem;
+    gap: 0.3rem;
     align-content: start;
-  }
-  .footer__col ul {
-    display: grid;
-    gap: 0.25rem;
-  }
-  .footer__top {
-    grid-column: 1 / -1;
-    justify-self: start;
-    align-self: start;
-  }
-  .footer__giant {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    margin-top: clamp(3rem, 8vw, 7rem);
-    font-size: 20.5vw;
-    font-weight: 500;
-    letter-spacing: -0.065em;
-    line-height: 0.78;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-  .footer__giant span {
-    display: block;
   }
   .footer__legal {
     display: flex;
     justify-content: space-between;
+    gap: 1rem;
     padding-block: 1.5rem var(--gutter);
-    margin-top: 1.5rem;
     border-top: 1px solid var(--line);
   }
   @media (min-width: 768px) {
+    .footer__cta {
+      grid-column: 1 / span 6;
+    }
     .footer__col {
       grid-column: span 3;
-    }
-    .footer__top {
-      grid-column: 10 / span 3;
-      justify-self: end;
-    }
-    .footer__giant {
-      font-size: 12.6vw;
-      flex-wrap: nowrap;
     }
   }
 </style>

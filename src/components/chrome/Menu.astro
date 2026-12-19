@@ -6,49 +6,29 @@ interface Props {
 const { page } = Astro.props;
 ---
 
-<div class="menu" id="menu" data-menu aria-label="Menu principal" role="dialog" aria-modal="true" inert>
+<div class="menu" id="menu" data-menu role="dialog" aria-modal="true" aria-label="Menu" inert>
   <div class="menu__bg" data-menu-bg></div>
   <div class="menu__inner container">
-    <nav class="menu__nav" aria-label="Pages">
-      <ul data-menu-list>
+    <nav aria-label="Pages">
+      <ul class="menu__list">
         {
           pages.map((p) => (
             <li class="menu__item">
-              <a
-                href={p.href}
-                class="menu__link"
-                aria-current={p.key === page ? 'page' : undefined}
-                data-menu-link
-                data-label={p.label}
-              >
-                <span class="menu__idx mono">{p.index}</span>
-                <span class="menu__label" data-menu-text>
+              <a href={p.href} class="menu__link" aria-current={p.key === page ? 'page' : undefined} data-label={p.label}>
+                <span class="menu__text" data-menu-text>
                   {p.label}
                 </span>
-                <span class="menu__teaser mono">{p.teaser}</span>
               </a>
             </li>
           ))
         }
       </ul>
     </nav>
-
-    <div class="menu__side" data-menu-side>
-      <div>
-        <p class="mono menu__k">Écrire</p>
-        <a class="menu__v u-link" href={`mailto:${identity.email}`}>{identity.email}</a>
-      </div>
-      <div>
-        <p class="mono menu__k">Réseau</p>
-        <a class="menu__v u-link" href={identity.linkedin} target="_blank" rel="noopener me"
-          >LinkedIn ↗<span class="sr-only"> (nouvel onglet)</span></a
-        >
-      </div>
-      <div>
-        <p class="mono menu__k">Base</p>
-        <p class="menu__v">{identity.city}, {identity.region}</p>
-        <p class="mono">{identity.coords}</p>
-      </div>
+    <div class="menu__foot" data-menu-foot>
+      <a class="u-link" href={`mailto:${identity.email}`}>{identity.email}</a>
+      <a class="u-link" href={identity.linkedin} target="_blank" rel="noopener me"
+        >LinkedIn<span class="sr-only"> (nouvel onglet)</span></a
+      >
     </div>
   </div>
 </div>
@@ -58,7 +38,6 @@ const { page } = Astro.props;
     position: fixed;
     inset: 0;
     z-index: 650;
-    color: var(--c-ink);
     visibility: hidden;
   }
   :global(html.menu-open) .menu {
@@ -67,8 +46,7 @@ const { page } = Astro.props;
   .menu__bg {
     position: absolute;
     inset: 0;
-    background: var(--c-accent);
-    clip-path: inset(0 0 100% 0);
+    background: var(--c-ink-2);
   }
   .menu__inner {
     position: relative;
@@ -78,90 +56,25 @@ const { page } = Astro.props;
     justify-content: space-between;
     padding-top: calc(var(--header-h) + 2rem);
     padding-bottom: var(--gutter);
-    overflow-y: auto;
-  }
-  .menu__nav ul {
-    display: grid;
-  }
-  .menu__item {
-    border-top: 1px solid rgb(13 13 12 / 0.2);
-  }
-  .menu__item:last-child {
-    border-bottom: 1px solid rgb(13 13 12 / 0.2);
   }
   .menu__link {
-    position: relative;
-    display: grid;
-    grid-template-columns: 2.5rem 1fr;
-    align-items: center;
-    padding-block: clamp(0.35rem, 1vh, 0.9rem);
-    transition: opacity 0.4s;
-  }
-  .menu__label {
     display: block;
-    font-size: clamp(2.6rem, 1rem + 6.2vw, 7rem);
+    padding-block: 0.15rem;
+  }
+  .menu__text {
+    display: block;
+    font-size: clamp(2.5rem, 10vw, 4.5rem);
     font-weight: 500;
-    letter-spacing: -0.05em;
-    line-height: 0.95;
-    transition: transform 0.6s var(--ease-out);
+    letter-spacing: -0.04em;
+    line-height: 1.05;
   }
-  .menu__teaser {
-    display: none;
+  .menu__link[aria-current='page'] {
+    color: var(--fg-soft);
   }
-  .menu__link[aria-current='page'] .menu__idx::before {
-    content: '● ';
-  }
-  @media (hover: hover) {
-    .menu__nav ul:hover .menu__link {
-      opacity: 0.35;
-    }
-    .menu__nav ul:hover .menu__link:hover {
-      opacity: 1;
-    }
-    .menu__link:hover .menu__label {
-      transform: translateX(0.12em);
-    }
-  }
-  .menu__side {
+  .menu__foot {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem var(--gap);
-    margin-top: 2rem;
-  }
-  .menu__k {
-    opacity: 0.6;
-    margin-bottom: 0.35rem;
-  }
-  .menu__v {
+    gap: 0.5rem;
     font-size: var(--fs-small);
-    overflow-wrap: anywhere;
-  }
-  @media (min-width: 900px) {
-    .menu__inner {
-      flex-direction: row;
-      align-items: flex-end;
-      gap: 4rem;
-    }
-    .menu__nav {
-      flex: 1;
-    }
-    .menu__link {
-      grid-template-columns: 4rem 1fr auto;
-    }
-    .menu__teaser {
-      display: block;
-      opacity: 0;
-      transform: translateX(-1rem);
-      transition: opacity 0.4s, transform 0.6s var(--ease-out);
-    }
-    .menu__link:hover .menu__teaser {
-      opacity: 1;
-      transform: none;
-    }
-    .menu__side {
-      grid-template-columns: 1fr;
-      width: 18rem;
-      margin: 0;
-    }
+    color: var(--fg-soft);
   }
 </style>

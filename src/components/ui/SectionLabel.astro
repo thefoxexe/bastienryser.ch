@@ -1,27 +1,21 @@
 ---
 interface Props {
-  index: string;
+  index?: string;
   label: string;
 }
 const { index, label } = Astro.props;
 ---
 
-<p class="slabel mono" data-reveal="fade">
-  <span class="dot"></span>
-  <span data-scramble>{index} — {label}</span>
-  <span class="slabel__rule" data-reveal="rule"></span>
+<p class="slabel label soft" data-reveal="fade">
+  {index && <span>{index}</span>}
+  <span>{label}</span>
 </p>
 
 <style>
   .slabel {
     display: flex;
-    align-items: center;
-    gap: 0.75em;
-  }
-  .slabel__rule {
-    flex: 1;
-    height: 1px;
-    background: var(--line-strong);
-    transform-origin: left;
+    gap: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
   }
 </style>

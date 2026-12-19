@@ -3,18 +3,8 @@ import { identity } from '../../data/cv';
 ---
 
 <div class="preloader" data-preloader aria-hidden="true">
-  <div class="preloader__row mono">
-    <span>{identity.coords}</span>
-    <span>Dessinateur en génie civil — étudiant ingénieur</span>
-  </div>
-  <p class="preloader__name" data-preloader-name>
-    <span>{identity.firstName.toUpperCase()}</span>
-    <span class="accent">{identity.lastName.toUpperCase()}</span>
-  </p>
-  <div class="preloader__row">
-    <span class="mono soft">Chargement</span>
-    <span class="preloader__count" data-preloader-count>000</span>
-  </div>
+  <p class="preloader__name" data-preloader-name>{identity.fullName}</p>
+  <p class="preloader__count num" data-preloader-count>0</p>
   <div class="preloader__bar"><span data-preloader-bar></span></div>
 </div>
 
@@ -24,11 +14,11 @@ import { identity } from '../../data/cv';
     inset: 0;
     z-index: 900;
     display: none;
-    flex-direction: column;
+    align-items: flex-end;
     justify-content: space-between;
     padding: var(--gutter);
     background: var(--c-ink);
-    color: var(--c-paper);
+    font-size: var(--fs-small);
   }
   :global(html.is-first:not(.reduced-motion)) .preloader {
     display: flex;
@@ -36,48 +26,26 @@ import { identity } from '../../data/cv';
   :global(html.is-loaded) .preloader {
     display: none;
   }
-  .preloader__row {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 1rem;
-  }
-  .preloader__row:first-child span:last-child {
-    display: none;
-  }
-  @media (min-width: 768px) {
-    .preloader__row:first-child span:last-child {
-      display: inline;
-    }
-  }
   .preloader__name {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 0.25em;
-    font-size: clamp(3rem, 1rem + 9vw, 11rem);
     font-weight: 500;
-    letter-spacing: -0.05em;
-    line-height: 0.9;
   }
   .preloader__count {
-    font-family: var(--f-mono);
-    font-size: clamp(4rem, 2rem + 10vw, 13rem);
-    line-height: 0.8;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.06em;
+    color: var(--fg-soft);
+    min-width: 3ch;
+    text-align: right;
   }
   .preloader__bar {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 3px;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: calc(var(--gutter) + 2.25rem);
+    height: 1px;
     background: var(--line);
   }
   .preloader__bar span {
     display: block;
     height: 100%;
-    background: var(--c-accent);
+    background: var(--fg);
     transform: scaleX(0);
     transform-origin: left;
   }

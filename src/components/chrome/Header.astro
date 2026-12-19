@@ -4,33 +4,31 @@ interface Props {
   page: PageKey;
 }
 const { page } = Astro.props;
-const current = pages.find((p) => p.key === page)!;
+const nav = pages.filter((p) => p.key !== 'accueil');
 ---
 
 <header class="header" data-header>
-  <div class="header__progress" aria-hidden="true"><span data-progress></span></div>
   <div class="header__inner container">
-    <a href="/" class="header__logo" data-magnetic="0.25">
-      <span class="header__mark" aria-hidden="true">BR<sup>©</sup></span>
-      <span class="header__name mono" aria-hidden="true" data-scramble>{identity.fullName}</span>
-      <span class="sr-only">{identity.fullName}, accueil</span>
+    <a href="/" class="header__logo" aria-current={page === 'accueil' ? 'page' : undefined}>
+      {identity.fullName}
     </a>
 
-    <p class="header__meta mono" aria-hidden="true">
-      <span class="header__page"><span class="soft">{current.index}</span> {current.label}</span>
-      <span class="header__clock"><span class="dot"></span> Sion <span data-clock>--:--:--</span></span>
-    </p>
+    <nav class="header__nav" aria-label="Navigation principale">
+      <ul>
+        {
+          nav.map((p) => (
+            <li>
+              <a href={p.href} class="u-link" aria-current={p.key === page ? 'page' : undefined}>
+                {p.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
 
-    <button
-      class="header__menu mono"
-      type="button"
-      aria-expanded="false"
-      aria-controls="menu"
-      data-menu-toggle
-      data-magnetic="0.35"
-    >
-      <span class="header__menu-label" data-menu-label>Menu</span>
-      <span class="header__burger" aria-hidden="true"><span></span><span></span></span>
+    <button class="header__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+      <span data-menu-label>Menu</span>
     </button>
   </div>
 </header>
@@ -43,109 +41,42 @@ const current = pages.find((p) => p.key === page)!;
     height: var(--header-h);
     color: var(--c-paper);
     mix-blend-mode: difference;
+    font-size: var(--fs-small);
+    transition: transform 0.6s var(--ease-out);
+  }
+  :global(html.header-hidden:not(.menu-open)) .header {
+    transform: translateY(-100%);
   }
   :global(html.menu-open) .header {
     mix-blend-mode: normal;
-    color: var(--c-ink);
-  }
-  :global(html.menu-open) .header__progress {
-    opacity: 0;
-  }
-  .header__progress {
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 2px;
-  }
-  .header__progress span {
-    display: block;
-    height: 100%;
-    background: var(--c-paper);
-    transform: scaleX(0);
-    transform-origin: left;
   }
   .header__inner {
     height: 100%;
-    display: grid;
-    grid-template-columns: 1fr auto;
+    display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 1rem;
   }
   .header__logo {
-    display: inline-flex;
-    align-items: center;
-    gap: 1rem;
-    justify-self: start;
+    font-weight: 500;
+    letter-spacing: -0.01em;
   }
-  .header__mark {
-    font-size: 1.5rem;
-    font-weight: 700;
-    letter-spacing: -0.06em;
-    line-height: 1;
-  }
-  .header__mark sup {
-    font-size: 0.45em;
-    font-weight: 400;
-    vertical-align: 0.9em;
-    margin-left: 0.1em;
-  }
-  .header__name {
+  .header__nav {
     display: none;
   }
-  .header__meta {
-    display: none;
+  .header__nav ul {
+    display: flex;
+    gap: clamp(1.5rem, 2.5vw, 2.75rem);
   }
   .header__menu {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.9rem;
-    padding: 0.75rem 0;
+    padding-block: 0.75rem;
   }
-  .header__burger {
-    position: relative;
-    width: 1.75rem;
-    height: 0.6rem;
-  }
-  .header__burger span {
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 1.5px;
-    background: currentColor;
-    transition: transform 0.6s var(--ease-out), top 0.6s var(--ease-out);
-  }
-  .header__burger span:first-child {
-    top: 0;
-  }
-  .header__burger span:last-child {
-    top: calc(100% - 1.5px);
-    transform-origin: right;
-    transform: scaleX(0.6);
-  }
-  .header__menu:hover .header__burger span:last-child {
-    transform: scaleX(1);
-  }
-  :global(html.menu-open) .header__burger span:first-child {
-    top: calc(50% - 0.75px);
-    transform: rotate(45deg);
-  }
-  :global(html.menu-open) .header__burger span:last-child {
-    top: calc(50% - 0.75px);
-    transform: rotate(-45deg);
-    transform-origin: center;
-  }
-  @media (min-width: 768px) {
-    .header__inner {
-      grid-template-columns: 1fr auto 1fr;
-    }
-    .header__name {
-      display: inline;
-    }
-    .header__meta {
-      display: flex;
-      gap: 2.5rem;
+  @media (min-width: 900px) {
+    .header__nav {
+      display: block;
     }
     .header__menu {
-      justify-self: end;
+      display: none;
     }
   }
 </style>

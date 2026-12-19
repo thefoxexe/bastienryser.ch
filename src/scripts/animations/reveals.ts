@@ -80,7 +80,7 @@ export function blockReveals() {
   gsap.utils.toArray<HTMLElement>('[data-reveal="row"]').forEach((row, i) => {
     gsap.from(row, {
       autoAlpha: 0,
-      yPercent: 40,
+      y: 30,
       duration: 1.1,
       ease: 'expo.out',
       delay: (i % 6) * 0.04,
@@ -88,26 +88,18 @@ export function blockReveals() {
     });
   });
 
-  // Portrait hors hero : clip + zoom
-  gsap.utils.toArray<HTMLElement>('[data-reveal="media-wrap"]').forEach((wrap) => {
-    const media = wrap.querySelector<HTMLElement>('[data-portrait-media]');
-    const img = media?.querySelector('img');
-    if (!media) return;
-    const tl = gsap.timeline({ scrollTrigger: { trigger: wrap, start: 'top 85%', once: true } });
-    tl.fromTo(media, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut' });
-    if (img) tl.fromTo(img, { scale: 1.4 }, { scale: 1, duration: 2, ease: 'expo.out' }, 0.2);
-  });
-
-  // Images / vidéos : clip-path + léger zoom out lié au scroll
-  gsap.utils.toArray<HTMLElement>('[data-reveal="media"]').forEach((fig) => {
-    const box = fig.firstElementChild as HTMLElement;
-    const media = box.querySelector('img, video');
+  // Images / vidéos : clip-path puis léger zoom arrière lié au scroll
+  gsap.utils.toArray<HTMLElement>('[data-media]').forEach((fig) => {
+    if (fig.closest('[data-intro-media]')) return;
+    const box = fig.querySelector<HTMLElement>('[data-media-box]');
+    const media = box?.querySelector('img, video');
+    if (!box) return;
     gsap.fromTo(
       box,
       { clipPath: 'inset(100% 0% 0% 0%)' },
       {
         clipPath: 'inset(0% 0% 0% 0%)',
-        duration: 1.5,
+        duration: 1.4,
         ease: 'expo.inOut',
         scrollTrigger: { trigger: fig, start: 'top 85%', once: true },
       },
@@ -115,20 +107,8 @@ export function blockReveals() {
     if (media)
       gsap.fromTo(
         media,
-        { scale: 1.25 },
+        { scale: 1.15 },
         { scale: 1, ease: 'none', scrollTrigger: { trigger: fig, start: 'top bottom', end: 'bottom top', scrub: true } },
       );
-  });
-
-  // Lignes de grille des sections (hors hero)
-  gsap.utils.toArray<HTMLElement>('[data-grid-lines]').forEach((g) => {
-    if (g.closest('[data-hero]')) return;
-    gsap.from(g.querySelectorAll('span'), {
-      scaleY: 0,
-      duration: 1.6,
-      ease: 'expo.inOut',
-      stagger: 0.04,
-      scrollTrigger: { trigger: g, start: 'top 80%', once: true },
-    });
   });
 }

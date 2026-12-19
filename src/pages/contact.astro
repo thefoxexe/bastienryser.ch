@@ -1,8 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import Topo from '../components/ui/Topo.astro';
 import { identity } from '../data/cv';
-const [user, domain] = identity.email.split('@');
 ---
 
 <Base
@@ -11,137 +9,103 @@ const [user, domain] = identity.email.split('@');
   description="Contacter Bastien Ryser, dessinateur en génie civil CFC et étudiant ingénieur HES-SO à Sion (Valais) : e-mail et LinkedIn."
 >
   <section class="contact" data-phero>
-    <Topo seed={11} />
-    <div class="contact__inner container">
-      <p class="contact__meta mono" data-intro-fade>
-        <span class="dot"></span> <span data-scramble>05 / Contact</span>
+    <div class="contact__inner container grid">
+      <p class="contact__eyebrow label soft" data-intro-fade>05 — Contact</p>
+      <h1 class="contact__title" data-intro-lines>Écrivez-moi.</h1>
+      <p class="contact__lead soft" data-intro-fade>
+        Un poste, un stage, un projet&nbsp;? Le plus simple est de m’écrire par e-mail ou sur LinkedIn.
       </p>
 
-      <h1 class="contact__title split-3d">
-        <span class="contact__line" data-intro-chars>Écrivez</span>
-        <span class="contact__line contact__line--2" data-intro-chars>-moi<span class="accent">.</span></span>
-      </h1>
-
-      <p class="contact__lead" data-intro-fade>
-        Un poste, un stage, un projet&nbsp;? Écrivez-moi par e-mail ou sur LinkedIn.
-      </p>
-
-      <a class="email" href={`mailto:${identity.email}`} data-intro-fade data-cursor="Écrire" data-email>
-        <span class="email__k mono soft">E-mail</span>
-        <span class="email__v" data-wave>
-          {user}<span class="accent">@</span>{domain}
-        </span>
-        <span class="email__rule" aria-hidden="true"></span>
-      </a>
-
-      <div class="contact__row" data-intro-fade>
-        <a class="pill" href={identity.linkedin} target="_blank" rel="noopener me" data-magnetic="0.3">
-          <span>LinkedIn</span><span aria-hidden="true">↗</span><span class="sr-only"> (nouvel onglet)</span>
-        </a>
-        <button class="pill" type="button" data-copy={identity.email} data-magnetic="0.3">
-          <span data-copy-label>Copier l’e-mail</span>
-        </button>
-      </div>
-
-      <div class="contact__info grid mono" data-intro-fade>
-        <p><span class="soft">Base</span><br />{identity.city}, {identity.region}</p>
-        <p><span class="soft">Heure locale</span><br /><span data-clock>--:--:--</span></p>
-        <p><span class="soft">Coordonnées</span><br />{identity.coords}</p>
-      </div>
+      <dl class="contact__list" data-intro-fade>
+        <div class="citem">
+          <dt class="label soft">E-mail</dt>
+          <dd>
+            <a class="citem__link" href={`mailto:${identity.email}`}>{identity.email}</a>
+            <button class="citem__copy soft u-link" type="button" data-copy={identity.email}>
+              <span data-copy-label>Copier</span>
+            </button>
+          </dd>
+        </div>
+        <div class="citem">
+          <dt class="label soft">LinkedIn</dt>
+          <dd>
+            <a class="citem__link" href={identity.linkedin} target="_blank" rel="noopener me"
+              >Bastien Ryser ↗<span class="sr-only"> (nouvel onglet)</span></a
+            >
+          </dd>
+        </div>
+        <div class="citem">
+          <dt class="label soft">Basé à</dt>
+          <dd>{identity.city}, {identity.region}</dd>
+        </div>
+      </dl>
     </div>
   </section>
 </Base>
 
 <style>
-  .contact {
-    position: relative;
-    min-height: 100svh;
-    overflow: clip;
-  }
   .contact__inner {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    gap: clamp(1.5rem, 3vw, 2.5rem);
+    min-height: 100svh;
+    align-content: end;
+    row-gap: clamp(1.5rem, 3vw, 2.5rem);
     padding-top: calc(var(--header-h) + 3rem);
     padding-bottom: clamp(3rem, 7vw, 6rem);
   }
-  .contact__meta {
-    display: flex;
-    align-items: center;
-    gap: 0.75em;
+  .contact__eyebrow,
+  .contact__title,
+  .contact__lead,
+  .contact__list {
+    grid-column: 1 / -1;
   }
   .contact__title {
-    font-size: clamp(4.5rem, 0.5rem + 18vw, 24rem);
-    font-weight: 500;
-    letter-spacing: -0.065em;
-    line-height: 0.8;
-    margin-left: -0.05em;
-    text-wrap: nowrap;
-  }
-  .contact__line {
-    display: block;
-  }
-  .contact__line--2 {
-    padding-left: 0.6em;
+    font-size: var(--fs-page);
+    letter-spacing: -0.055em;
+    line-height: 0.88;
+    margin-left: -0.04em;
   }
   .contact__lead {
-    max-width: 30ch;
-    font-size: var(--fs-small);
-    color: var(--fg-soft);
+    max-width: 34ch;
+    font-size: var(--fs-lead);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
   }
-  .email {
-    position: relative;
+  .contact__list {
+    margin-top: 2rem;
+    border-top: 1px solid var(--line-strong);
+  }
+  .citem {
     display: grid;
-    gap: 0.75rem;
-    padding-block: 1.5rem;
+    gap: 0.5rem;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--line);
   }
-  .email__v {
-    font-size: clamp(1.6rem, 0.6rem + 4.4vw, 6rem);
-    font-weight: 500;
-    letter-spacing: -0.045em;
-    line-height: 1;
-    overflow-wrap: anywhere;
-  }
-  .email__rule {
-    height: 1px;
-    background: var(--line-strong);
-    position: relative;
-    overflow: hidden;
-  }
-  .email__rule::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--c-accent);
-    transform: scaleX(0);
-    transform-origin: right;
-    transition: transform 0.8s var(--ease-io);
-  }
-  .email:hover .email__rule::after,
-  .email:focus-visible .email__rule::after {
-    transform: scaleX(1);
-    transform-origin: left;
-  }
-  .contact__row {
+  .citem dd {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+    font-size: var(--fs-h3);
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
   }
-  .contact__info {
-    row-gap: 1.25rem;
-    margin-top: 2rem;
+  .citem__link {
+    transition: color 0.4s;
   }
-  .contact__info p {
-    grid-column: span 2;
+  .citem__link:hover {
+    color: var(--fg-soft);
+  }
+  .citem__copy {
+    font-size: var(--fs-small);
+    letter-spacing: 0;
   }
   @media (min-width: 768px) {
-    .contact__info p {
-      grid-column: span 4;
+    .contact__lead {
+      grid-column: 1 / span 7;
     }
-    .contact__line--2 {
-      padding-left: 1.4em;
+    .citem {
+      grid-template-columns: 3fr 9fr;
+      align-items: baseline;
     }
   }
 </style>

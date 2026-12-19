@@ -2,78 +2,40 @@
 import { Picture } from 'astro:assets';
 import { portrait, portraitAlt } from '../../data/media';
 interface Props {
-  caption?: string;
   eager?: boolean;
   sizes?: string;
   class?: string;
+  ratio?: string;
 }
-const { caption = 'Fig. 01 — Sion', eager = false, sizes = '(min-width: 768px) 30vw, 70vw', class: cls } = Astro.props;
+const { eager = false, sizes = '(min-width: 768px) 40vw, 90vw', class: cls, ratio = '4 / 5' } = Astro.props;
 ---
 
-<figure class:list={['portrait', cls]} data-tilt>
-  <div class="portrait__frame" data-tilt-inner>
-    <div class="portrait__media" data-portrait-media>
-      <Picture
-        src={portrait}
-        alt={portraitAlt}
-        formats={['avif', 'webp']}
-        widths={[320, 480, 640, 960]}
-        sizes={sizes}
-        loading={eager ? 'eager' : 'lazy'}
-        fetchpriority={eager ? 'high' : 'auto'}
-        decoding="async"
-      />
-    </div>
-    <span class="portrait__corner portrait__corner--tl" aria-hidden="true"></span>
-    <span class="portrait__corner portrait__corner--br" aria-hidden="true"></span>
+<figure class:list={['portrait', cls]} data-media style={`--ratio:${ratio}`}>
+  <div class="portrait__box" data-media-box>
+    <Picture
+      src={portrait}
+      alt={portraitAlt}
+      formats={['avif', 'webp']}
+      widths={[480, 720, 960, 1280]}
+      sizes={sizes}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : 'auto'}
+      decoding="async"
+    />
   </div>
-  <figcaption class="mono soft">{caption}</figcaption>
 </figure>
 
 <style>
-  .portrait {
-    perspective: 900px;
-  }
-  .portrait__frame {
-    position: relative;
-    transform-style: preserve-3d;
-    will-change: transform;
-  }
-  .portrait__media {
-    aspect-ratio: 4 / 5;
+  .portrait__box {
+    aspect-ratio: var(--ratio);
     overflow: hidden;
     background: var(--c-ink-3);
   }
-  .portrait__media :global(img) {
+  .portrait__box :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: 50% 30%;
-    filter: grayscale(1) contrast(1.08) brightness(0.92);
-    transition: filter 0.8s var(--ease-out);
-  }
-  .portrait:hover .portrait__media :global(img) {
-    filter: grayscale(0) contrast(1.02);
-  }
-  .portrait__corner {
-    position: absolute;
-    width: 1.25rem;
-    height: 1.25rem;
-    border-color: var(--c-accent);
-    border-style: solid;
-    transform: translateZ(30px);
-  }
-  .portrait__corner--tl {
-    top: -0.6rem;
-    left: -0.6rem;
-    border-width: 2px 0 0 2px;
-  }
-  .portrait__corner--br {
-    bottom: -0.6rem;
-    right: -0.6rem;
-    border-width: 0 2px 2px 0;
-  }
-  figcaption {
-    margin-top: 0.9rem;
+    filter: grayscale(1);
   }
 </style>

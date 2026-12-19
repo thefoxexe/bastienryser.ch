@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/ui/PageHero.astro';
-import Marquee from '../components/ui/Marquee.astro';
 import { experiences } from '../data/cv';
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
@@ -16,13 +15,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
     label="Parcours"
     title="Parcours"
     lead="Quatre étapes, de l’apprentissage chez Editech SA à la production audiovisuelle."
-    seed={5}
   />
 
   <section class="tl" aria-label="Expériences professionnelles" data-parcours>
     <div class="tl__pin" data-parcours-pin>
-      <div class="tl__bgyear outline" aria-hidden="true" data-parcours-bgyear>{experiences[0].start}</div>
-
       <div class="tl__hud container" aria-hidden="true">
         <div class="tl__year" data-parcours-year>
           {
@@ -40,8 +36,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
               ))
           }
         </div>
-        <p class="tl__step mono">
-          Étape <span class="accent" data-parcours-index>01</span> / {pad(experiences.length)}
+        <p class="tl__step label soft">
+          Étape <span data-parcours-index>01</span> / {pad(experiences.length)}
         </p>
       </div>
 
@@ -59,8 +55,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
               experiences.map((e, i) => (
                 <li class="pstep" data-pstep data-year={e.start}>
                   <span class="pstep__dot" aria-hidden="true" />
-                  <p class="pstep__period mono" data-pstep-item>
-                    <span class="accent">{pad(i + 1)}</span>
+                  <p class="pstep__period soft num" data-pstep-item>
+                    <span>{pad(i + 1)}</span>
                     {e.period}
                   </p>
                   <h2 class="pstep__role" data-pstep-item>
@@ -83,15 +79,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
     </div>
   </section>
 
-  <Marquee items={['Editech SA', 'Ayent', 'Drone Valais Production', 'Sion']} />
 </Base>
 
 <style>
   .tl {
     position: relative;
-  }
-  .tl__bgyear {
-    display: none;
   }
   .tl__hud {
     display: none;
@@ -121,7 +113,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .tl__vline {
     position: absolute;
     inset: 0;
-    background: var(--c-accent);
+    background: var(--fg);
     transform-origin: top;
   }
   :global(html.js:not(.reduced-motion)) .tl__vline {
@@ -136,21 +128,19 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
   .pstep__dot {
     position: absolute;
-    left: calc(-2rem - 6px);
+    left: calc(-2rem - 4px);
     top: 0.25em;
-    width: 13px;
-    height: 13px;
-    border-radius: 50%;
+    width: 9px;
+    height: 9px;
     background: var(--bg);
-    border: 1px solid var(--fg);
+    border: 1px solid var(--fg-soft);
     transition: background-color 0.4s, border-color 0.4s, transform 0.5s var(--ease-out);
   }
   .pstep.is-active .pstep__dot,
   :global(html.reduced-motion) .pstep__dot,
   :global(html:not(.js)) .pstep__dot {
-    background: var(--c-accent);
-    border-color: var(--c-accent);
-    transform: scale(1.2);
+    background: var(--fg);
+    border-color: var(--fg);
   }
   .pstep__period {
     display: flex;
@@ -184,7 +174,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     top: 0.75em;
     width: 0.7em;
     height: 1px;
-    background: var(--c-accent);
+    background: var(--fg-soft);
   }
 
   /* ---------- Horizontal (desktop, activé en JS) ---------- */
@@ -195,19 +185,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
     display: flex;
     flex-direction: column;
     justify-content: center;
-  }
-  .tl.is-horizontal .tl__bgyear {
-    display: block;
-    position: absolute;
-    right: -2vw;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 38vw;
-    font-weight: 500;
-    letter-spacing: -0.07em;
-    line-height: 1;
-    pointer-events: none;
-    -webkit-text-stroke: 1px rgb(242 241 237 / 0.08);
   }
   .tl.is-horizontal .tl__hud {
     position: absolute;
@@ -253,11 +230,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .tl__base {
     stroke: var(--line-strong);
     stroke-width: 1;
-    stroke-dasharray: 4 6;
+    stroke-dasharray: 2 6;
   }
   .tl__draw {
-    stroke: var(--c-accent);
-    stroke-width: 2;
+    stroke: var(--fg);
+    stroke-width: 1.5;
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
   }
@@ -272,16 +249,17 @@ const pad = (n: number) => String(n).padStart(2, '0');
     padding-right: 0;
   }
   .tl.is-horizontal .pstep__dot {
-    left: -6px;
-    top: -6px;
+    left: -4px;
+    top: -4px;
   }
 
   .tl__year {
     display: flex;
-    font-family: var(--f-mono);
-    font-size: clamp(6rem, 3rem + 9vw, 15rem);
+    font-size: clamp(5rem, 2rem + 8vw, 12rem);
+    font-weight: 500;
     line-height: 1;
-    letter-spacing: -0.06em;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
   }
   .digit {
     position: relative;
