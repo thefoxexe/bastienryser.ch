@@ -1,0 +1,102 @@
+---
+/**
+ * Vidéo verticale YouTube (Short) : l'image s'affiche d'abord ; quand la vidéo arrive à l'écran,
+ * le lecteur youtube-nocookie se charge, muet et en boucle. Un bouton remet le son avec les commandes.
+ */
+interface Props {
+  id: string;
+  title: string;
+  class?: string;
+}
+const { id, title, class: cls } = Astro.props;
+---
+
+<figure class:list={['reel', cls]} data-reel={id} data-reel-title={title}>
+  <img src={`https://i.ytimg.com/vi/${id}/oar2.jpg`} alt="" width="1080" height="1920" loading="lazy" decoding="async" />
+  <figcaption class="reel__bar">
+    <span class="reel__title">{title}</span>
+    <button class="reel__sound" type="button" data-reel-sound>
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"></path><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"></path></svg>
+      <span>Lire avec le son</span>
+    </button>
+  </figcaption>
+</figure>
+
+<style>
+  .reel {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    background: #000;
+    isolation: isolate;
+  }
+  .reel img,
+  .reel :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .reel img {
+    object-fit: cover;
+  }
+  .reel :global(iframe) {
+    opacity: 0;
+    transition: opacity 0.8s;
+    pointer-events: none;
+  }
+  .reel.is-live :global(iframe) {
+    opacity: 1;
+  }
+  .reel.is-sound :global(iframe) {
+    pointer-events: auto;
+  }
+  .reel__bar {
+    position: absolute;
+    z-index: 2;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.5rem 0.5rem 1rem;
+    border-radius: 999px;
+    color: #fff;
+    background: rgb(20 20 20 / 0.3);
+    border: 1px solid rgb(255 255 255 / 0.2);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
+    backdrop-filter: blur(20px) saturate(1.6);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    transition: opacity 0.4s;
+  }
+  .reel.is-sound .reel__bar {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .reel__title {
+    min-width: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .reel__sound {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.85rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.92);
+    color: #111;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .reel__sound:hover {
+    background: #fff;
+  }
+</style>

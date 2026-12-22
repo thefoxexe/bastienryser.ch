@@ -3,7 +3,7 @@ import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Portrait from '../components/ui/Portrait.astro';
 import EndCta from '../components/sections/EndCta.astro';
-import LoopVideo from '../components/ui/LoopVideo.astro';
+import Reel from '../components/ui/Reel.astro';
 import sommet from '../assets/story/sommet.jpg';
 import sommetMobile from '../assets/story/sommet-mobile.jpg';
 import { identity, tools, sideProjects, experiences, education } from '../data/cv';
@@ -110,10 +110,10 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
           <a class="fly__link" href="https://dronevalais-production.ch" target="_blank" rel="noopener">dronevalais-production.ch ↗<span class="sr-only"> (nouvel onglet)</span></a>
         </p>
       </div>
-      <!-- Vidéo verticale Drone Valais Production (provisoire : vol FPV, à remplacer par la vidéo Instagram) -->
-      <figure class="fly__reel" data-unveil>
-        <LoopVideo name="fpv" label="Vidéo de Drone Valais Production : vol au drone en montagne" />
-      </figure>
+      <!-- Vidéo verticale Drone Valais Production (YouTube Short) -->
+      <div class="fly__reel" data-unveil>
+        <Reel id="czdPDPobLIE" title="La Fouly, VS, Suisse ! Long range !" />
+      </div>
     </div>
   </section>
 
