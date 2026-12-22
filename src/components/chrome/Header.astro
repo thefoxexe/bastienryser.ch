@@ -7,7 +7,7 @@ const { page } = Astro.props;
 const nav = pages.filter((p) => p.key !== 'accueil');
 ---
 
-<header class="header" data-header>
+<header class:list={['header', { 'header--dark': page === 'contact' }]} data-header>
   <div class="header__inner container">
     <a href="/" class="header__logo" aria-current={page === 'accueil' ? 'page' : undefined}>
       <span class="header__name">{identity.fullName}</span>
@@ -49,6 +49,22 @@ const nav = pages.filter((p) => p.key !== 'accueil');
   }
   :global(html.header-hidden:not(.menu-open)) .header {
     transform: translateY(-100%);
+  }
+  /* Page contact : en-tête transparent sur la vue du drone */
+  .header--dark {
+    background: linear-gradient(rgb(0 0 0 / 0.45), transparent);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-bottom-color: transparent;
+    color: #fff;
+  }
+  .header--dark .header__link {
+    color: rgb(255 255 255 / 0.72);
+  }
+  .header--dark .header__link:hover,
+  .header--dark .header__link[aria-current='page'] {
+    color: #fff;
+    background: rgb(255 255 255 / 0.16);
   }
   .header__inner {
     height: 100%;

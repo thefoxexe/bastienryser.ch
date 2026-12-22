@@ -1,29 +1,11 @@
 ---
+import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import sommet from '../assets/story/sommet.jpg';
 import { identity } from '../data/cv';
 
-/* Courbes de niveau autour du sommet (déterministes, calculées au build) */
-function ring(cx: number, cy: number, r: number, s: number) {
-  const pts: string[] = [];
-  for (let i = 0; i <= 96; i++) {
-    const a = (i / 96) * Math.PI * 2;
-    const k = 1 + 0.09 * Math.sin(3 * a + s) + 0.05 * Math.sin(5 * a + 2.1 * s) + 0.03 * Math.sin(8 * a + 0.7 * s);
-    pts.push(`${(cx + Math.cos(a) * r * k * 1.25).toFixed(1)} ${(cy + Math.sin(a) * r * k * 0.82).toFixed(1)}`);
-  }
-  return 'M' + pts.join(' L') + 'Z';
-}
-const rings = Array.from({ length: 14 }, (_, i) => ({
-  d: ring(600 + i * 4, 390 + i * 2, 205 + i * 52, 1.3 + i * 0.37),
-  major: i % 4 === 0,
-  alt: 3300 - i * 25,
-}));
-// Pales d'un rotor
-const rotors = [
-  [-62, -62],
-  [62, -62],
-  [-62, 62],
-  [62, 62],
-];
+// Graduations de l'altimètre (côté gauche)
+const ticks = Array.from({ length: 41 }, (_, i) => i);
 ---
 
 <Base
@@ -31,174 +13,106 @@ const rotors = [
   title="Contact — Bastien Ryser"
   description="Contacter Bastien Ryser, dessinateur en génie civil CFC et pilote de drone à Sion (Valais) : formulaire, e-mail et LinkedIn."
 >
-  <section class="cx" aria-labelledby="cx-title">
-    <header class="cx__head container">
-      <p class="cx__kicker" data-intro-fade>Contact</p>
-      <h1 id="cx-title" class="cx__title" data-intro-lines>Le ciel est dégagé.</h1>
-      <p class="cx__lead" data-intro-fade>Tout est prêt sur l’aire. Prends la télécommande pour m’écrire, ou ce qui te va le mieux.</p>
-    </header>
+  <section class="fly" data-fly aria-labelledby="fly-title">
+    <!-- Ce que voit la caméra du drone -->
+    <div class="fly__cam" data-cam aria-hidden="true">
+      <Picture src={sommet} alt="" formats={['avif', 'webp']} widths={[1280, 1920, 2576]} sizes="120vw" loading="eager" fetchpriority="high" />
+    </div>
+    <div class="fly__shade" aria-hidden="true"></div>
 
-    <div class="scene" data-scene>
-      <svg class="scene__svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Aire de décollage de drone vue du dessus">
-        <defs>
-          <!-- Trame de points pour les ombres -->
-          <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse">
-            <circle cx="2.5" cy="2.5" r="1.05" fill="#121211"></circle>
-          </pattern>
-          <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="7" stroke="#121211" stroke-width="1"></line>
-          </pattern>
-        </defs>
+    <!-- L'écran de pilotage -->
+    <div class="hud" aria-hidden="true">
+      <div class="hud__bar hud__bar--top">
+        <span class="hud__rec"><i></i>REC <b data-clock>00:00:00</b></span>
+        <span class="hud__chip">N</span>
+        <span class="hud__sig"><i></i><i></i><i></i><i></i><i></i> GPS 18</span>
+        <span class="hud__sp"></span>
+        <span class="hud__pos">46,233° N · 7,360° E</span>
+        <span class="hud__bat"><span class="hud__batbox"><span data-bat-bar></span></span><b data-bat>87</b> %</span>
+      </div>
 
-        <!-- Le relief -->
-        <g class="topo" aria-hidden="true">
-          {rings.map((r) => <path d={r.d} class:list={['topo__l', { 'topo__l--m': r.major }]} />)}
-          {
-            rings
-              .filter((r) => r.major)
-              .map((r, i) => (
-                <text x={170 + i * 40} y={120 + i * 150} class="topo__t">
-                  {r.alt}
-                </text>
-              ))
-          }
-          <g class="rocks">
-            <path d="M180 560 l14 -10 l16 6 l4 14 l-18 8 l-14 -6 z" />
-            <path d="M1040 300 l10 -12 l18 2 l6 14 l-14 10 l-16 -4 z" />
-            <path d="M980 690 l12 -8 l14 6 l-2 12 l-16 4 z" />
-            <path d="M240 260 l8 -10 l14 4 l2 12 l-12 6 z" />
-          </g>
-        </g>
+      <!-- Horizon artificiel + réticule -->
+      <div class="hud__horizon" data-horizon>
+        <span class="hud__hl"></span>
+        <span class="hud__hl hud__hl--s" style="--o:-60px"></span>
+        <span class="hud__hl hud__hl--s" style="--o:60px"></span>
+      </div>
+      <div class="hud__reticle">
+        <span></span><span></span><span></span><span></span>
+      </div>
 
-        <!-- Aire de décollage -->
-        <g class="pad" aria-hidden="true">
-          <ellipse cx="606" cy="398" rx="168" ry="168" fill="url(#dots)" opacity="0.5"></ellipse>
-          <circle cx="600" cy="390" r="168" class="ink paper"></circle>
-          <circle cx="600" cy="390" r="148" class="ink dash"></circle>
-          <path class="ink paper" d="M540 300 h34 v70 h52 v-70 h34 v180 h-34 v-78 h-52 v78 h-34 z"></path>
-          <path class="ink" d="M548 308 v164 M652 308 v164" stroke-dasharray="2 5" opacity="0.4"></path>
-          <text x="600" y="208" class="label" text-anchor="middle">Alt. 3 320 m</text>
-        </g>
+      <!-- Altimètre -->
+      <div class="hud__ladder">
+        <div class="hud__ticks" data-ladder>
+          {ticks.map((i) => <i class:list={{ big: i % 5 === 0 }} />)}
+        </div>
+        <span class="hud__alt"><b data-alt>120</b> m</span>
+      </div>
 
-        <!-- Le drone -->
-        <g class="drone" data-drone aria-hidden="true">
-          <ellipse class="drone__shadow" cx="608" cy="402" rx="96" ry="96" fill="url(#dots)" opacity="0.45"></ellipse>
-          <g class="drone__body">
-            <path class="arm-ink" d="M538 328 L662 452 M662 328 L538 452"></path>
-            <path class="arm-paper" d="M538 328 L662 452 M662 328 L538 452"></path>
-            <rect x="572" y="352" width="56" height="76" rx="18" class="ink paper"></rect>
-            <rect x="584" y="364" width="32" height="20" rx="6" fill="url(#hatch)" class="ink"></rect>
-            <circle cx="600" cy="414" r="6" class="ink"></circle>
-            {
-              rotors.map(([dx, dy]) => (
-                <g>
-                  <circle cx={600 + dx} cy={390 + dy} r="40" class="ink dash rotor__ring" />
-                  <g class="rotor" style={`transform-origin:${600 + dx}px ${390 + dy}px`}>
-                    <path class="ink paper" d={`M${600 + dx - 36} ${390 + dy - 3} q36 -9 72 0 q-36 9 -72 0 z`} />
-                  </g>
-                  <circle cx={600 + dx} cy={390 + dy} r="7" class="ink paper" />
-                </g>
-              ))
-            }
-          </g>
-        </g>
+      <!-- Télémétrie -->
+      <dl class="hud__tele">
+        <div><dt>H</dt><dd><b data-h>120.0</b> m</dd></div>
+        <div><dt>D</dt><dd><b data-d>0.00</b> km</dd></div>
+        <div><dt>H.S</dt><dd><b data-hs>0.0</b> m/s</dd></div>
+        <div><dt>V.S</dt><dd><b data-vs>0.0</b> m/s</dd></div>
+      </dl>
 
-        <!-- Télécommande : ouvre le formulaire -->
-        <a href="#plan-de-vol" class="obj obj--rc" data-open-form aria-label="M’écrire avec le formulaire">
-          <g transform="translate(30 -80)"><g class="lift"><g transform="rotate(-12 430 640)">
-            <rect x="338" y="590" width="196" height="108" rx="30" fill="url(#dots)" transform="translate(8 10)" opacity="0.6"></rect>
-            <rect x="330" y="582" width="196" height="108" rx="30" class="ink paper"></rect>
-            <rect x="382" y="596" width="92" height="56" rx="6" class="ink screen"></rect>
-            <text x="428" y="621" class="screen__t" text-anchor="middle">ÉCRIRE</text>
-            <text x="428" y="638" class="screen__s" text-anchor="middle">▶ décoller</text>
-            <circle cx="356" cy="640" r="14" class="ink paper"></circle>
-            <circle cx="356" cy="640" r="5" class="ink fill"></circle>
-            <circle cx="500" cy="640" r="14" class="ink paper"></circle>
-            <circle cx="500" cy="640" r="5" class="ink fill"></circle>
-            <path class="ink thick" d="M362 582 v-22 M494 582 v-22"></path>
-            <circle cx="404" cy="672" r="5" class="ink"></circle>
-            <circle cx="452" cy="672" r="5" class="ink"></circle>
-          </g></g></g>
-          <g class="tag" transform="translate(326 668)">
-                        <text class="label label--big" x="0" y="0">Formulaire</text>
-          </g>
-        </a>
-
-        <!-- Batterie : LinkedIn -->
-        <a href={identity.linkedin} target="_blank" rel="noopener me" class="obj obj--bat" aria-label="Mon profil LinkedIn (nouvel onglet)">
-          <g transform="translate(0 -40)"><g class="lift"><g transform="rotate(16 820 590)">
-            <rect x="782" y="532" width="84" height="132" rx="12" fill="url(#dots)" transform="translate(8 10)" opacity="0.6"></rect>
-            <rect x="774" y="524" width="84" height="132" rx="12" class="ink paper"></rect>
-            <rect x="792" y="512" width="48" height="14" rx="4" class="ink paper"></rect>
-            <path class="ink" d="M774 548 h84 M774 632 h84" opacity="0.6"></path>
-            {[0, 1, 2, 3].map((i) => <rect x={784 + i * 18} y="640" width="10" height="6" rx="1" class:list={['ink', { fill: i < 3 }]} />)}
-            <rect x="796" y="566" width="40" height="40" rx="7" class="ink fill"></rect>
-            <text x="816" y="596" class="in" text-anchor="middle">in</text>
-          </g></g></g>
-          <g class="tag" transform="translate(880 668)">
-            <text class="label label--big" x="-60" y="0">LinkedIn</text>
-          </g>
-        </a>
-
-        <!-- Carnet de vol : e-mail -->
-        <a href={`mailto:${identity.email}`} class="obj obj--book" aria-label={`M’envoyer un e-mail : ${identity.email}`}>
-          <g transform="translate(0 30)"><g class="lift"><g transform="rotate(-7 410 160)">
-            <rect x="346" y="112" width="140" height="100" rx="6" fill="url(#dots)" transform="translate(8 10)" opacity="0.6"></rect>
-            <rect x="338" y="104" width="140" height="100" rx="6" class="ink paper"></rect>
-            <path class="ink thick" d="M408 104 v100"></path>
-            {[0, 1, 2, 3, 4].map((i) => <path class="ink" d={`M420 ${124 + i * 14} h46`} opacity="0.35" />)}
-            <rect x="350" y="128" width="46" height="34" rx="3" class="ink paper"></rect>
-            <path class="ink" d="M350 128 l23 18 l23 -18"></path>
-            <text x="373" y="186" class="label label--s" text-anchor="middle">VOL</text>
-          </g></g></g>
-          <g class="tag" transform="translate(372 104)">
-            <text class="label label--big" x="0" y="0">E-mail</text>
-          </g>
-        </a>
-
-        <!-- Mallette : Sion -->
-        <g class="obj obj--case" aria-hidden="true">
-          <g transform="rotate(9 860 170)">
-            <rect x="788" y="118" width="170" height="112" rx="12" fill="url(#dots)" transform="translate(8 10)" opacity="0.6"></rect>
-            <rect x="780" y="110" width="170" height="112" rx="12" class="ink paper"></rect>
-            <rect x="794" y="124" width="142" height="84" rx="6" fill="url(#hatch)" class="ink" opacity="0.35"></rect>
-            <rect x="840" y="140" width="50" height="52" rx="8" class="ink paper"></rect>
-            <rect x="804" y="150" width="24" height="32" rx="5" class="ink paper"></rect>
-            <rect x="902" y="150" width="24" height="32" rx="5" class="ink paper"></rect>
-            <path class="ink thick" d="M845 110 v-12 h40 v12"></path>
-          </g>
-          <text class="label" x="880" y="270">Sion, Valais</text>
-        </g>
-      </svg>
-
-      <p class="scene__sent" data-sent aria-hidden="true">Message en vol ✈︎ <button type="button" class="scene__again" data-again>Rappeler le drone</button></p>
+      <!-- Mini-carte -->
+      <div class="hud__map">
+        <svg viewBox="0 0 100 100">
+          <path d="M8 62 C25 50 35 70 52 58 S80 40 95 48" class="r" />
+          <path d="M5 30 C22 26 40 40 58 30 S85 18 98 24" class="r" />
+          <path d="M14 86 C30 76 48 92 66 80 S88 70 98 76" class="r" />
+          <circle cx="50" cy="50" r="46" class="c" />
+          <path d="M50 38 L58 58 L50 53 L42 58 Z" class="me" data-me />
+        </svg>
+        <span>Sion</span>
+      </div>
     </div>
 
-    <!-- Le plan de vol : le formulaire -->
-    <dialog class="flight" id="plan-de-vol" aria-labelledby="flight-title" data-flight>
-      <form class="flight__form" data-contact-form novalidate>
-        <div class="flight__top">
-          <p class="flight__k">Plan de vol · Sion → ta boîte</p>
-          <button type="button" class="flight__close" data-close aria-label="Fermer">×</button>
-        </div>
-        <h2 id="flight-title" class="flight__title">Ton message</h2>
+    <!-- Les commandes -->
+    <div class="fly__ui container">
+      <h1 id="fly-title" class="fly__title">Tu as les commandes.</h1>
+      <div class="ctrls">
+        <button type="button" class="ctrl ctrl--main" data-open>
+          <span class="ctrl__ico" aria-hidden="true"><i></i></span>
+          <span><b>M’écrire</b><small>Formulaire</small></span>
+        </button>
+        <a class="ctrl" href={`mailto:${identity.email}`}>
+          <span class="ctrl__ico ctrl__ico--txt" aria-hidden="true">@</span>
+          <span><b>E-mail</b><small>{identity.email}</small></span>
+        </a>
+        <a class="ctrl" href={identity.linkedin} target="_blank" rel="noopener me">
+          <span class="ctrl__ico ctrl__ico--txt" aria-hidden="true">in</span>
+          <span><b>LinkedIn</b><small>Bastien Ryser</small></span>
+          <span class="sr-only"> (nouvel onglet)</span>
+        </a>
+      </div>
+    </div>
 
+    <!-- Panneau du formulaire, comme le panneau de réglages de l'app -->
+    <aside class="panel" data-panel aria-labelledby="panel-title" aria-hidden="true">
+      <form class="panel__form" data-contact-form novalidate>
+        <div class="panel__top">
+          <h2 id="panel-title" class="panel__title">Nouveau message</h2>
+          <button type="button" class="panel__close" data-close aria-label="Fermer le formulaire">×</button>
+        </div>
         <div class="field">
-          <label for="f-name">Pilote</label>
-          <input id="f-name" name="name" type="text" autocomplete="name" required placeholder="Ton prénom et ton nom" />
+          <label for="f-name">Ton nom</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required />
           <span class="field__err" data-err="name">Indique ton nom.</span>
         </div>
         <div class="field">
-          <label for="f-mail">Retour à</label>
-          <input id="f-mail" name="email" type="email" autocomplete="email" required placeholder="ton@email.ch" />
+          <label for="f-mail">Ton e-mail</label>
+          <input id="f-mail" name="email" type="email" autocomplete="email" required />
           <span class="field__err" data-err="email">Indique un e-mail valide.</span>
         </div>
         <fieldset class="field">
-          <legend>Mission</legend>
-          <div class="chips">
+          <legend>Mode</legend>
+          <div class="seg">
             {
               ['Génie civil', 'Drone', 'Autre'].map((t, i) => (
-                <label class="chip">
+                <label>
                   <input type="radio" name="topic" value={t} checked={i === 0} />
                   <span>{t}</span>
                 </label>
@@ -208,475 +122,702 @@ const rotors = [
         </fieldset>
         <div class="field">
           <label for="f-msg">Message</label>
-          <textarea id="f-msg" name="message" rows="5" required placeholder="Bonjour Bastien, …"></textarea>
+          <textarea id="f-msg" name="message" rows="5" required></textarea>
           <span class="field__err" data-err="message">Écris quelques mots.</span>
         </div>
-
-        <button class="takeoff" type="submit">Décoller <span aria-hidden="true">↑</span></button>
-        <p class="flight__note">Ta messagerie s’ouvre avec le message prêt à partir.</p>
+        <div class="panel__send">
+          <button class="shutter" type="submit" aria-label="Envoyer le message"><span></span></button>
+          <p>Envoyer<small>Ta messagerie s’ouvre avec le message prêt.</small></p>
+        </div>
       </form>
-    </dialog>
+    </aside>
 
-    <!-- Les mêmes infos, en clair -->
-    <ul class="direct container">
-      <li>
-        <span class="direct__k">E-mail</span>
-        <a class="direct__v" href={`mailto:${identity.email}`}>{identity.email}</a>
-        <button class="direct__copy" type="button" data-copy={identity.email}><span data-copy-label>Copier</span></button>
-      </li>
-      <li>
-        <span class="direct__k">LinkedIn</span>
-        <a class="direct__v" href={identity.linkedin} target="_blank" rel="noopener me">Bastien Ryser ↗<span class="sr-only"> (nouvel onglet)</span></a>
-      </li>
-      <li>
-        <span class="direct__k">Basé à</span>
-        <span class="direct__v">{identity.city}, {identity.region}</span>
-      </li>
-    </ul>
+    <!-- Confirmation -->
+    <div class="sent" data-sent aria-hidden="true">
+      <p class="sent__k">Message en route</p>
+      <p class="sent__t">Merci, je te réponds vite.</p>
+      <button type="button" class="sent__again" data-again>Nouveau vol</button>
+    </div>
+
     <p class="sr-only" role="status" aria-live="polite" data-status></p>
   </section>
 </Base>
 
 <script>
-  import { contactTakeoff } from '../scripts/contact';
-  contactTakeoff();
+  import { contactFly } from '../scripts/contact';
+  contactFly();
 </script>
 
 <style>
-  .cx {
-    --ink: #121211;
-    --paper: #fbfbf8;
+  .fly {
+    --hud: rgb(255 255 255 / 0.92);
+    --hud-soft: rgb(255 255 255 / 0.62);
+    --glass: rgb(16 16 18 / 0.55);
     --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
-    padding-top: calc(var(--header-h) + clamp(2.5rem, 6vw, 5rem));
-    padding-bottom: var(--section);
-  }
-  .cx__kicker {
-    font: 500 var(--fs-label) var(--mono);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--fg-soft);
-    margin-bottom: 1rem;
-  }
-  .cx__title {
-    font-size: clamp(3rem, 1.4rem + 7vw, 8.5rem);
-    font-weight: 600;
-    letter-spacing: -0.06em;
-    line-height: 0.9;
-  }
-  .cx__lead {
-    margin-top: 1.25rem;
-    max-width: 34ch;
-    font-size: var(--fs-lead);
-    color: var(--fg-soft);
+    position: relative;
+    height: 100vh;
+    height: 100lvh;
+    min-height: 40rem;
+    overflow: hidden;
+    color: #fff;
+    background: #0b0d12;
+    isolation: isolate;
   }
 
-  /* ---------- La scène ---------- */
-  .scene {
-    position: relative;
-    margin-top: clamp(1.5rem, 4vw, 3rem);
-    aspect-ratio: 3 / 2;
-    max-height: 92vh;
-    width: 100%;
-    overflow: hidden;
-    border-block: 1.5px solid var(--ink);
+  /* Caméra : la photo plein écran, qui bouge comme une nacelle */
+  .fly__cam {
+    position: absolute;
+    inset: -6%;
+    will-change: transform;
   }
-  @media (max-width: 767px) {
-    .scene {
-      aspect-ratio: 4 / 5;
-    }
-  }
-  .scene__svg {
-    display: block;
+  .fly__cam :global(img) {
     width: 100%;
     height: 100%;
-    background: var(--paper);
+    object-fit: cover;
+    object-position: 50% 60%;
   }
-  .scene :global(.ink) {
-    stroke: var(--ink);
-    stroke-width: 1.8;
-    stroke-linejoin: round;
-    stroke-linecap: round;
-    fill: none;
+  .fly.is-booting .fly__cam {
+    animation: camIn 2.4s var(--ease-out) both;
   }
-  .scene :global(.paper) {
-    fill: var(--paper);
-  }
-  .scene :global(.fill) {
-    fill: var(--ink);
-  }
-  .scene :global(.paper-stroke) {
-    stroke: var(--paper);
-    fill: none;
-    stroke-linecap: round;
-  }
-  .scene :global(.dash) {
-    stroke-dasharray: 3 6;
-  }
-  .scene :global(.screen) {
-    fill: var(--ink);
-  }
-  .screen__t {
-    fill: var(--paper);
-    font: 700 14px var(--mono);
-    letter-spacing: 0.1em;
-  }
-  .screen__s {
-    fill: #9fd0ff;
-    font: 500 10px var(--mono);
-  }
-  .in {
-    fill: var(--paper);
-    font: 700 24px var(--f-sans);
-  }
-  .label {
-    fill: var(--ink);
-    font: 500 13px var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  .label--big {
-    font: 600 22px var(--f-sans);
-    letter-spacing: -0.02em;
-    text-transform: none;
-  }
-  .label--s {
-    font-size: 10px;
-  }
-
-  .topo__l {
-    fill: none;
-    stroke: #8d8d86;
-    stroke-width: 0.9;
-  }
-  .topo__l--m {
-    stroke: #5d5d57;
-    stroke-width: 1.3;
-  }
-  .topo__t {
-    fill: #6b6b65;
-    font: 500 11px var(--mono);
-  }
-  .rocks path {
-    fill: url(#hatch);
-    stroke: var(--ink);
-    stroke-width: 1.3;
-  }
-
-  /* Objets cliquables */
-  .obj {
-    cursor: pointer;
-    outline: none;
-  }
-  .scene :global(.lift) {
-    transition: transform 0.5s var(--ease-out);
-  }
-  .obj:hover :global(.lift),
-  .obj:focus-visible :global(.lift) {
-    transform: translate(-4px, -10px);
-  }
-  .obj--case {
-    cursor: default;
-  }
-  .scene :global(.thick) {
-    stroke-width: 3;
-  }
-  .scene :global(.arm-ink) {
-    stroke: var(--ink);
-    stroke-width: 11;
-    stroke-linecap: round;
-    fill: none;
-  }
-  .scene :global(.arm-paper) {
-    stroke: var(--paper);
-    stroke-width: 7;
-    stroke-linecap: round;
-    fill: none;
-  }
-  .tag text {
-    transition: fill 0.3s;
-  }
-  .obj:hover .tag text,
-  .obj:focus-visible .tag text {
-    fill: var(--accent);
-  }
-  .obj:focus-visible .tag text {
-    text-decoration: underline;
-  }
-  .obj--rc .screen__s {
-    animation: blink 1.4s steps(2) infinite;
-  }
-  @keyframes blink {
-    50% {
+  @keyframes camIn {
+    from {
       opacity: 0;
+      filter: blur(14px) brightness(0.4);
+      scale: 1.25;
     }
+  }
+  .fly__shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgb(0 0 0 / 0.45), transparent 22%, transparent 55%, rgb(0 0 0 / 0.7)),
+      radial-gradient(ellipse at 50% 50%, transparent 55%, rgb(0 0 0 / 0.35));
+    pointer-events: none;
   }
 
-  /* Drone : hélices au ralenti, puis décollage */
-  .drone :global(.rotor) {
-    animation: spin 2.4s linear infinite;
+  /* ---------- HUD ---------- */
+  .hud {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    font: 500 0.75rem var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--hud);
+    text-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
   }
-  .drone__body,
-  .drone__shadow {
-    transform-box: view-box;
-    transform-origin: 600px 390px;
+  .fly.is-booting .hud > * {
+    animation: hudIn 0.6s var(--ease-out) both;
   }
-  .scene.is-armed .drone :global(.rotor) {
-    animation-duration: 0.12s;
-  }
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
+  .fly.is-booting .hud > :nth-child(2) { animation-delay: 0.5s; }
+  .fly.is-booting .hud > :nth-child(3) { animation-delay: 0.6s; }
+  .fly.is-booting .hud > :nth-child(4) { animation-delay: 0.8s; }
+  .fly.is-booting .hud > :nth-child(5) { animation-delay: 0.9s; }
+  .fly.is-booting .hud > :nth-child(6) { animation-delay: 1s; }
+  @keyframes hudIn {
+    from {
+      opacity: 0;
+      transform: scale(1.04);
+      filter: blur(4px);
     }
   }
-  .scene__sent {
+  .hud__bar {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    top: calc(var(--header-h) + 1rem);
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .hud__sp {
+    flex: 1;
+  }
+  .hud__rec {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .hud__rec i {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: #ff3b30;
+    animation: rec 1.2s steps(2) infinite;
+  }
+  @keyframes rec {
+    50% { opacity: 0.2; }
+  }
+  .hud__chip {
+    padding: 0.1rem 0.45rem;
+    border: 1px solid var(--hud);
+    border-radius: 0.3rem;
+  }
+  .hud__sig {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .hud__sig i {
+    width: 3px;
+    background: var(--hud);
+  }
+  .hud__sig i:nth-child(1) { height: 4px; }
+  .hud__sig i:nth-child(2) { height: 6px; }
+  .hud__sig i:nth-child(3) { height: 8px; }
+  .hud__sig i:nth-child(4) { height: 10px; }
+  .hud__sig i:nth-child(5) { height: 12px; margin-right: 0.4rem; }
+  .hud__bat {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .hud__batbox {
+    position: relative;
+    width: 1.6rem;
+    height: 0.75rem;
+    border: 1px solid var(--hud);
+    border-radius: 2px;
+    padding: 1px;
+  }
+  .hud__batbox span {
+    display: block;
+    height: 100%;
+    width: 87%;
+    background: #34c759;
+    transition: width 0.6s;
+  }
+
+  .hud__horizon {
     position: absolute;
     left: 50%;
     top: 50%;
+    width: min(38vw, 30rem);
     translate: -50% -50%;
+    will-change: transform;
+  }
+  .hud__hl {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--hud) 0 30%, transparent 30% 70%, var(--hud) 70%);
+  }
+  .hud__hl--s {
+    left: 25%;
+    right: 25%;
+    top: var(--o);
+    opacity: 0.45;
+  }
+  .hud__reticle {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 2.75rem;
+    height: 2.75rem;
+    translate: -50% -50%;
+  }
+  .hud__reticle span {
+    position: absolute;
+    width: 0.7rem;
+    height: 0.7rem;
+    border: 0 solid var(--hud);
+  }
+  .hud__reticle span:nth-child(1) { left: 0; top: 0; border-left-width: 1.5px; border-top-width: 1.5px; }
+  .hud__reticle span:nth-child(2) { right: 0; top: 0; border-right-width: 1.5px; border-top-width: 1.5px; }
+  .hud__reticle span:nth-child(3) { left: 0; bottom: 0; border-left-width: 1.5px; border-bottom-width: 1.5px; }
+  .hud__reticle span:nth-child(4) { right: 0; bottom: 0; border-right-width: 1.5px; border-bottom-width: 1.5px; }
+
+  .hud__ladder {
+    position: absolute;
+    left: var(--gutter);
+    top: 22%;
+    height: 26vh;
+    overflow: hidden;
+    width: 4.5rem;
+    mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+  }
+  .hud__ticks {
     display: grid;
-    justify-items: center;
-    gap: 0.75rem;
-    padding: 1.1rem 1.5rem;
-    background: var(--paper);
-    border: 1.5px solid var(--ink);
-    font: 600 1.25rem var(--f-sans);
-    letter-spacing: -0.02em;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.5s;
+    gap: 7px;
+    will-change: transform;
   }
-  .scene.is-gone .scene__sent {
+  .hud__ticks i {
+    display: block;
+    width: 0.5rem;
+    height: 1px;
+    background: var(--hud);
+    opacity: 0.6;
+  }
+  .hud__ticks i.big {
+    width: 1rem;
     opacity: 1;
-    pointer-events: auto;
   }
-  .scene__again {
-    font: 500 0.75rem var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent);
+  .hud__alt {
+    position: absolute;
+    left: 1.4rem;
+    top: 50%;
+    translate: 0 -50%;
+    padding: 0.15rem 0.4rem;
+    border: 1px solid var(--hud);
+    background: rgb(0 0 0 / 0.25);
+    white-space: nowrap;
   }
 
-  /* ---------- Plan de vol (formulaire) ---------- */
-  .flight {
-    width: min(34rem, calc(100% - 1.5rem));
-    max-height: calc(100dvh - 1.5rem);
-    padding: 0;
-    border: 1.5px solid var(--ink);
-    border-radius: 0;
-    background: var(--paper);
-    color: var(--ink);
-    box-shadow: 14px 16px 0 -2px rgb(18 18 17 / 0.9);
-    overflow: auto;
+  .hud__tele {
+    position: absolute;
+    right: var(--gutter);
+    top: 50%;
+    translate: 0 -50%;
+    display: grid;
+    gap: 0.6rem;
+    text-align: right;
   }
-  .flight::backdrop {
-    background: rgb(18 18 17 / 0.35);
-    backdrop-filter: blur(3px);
+  .hud__tele div {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
   }
-  .flight[open] {
-    animation: pop 0.5s var(--ease-out);
+  .hud__tele dt {
+    color: var(--hud-soft);
   }
-  @keyframes pop {
+  .hud__tele b {
+    display: inline-block;
+    min-width: 3.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud__map {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 1.5rem;
+    width: 6.5rem;
+    text-align: center;
+  }
+  .hud__map svg {
+    display: block;
+    width: 100%;
+    border-radius: 50%;
+    background: rgb(10 14 20 / 0.55);
+    backdrop-filter: blur(6px);
+  }
+  .hud__map .r {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.35);
+    stroke-width: 1;
+  }
+  .hud__map .c {
+    fill: none;
+    stroke: var(--hud);
+    stroke-width: 1.2;
+  }
+  .hud__map .me {
+    fill: #ffd60a;
+    transform-origin: 50px 50px;
+    transition: transform 0.3s;
+  }
+  .hud__map span {
+    display: block;
+    margin-top: 0.35rem;
+    color: var(--hud-soft);
+  }
+
+  /* ---------- Commandes ---------- */
+  .fly__ui {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: clamp(1.5rem, 5vh, 3.5rem);
+    z-index: 2;
+    transition:
+      opacity 0.5s,
+      transform 0.6s var(--ease-out);
+  }
+  .fly.is-booting .fly__ui {
+    animation: uiIn 1s 1.2s var(--ease-out) both;
+  }
+  @keyframes uiIn {
     from {
       opacity: 0;
-      transform: translateY(30px) rotate(-2deg);
+      transform: translateY(30px);
     }
   }
-  .flight__form {
-    display: grid;
-    gap: 1.4rem;
-    padding: clamp(1.5rem, 1rem + 2vw, 2.25rem);
-    /* Papier ligné */
-    background-image: linear-gradient(transparent calc(100% - 1px), rgb(18 18 17 / 0.06) 1px);
-    background-size: 100% 28px;
+  .fly.is-panel .fly__ui,
+  .fly.is-flying .fly__ui,
+  .fly.is-sent .fly__ui {
+    opacity: 0;
+    transform: translateY(30px);
+    pointer-events: none;
   }
-  .flight__top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .flight__k {
-    font: 500 0.6875rem var(--mono);
-    letter-spacing: 0.14em;
+  .fly__k {
+    font: 500 var(--fs-label) var(--mono);
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--fg-soft);
+    color: var(--hud-soft);
   }
-  .flight__close {
+  .fly__title {
+    max-width: 12ch;
+    font-size: clamp(3rem, 1.4rem + 6.5vw, 8rem);
+    font-weight: 600;
+    letter-spacing: -0.06em;
+    line-height: 0.9;
+    text-shadow: 0 4px 40px rgb(0 0 0 / 0.35);
+  }
+  .ctrls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
+    max-width: calc(100% - 9rem);
+  }
+  .ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.6rem 1.2rem 0.6rem 0.6rem;
+    border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    backdrop-filter: blur(14px) saturate(1.4);
+    text-align: left;
+    color: #fff;
+    transition:
+      background 0.3s,
+      transform 0.4s var(--ease-out);
+  }
+  .ctrl:hover,
+  .ctrl:focus-visible {
+    background: rgb(255 255 255 / 0.2);
+    transform: translateY(-3px);
+  }
+  .ctrl b {
+    display: block;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+  .ctrl small {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--hud-soft);
+  }
+  .ctrl__ico {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.14);
+    font: 700 1rem var(--f-sans);
+  }
+  .ctrl--main {
+    background: #fff;
+    color: #111;
+    border-color: #fff;
+  }
+  .ctrl--main small {
+    color: #666;
+  }
+  .ctrl--main:hover,
+  .ctrl--main:focus-visible {
+    background: #fff;
+  }
+  .ctrl--main .ctrl__ico {
+    background: #111;
+  }
+  .ctrl--main .ctrl__ico i {
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    background: #ff3b30;
+    box-shadow: 0 0 0 4px rgb(255 59 48 / 0.3);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    50% {
+      box-shadow: 0 0 0 8px rgb(255 59 48 / 0);
+    }
+  }
+
+  /* ---------- Panneau ---------- */
+  .panel {
+    position: absolute;
+    z-index: 3;
+    top: calc(var(--header-h) + 3.25rem);
+    right: var(--gutter);
+    bottom: 1.5rem;
+    width: min(26rem, calc(100% - 2 * var(--gutter)));
+    border-radius: 1.5rem;
+    background: rgb(14 14 16 / 0.7);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    backdrop-filter: blur(22px) saturate(1.5);
+    overflow: auto;
+    transform: translateX(calc(100% + 3rem));
+    transition: transform 0.7s var(--ease-out);
+    visibility: hidden;
+  }
+  .fly.is-panel .panel {
+    transform: none;
+    visibility: visible;
+  }
+  .panel__form {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.5rem;
+  }
+  .panel__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .panel__title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .panel__close {
     width: 2.25rem;
     height: 2.25rem;
-    border: 1.5px solid var(--ink);
     border-radius: 50%;
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
     font-size: 1.25rem;
     line-height: 1;
   }
-  .flight__title {
-    font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
-    font-weight: 600;
-    letter-spacing: -0.05em;
-    line-height: 1;
-    margin-top: -0.5rem;
-  }
   .field {
     display: grid;
-    gap: 0.35rem;
+    gap: 0.4rem;
     border: 0;
-    padding: 0;
     margin: 0;
+    padding: 0;
     min-width: 0;
   }
-  .field label,
+  .field > label,
   .field legend {
-    font: 500 0.6875rem var(--mono);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--fg-soft);
     padding: 0;
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.4rem;
+    font: 500 0.6875rem var(--mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--hud-soft);
   }
   .field input,
   .field textarea {
     width: 100%;
-    padding: 0.35rem 0 0.5rem;
-    border: 0;
-    border-bottom: 1.5px solid var(--ink);
-    border-radius: 0;
-    background: transparent;
-    font: 500 1.2rem var(--f-sans);
-    letter-spacing: -0.015em;
-    color: var(--ink);
+    padding: 0.8rem 0.95rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 0.85rem;
+    background: rgb(255 255 255 / 0.07);
+    color: #fff;
+    font: 500 1rem var(--f-sans);
+    transition:
+      border-color 0.3s,
+      background 0.3s;
   }
   .field textarea {
     resize: vertical;
-    font-size: 1.05rem;
     line-height: 1.5;
-  }
-  .field ::placeholder {
-    color: rgb(18 18 17 / 0.35);
   }
   .field input:focus,
   .field textarea:focus {
     outline: none;
-    border-bottom-color: var(--accent);
-    box-shadow: 0 1.5px 0 var(--accent);
+    border-color: #ffd60a;
+    background: rgb(255 255 255 / 0.1);
   }
   .field__err {
     display: none;
-    font: 500 0.75rem var(--mono);
-    color: #c0392b;
+    font-size: 0.75rem;
+    color: #ff9f8f;
   }
   .field.is-bad .field__err {
     display: block;
   }
   .field.is-bad input,
   .field.is-bad textarea {
-    border-bottom-color: #c0392b;
+    border-color: #ff9f8f;
   }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+  .seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 0.25rem;
+    border-radius: 0.85rem;
+    background: rgb(255 255 255 / 0.07);
   }
-  .chip {
+  .seg label {
     position: relative;
     cursor: pointer;
   }
-  .chip input {
+  .seg input {
     position: absolute;
     opacity: 0;
   }
-  .chip span {
-    display: inline-block;
-    padding: 0.55rem 1rem;
-    border: 1.5px solid var(--ink);
-    border-radius: 999px;
-    font-size: 0.9375rem;
+  .seg span {
+    display: block;
+    padding: 0.55rem 0.25rem;
+    border-radius: 0.65rem;
+    text-align: center;
+    font-size: 0.875rem;
     font-weight: 500;
-    transition:
-      background 0.25s,
-      color 0.25s;
-  }
-  .chip input:checked + span {
-    background: var(--ink);
-    color: var(--paper);
-  }
-  .chip input:focus-visible + span {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-  }
-  .takeoff {
-    justify-self: start;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 1rem 1.6rem;
-    border-radius: 999px;
-    background: var(--ink);
-    color: var(--paper);
-    font-size: 1.05rem;
-    font-weight: 600;
+    color: var(--hud-soft);
     transition:
       background 0.3s,
-      transform 0.3s var(--ease-out);
+      color 0.3s;
   }
-  .takeoff:hover {
-    background: var(--accent);
-    transform: translateY(-3px);
+  .seg input:checked + span {
+    background: #fff;
+    color: #111;
   }
-  .takeoff span {
-    transition: transform 0.4s var(--ease-out);
+  .seg input:focus-visible + span {
+    outline: 2px solid #ffd60a;
   }
-  .takeoff:hover span {
-    transform: translateY(-4px);
+  .panel__send {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.25rem;
   }
-  .flight__note {
-    font-size: var(--fs-small);
-    color: var(--fg-soft);
-    margin-top: -0.6rem;
+  .panel__send p {
+    font-weight: 600;
+  }
+  .panel__send small {
+    display: block;
+    font-weight: 400;
+    font-size: 0.75rem;
+    color: var(--hud-soft);
+  }
+  .shutter {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 4.25rem;
+    height: 4.25rem;
+    border-radius: 50%;
+    border: 3px solid #fff;
+  }
+  .shutter span {
+    width: 3.1rem;
+    height: 3.1rem;
+    border-radius: 50%;
+    background: #ff3b30;
+    transition:
+      transform 0.3s var(--ease-out),
+      border-radius 0.3s;
+  }
+  .shutter:hover span {
+    transform: scale(0.9);
+  }
+  .shutter:active span {
+    transform: scale(0.6);
+    border-radius: 0.5rem;
+  }
+  .shutter:focus-visible {
+    outline: 2px solid #ffd60a;
+    outline-offset: 4px;
   }
 
-  /* ---------- En clair ---------- */
-  .direct {
-    margin-top: clamp(2.5rem, 5vw, 4rem);
+  /* ---------- Vol et confirmation ---------- */
+  .fly.is-flying .hud__reticle {
+    scale: 1.6;
+    opacity: 0;
+    transition: 0.8s;
   }
-  .direct li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.4rem 1.25rem;
-    padding-block: 1.1rem;
-    border-bottom: 1px solid var(--line-strong);
+  .sent {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    padding: 2rem 2.5rem;
+    border-radius: 1.5rem;
+    background: rgb(14 14 16 / 0.6);
+    border: 1px solid rgb(255 255 255 / 0.16);
+    backdrop-filter: blur(20px);
+    text-align: center;
+    opacity: 0;
+    scale: 0.9;
+    pointer-events: none;
+    transition:
+      opacity 0.5s,
+      scale 0.6s var(--ease-out);
   }
-  .direct li:first-child {
-    border-top: 1px solid var(--line-strong);
+  .fly.is-sent .sent {
+    opacity: 1;
+    scale: 1;
+    pointer-events: auto;
   }
-  .direct__k {
-    width: 9rem;
+  .sent__k {
     font: 500 0.75rem var(--mono);
-    letter-spacing: 0.1em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--fg-soft);
+    color: #34c759;
   }
-  .direct__v {
-    font-size: var(--fs-h3);
+  .sent__t {
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .sent__again {
+    margin-top: 0.5rem;
+    padding: 0.6rem 1.2rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.14);
+    color: #fff;
     font-weight: 500;
-    letter-spacing: -0.02em;
-    overflow-wrap: anywhere;
   }
-  a.direct__v:hover {
-    color: var(--accent);
-  }
-  .direct__copy {
-    font: 500 0.75rem var(--mono);
-    color: var(--accent);
-  }
-  @media (max-width: 699px) {
-    .direct__k {
+
+  @media (max-width: 767px) {
+    .hud__pos,
+    .hud__sig,
+    .hud__ladder,
+    .hud__horizon,
+    .hud__reticle {
+      display: none;
+    }
+    .hud__bar {
+      gap: 0.75rem;
+    }
+    .hud__tele {
+      top: calc(var(--header-h) + 3.5rem);
+      translate: none;
+      font-size: 0.6875rem;
+    }
+    .hud__tele b {
+      font-size: 0.875rem;
+      min-width: 3rem;
+    }
+    .hud__map {
+      width: 4.5rem;
+      bottom: auto;
+      top: calc(var(--header-h) + 3.5rem);
+      left: var(--gutter);
+      right: auto;
+    }
+    .ctrls {
+      max-width: none;
+      display: grid;
+    }
+    .ctrl {
       width: 100%;
+    }
+    .panel {
+      left: 0.75rem;
+      right: 0.75rem;
+      top: auto;
+      bottom: 0.75rem;
+      width: auto;
+      max-height: calc(100% - var(--header-h) - 1.5rem);
+      transform: translateY(calc(100% + 2rem));
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .drone :global(.rotor),
-    .obj--rc .screen__s {
-      animation: none;
+    .fly .fly__cam,
+    .fly .hud > *,
+    .fly .fly__ui {
+      animation: none !important;
     }
   }
 </style>
