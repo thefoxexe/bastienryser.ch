@@ -5,14 +5,22 @@ import Portrait from '../components/ui/Portrait.astro';
 import EndCta from '../components/sections/EndCta.astro';
 import LoopVideo from '../components/ui/LoopVideo.astro';
 import sommet from '../assets/story/sommet.jpg';
-import { identity } from '../data/cv';
+import { identity, tools, sideProjects } from '../data/cv';
+import AppIcon from '../components/ui/AppIcon.astro';
+import ProjectLogo from '../components/ui/ProjectLogo.astro';
 
 const band = ['Génie civil', 'Dessin technique', 'DAO', 'Normes SIA', 'Suivi de chantier', 'Relevés', 'Drone'];
-const chapters = [
-  { n: '01', title: 'Parcours', meta: 'Expériences, formations, drone', href: '/parcours' },
-  { n: '02', title: 'Compétences', meta: 'Logiciels, techniques, langues', href: '/competences' },
-  { n: '03', title: 'Autres', meta: 'WebAlp, Cantia, outils web', href: '/autres', small: true },
+const timeline = [
+  { y: '2019', l: 'Apprentissage' },
+  { y: '2023', l: 'CFC' },
+  { y: '2024', l: 'HEPIA' },
+  { y: '2027', l: 'Bachelor' },
 ];
+const allTools = tools.flatMap((g) => g.items);
+const preview = ['AutoCAD', 'Civil 3D', 'Revit', 'Excel', 'QGIS', 'DJI']
+  .map((n) => allTools.find((t) => t.name === n))
+  .filter((t): t is (typeof allTools)[number] => !!t);
+const others = sideProjects.filter((p) => p.slug !== 'drone-valais-production');
 ---
 
 <Base
@@ -49,23 +57,23 @@ const chapters = [
         <div class="me__photo"><Portrait sizes="(min-width: 1024px) 24vw, 70vw" /></div>
         <p class="lead lead--big" data-scrub-words>Je travaille dans le génie civil. Dessinateur diplômé, je termine mon Bachelor HES à Genève. Et à côté, je fais du drone.</p>
       </div>
-      <ol class="keys" data-reveal="stagger">
-        <li class="key">
-          <span class="key__tag">CFC</span>
-          <span class="key__title">Dessinateur en génie civil</span>
-          <span class="key__meta">Diplômé en 2023 · Apprentissage chez Editech SA, Ayent</span>
-        </li>
-        <li class="key key--blue">
-          <span class="key__tag">HES</span>
-          <span class="key__title">Bachelor en génie civil</span>
-          <span class="key__meta">HEPIA, Genève · 3e année, fin en 2027</span>
-        </li>
-        <li class="key key--ink">
-          <span class="key__tag">Drone</span>
-          <span class="key__title">Drone Valais Production</span>
-          <span class="key__meta">Co-fondateur et filmmaker depuis 2021</span>
-        </li>
-      </ol>
+      <dl class="spec">
+        <div class="spec__row" data-reveal="row">
+          <dt class="spec__k">Diplôme</dt>
+          <dd class="spec__v">Dessinateur en génie civil CFC</dd>
+          <dd class="spec__d"><span>Editech SA, Ayent</span><span class="num">2023</span></dd>
+        </div>
+        <div class="spec__row" data-reveal="row">
+          <dt class="spec__k">Études</dt>
+          <dd class="spec__v">Bachelor HES-SO en génie civil</dd>
+          <dd class="spec__d"><span>HEPIA, Genève · en cours</span><span class="num">2027</span></dd>
+        </div>
+        <div class="spec__row" data-reveal="row">
+          <dt class="spec__k">À côté</dt>
+          <dd class="spec__v">Drone Valais Production</dd>
+          <dd class="spec__d"><span>Co-fondateur et filmmaker</span><span class="num">2021</span></dd>
+        </div>
+      </dl>
     </div>
   </section>
 
@@ -90,22 +98,43 @@ const chapters = [
   </section>
 
   <!-- Le détail : chaque partie a sa page -->
-  <section class="chapters" aria-label="En détail">
+  <section class="more" aria-labelledby="more-title">
     <div class="container">
       <p class="chap">En détail</p>
-      <ul class="chapters__list">
-        {
-          chapters.map((c) => (
-            <li data-chapter>
-              <a class:list={['chapter', { 'chapter--s': c.small }]} href={c.href}>
-                <span class="chapter__n num">{c.n}</span>
-                <span class="chapter__title" data-chapter-title>{c.title}</span>
-                <span class="chapter__meta">{c.meta}</span>
-                <span class="chapter__arrow" aria-hidden="true">→</span>
-              </a>
-            </li>
-          ))
-        }
+      <h2 id="more-title" class="more__title" data-split-lines>Le reste du CV</h2>
+      <ul class="tiles" data-reveal="stagger">
+        <li>
+          <a class="tile tile--ink" href="/parcours">
+            <span class="tile__top"><span class="num">01</span><span class="tile__go" aria-hidden="true">→</span></span>
+            <span class="tile__vis tile__line" aria-hidden="true">
+              {timeline.map((t) => (
+                <span><b class="num">{t.y}</b>{t.l}</span>
+              ))}
+            </span>
+            <span class="tile__name">Parcours</span>
+            <span class="tile__meta">Expériences et formations</span>
+          </a>
+        </li>
+        <li>
+          <a class="tile" href="/competences">
+            <span class="tile__top"><span class="num">02</span><span class="tile__go" aria-hidden="true">→</span></span>
+            <span class="tile__vis tile__apps" aria-hidden="true">
+              {preview.map((t) => <AppIcon tool={t} bare />)}
+            </span>
+            <span class="tile__name">Compétences</span>
+            <span class="tile__meta">Logiciels, techniques, langues</span>
+          </a>
+        </li>
+        <li>
+          <a class="tile tile--soft" href="/autres">
+            <span class="tile__top"><span class="num">03</span><span class="tile__go" aria-hidden="true">→</span></span>
+            <span class="tile__vis tile__logos" aria-hidden="true">
+              {others.map((p) => <ProjectLogo slug={p.slug} name={p.name} />)}
+            </span>
+            <span class="tile__name">Autres</span>
+            <span class="tile__meta">WebAlp, Cantia</span>
+          </a>
+        </li>
       </ul>
     </div>
   </section>
@@ -117,7 +146,8 @@ const chapters = [
   /* ---------- Ouverture ---------- */
   .hero__pin {
     position: relative;
-    height: 100svh;
+    height: 100vh;
+    height: 100lvh;
     min-height: 34rem;
     overflow: hidden;
     background: var(--bg);
@@ -136,9 +166,6 @@ const chapters = [
     height: 100%;
     object-fit: cover;
     object-position: 45% 55%;
-    transform: scale(1.35);
-    transform-origin: 50% 55%;
-    will-change: transform;
   }
   .hero__over {
     position: absolute;
@@ -291,58 +318,47 @@ const chapters = [
       max-width: none;
     }
   }
-  .keys {
+  .spec {
+    margin-top: clamp(3rem, 7vw, 6rem);
+    border-top: 1px solid var(--line-strong);
+  }
+  .spec__row {
     display: grid;
-    gap: 0.75rem;
-    margin-top: clamp(3rem, 6vw, 5rem);
+    gap: 0.35rem;
+    padding-block: clamp(1.25rem, 2.5vw, 2rem);
+    border-bottom: 1px solid var(--line-strong);
   }
-  @media (min-width: 900px) {
-    .keys {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+  .spec__k {
+    font-size: var(--fs-label);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--fg-soft);
   }
-  .key {
-    display: grid;
-    gap: 0.6rem;
-    align-content: start;
-    min-height: 15rem;
-    padding: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
-    border-radius: 1.5rem;
-    background: var(--c-white);
-    border: 1px solid var(--line);
-  }
-  .key__tag {
-    font-size: clamp(3rem, 2rem + 3vw, 5rem);
-    font-weight: 600;
-    letter-spacing: -0.05em;
-    line-height: 0.9;
-    margin-bottom: auto;
-    padding-bottom: 2rem;
-  }
-  .key__title {
-    font-size: var(--fs-h3);
+  .spec__v {
+    font-size: clamp(1.5rem, 1rem + 2vw, 2.6rem);
     font-weight: 500;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
   }
-  .key__meta {
+  .spec__d {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
     font-size: var(--fs-small);
     color: var(--fg-soft);
   }
-  .key--blue {
-    background: var(--accent);
-    border-color: transparent;
-    color: #fff;
+  .spec__d .num {
+    color: var(--fg);
   }
-  .key--blue .key__meta {
-    color: rgb(255 255 255 / 0.78);
-  }
-  .key--ink {
-    background: var(--fg);
-    border-color: transparent;
-    color: var(--bg);
-  }
-  .key--ink .key__meta {
-    color: rgb(244 244 241 / 0.65);
+  @media (min-width: 900px) {
+    .spec__row {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 6fr) minmax(0, 4fr);
+      align-items: baseline;
+      gap: 2rem;
+    }
+    .spec__d {
+      font-size: var(--fs-body, 1rem);
+    }
   }
 
   /* ---------- Le drone, vite fait ---------- */
@@ -393,77 +409,167 @@ const chapters = [
   }
 
   /* ---------- En détail ---------- */
-  .chapters {
+  .more {
     padding-block: var(--section);
   }
-  .chapters__list {
-    border-top: 1px solid var(--line-strong);
-  }
-  .chapter {
-    position: relative;
-    display: grid;
-    grid-template-columns: 3rem minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.25rem 1.5rem;
-    padding: clamp(1.25rem, 2.5vw, 2rem) 0;
-    border-bottom: 1px solid var(--line-strong);
-    overflow: hidden;
-    isolation: isolate;
-  }
-  .chapter::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--fg);
-    transform: scaleY(0);
-    transform-origin: bottom;
-    transition: transform 0.6s var(--ease-out);
-  }
-  .chapter:hover::before,
-  .chapter:focus-visible::before {
-    transform: scaleY(1);
-  }
-  .chapter:hover,
-  .chapter:focus-visible {
-    color: var(--bg);
-  }
-  .chapter__n {
-    font-size: var(--fs-small);
-    color: var(--accent);
-    padding-left: 0.25rem;
-  }
-  .chapter__title {
-    font-size: clamp(2.8rem, 1.5rem + 6vw, 8rem);
+  .more__title {
+    font-size: clamp(2.6rem, 1.4rem + 5vw, 6.5rem);
     font-weight: 600;
     letter-spacing: -0.055em;
-    line-height: 0.95;
-    transition: transform 0.6s var(--ease-out);
+    line-height: 0.92;
+    margin-bottom: clamp(2rem, 5vw, 4rem);
   }
-  .chapter:hover .chapter__title {
-    transform: translateX(1rem);
+  .tiles {
+    display: grid;
+    gap: 0.75rem;
   }
-  .chapter__meta {
-    grid-column: 2;
+  @media (min-width: 900px) {
+    .tiles {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .tile {
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    gap: 0.35rem;
+    height: 100%;
+    min-height: 26rem;
+    padding: clamp(1.5rem, 1rem + 1.2vw, 2rem);
+    border-radius: 1.75rem;
+    background: var(--c-white);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    transition:
+      transform 0.6s var(--ease-out),
+      box-shadow 0.6s var(--ease-out);
+  }
+  .tile:hover,
+  .tile:focus-visible {
+    transform: translateY(-6px);
+    box-shadow: 0 30px 60px rgb(0 0 0 / 0.12);
+  }
+  .tile--ink {
+    background: var(--c-ink);
+    border-color: transparent;
+    color: var(--c-paper);
+  }
+  .tile--soft {
+    background: var(--bg-2);
+  }
+  .tile__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     font-size: var(--fs-small);
     color: var(--fg-soft);
-    transition: color 0.4s;
   }
-  .chapter:hover .chapter__meta {
-    color: rgb(244 244 241 / 0.7);
+  .tile--ink .tile__top {
+    color: rgb(244 244 241 / 0.6);
   }
-  .chapter__arrow {
-    grid-column: 3;
-    grid-row: 1 / span 2;
-    font-size: clamp(1.75rem, 1rem + 2.5vw, 3.5rem);
-    padding-right: 0.5rem;
+  .tile__go {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    font-size: 1.1rem;
+    transition:
+      transform 0.6s var(--ease-out),
+      background 0.4s,
+      color 0.4s;
+  }
+  .tile:hover .tile__go {
+    transform: rotate(-45deg);
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .tile__vis {
+    align-self: center;
+    margin-block: 2rem;
+  }
+  .tile__name {
+    font-size: clamp(2rem, 1.4rem + 1.8vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  .tile__meta {
+    font-size: var(--fs-small);
+    color: var(--fg-soft);
+  }
+  .tile--ink .tile__meta {
+    color: rgb(244 244 241 / 0.6);
+  }
+  /* Parcours : petite frise */
+  .tile__line {
+    display: grid;
+    gap: 0.6rem;
+    position: relative;
+    padding-left: 1.25rem;
+    border-left: 1px solid rgb(244 244 241 / 0.2);
+    font-size: var(--fs-small);
+    color: rgb(244 244 241 / 0.65);
+  }
+  .tile__line span {
+    position: relative;
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+  }
+  .tile__line span::before {
+    content: '';
+    position: absolute;
+    left: calc(-1.25rem - 4px);
+    top: 0.5em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--c-paper);
+  }
+  .tile__line span:last-child::before {
+    background: #8fb0ff;
+  }
+  .tile__line b {
+    font-size: clamp(1.4rem, 1rem + 1vw, 1.9rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--c-paper);
+  }
+  /* Compétences : les logos */
+  .tile__apps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 4.5rem));
+    gap: 0.9rem;
+    justify-content: center;
+  }
+  .tile__apps :global(.app__tile) {
     transition: transform 0.6s var(--ease-out);
   }
-  .chapter:hover .chapter__arrow {
-    transform: translateX(-0.5rem) rotate(-45deg);
+  .tile:hover .tile__apps :global(.app__tile:nth-child(odd)) {
+    transform: translateY(-6px) rotate(-4deg);
   }
-  .chapter--s .chapter__title {
-    font-size: clamp(2rem, 1.2rem + 3.5vw, 4.5rem);
+  .tile:hover .tile__apps :global(.app__tile:nth-child(even)) {
+    transform: translateY(4px) rotate(4deg);
+  }
+  /* Autres : logos des projets */
+  .tile__logos {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+  }
+  .tile__logos :global(.plogo) {
+    width: 5.5rem;
+    height: 5.5rem;
+    box-shadow: 0 14px 30px rgb(0 0 0 / 0.12);
+    transition: transform 0.6s var(--ease-out);
+  }
+  .tile:hover .tile__logos :global(.plogo:first-child) {
+    transform: rotate(-6deg) translateY(-4px);
+  }
+  .tile:hover .tile__logos :global(.plogo:last-child) {
+    transform: rotate(6deg) translateY(-4px);
   }
 </style>
 

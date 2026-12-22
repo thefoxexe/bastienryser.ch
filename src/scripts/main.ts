@@ -19,6 +19,8 @@ import {
 } from './animations/effects';
 
 gsap.registerPlugin(ScrollTrigger);
+// Sur téléphone, la barre d’adresse qui se cache ne doit pas tout recalculer (sauts, blanc en bas)
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 async function boot() {
   const root = document.documentElement;

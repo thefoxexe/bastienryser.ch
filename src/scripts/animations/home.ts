@@ -7,7 +7,6 @@ export function heroOpen(small: boolean) {
   if (!hero) return;
   const pin = hero.querySelector<HTMLElement>('.hero__pin')!;
   const media = hero.querySelector<HTMLElement>('[data-hero-media]')!;
-  const img = media.querySelector<HTMLElement>('img');
   const over = hero.querySelector<HTMLElement>('[data-hero-over]');
   const a = hero.querySelector<HTMLElement>('[data-hero-a]');
   const b = hero.querySelector<HTMLElement>('[data-hero-b]');
@@ -23,7 +22,6 @@ export function heroOpen(small: boolean) {
     { clipPath: 'inset(0% 0% 0% 0% round 0rem)', duration: 1, ease: 'power2.inOut' },
     0,
   );
-  if (img) tl.fromTo(img, { scale: 1.35 }, { scale: 1, duration: 1, ease: 'power2.inOut' }, 0);
   if (a) tl.to(a, { xPercent: -60, opacity: 0, duration: 0.7, ease: 'power2.in' }, 0.05);
   if (b) tl.to(b, { xPercent: 60, opacity: 0, duration: 0.7, ease: 'power2.in' }, 0.05);
   tl.to(metas, { opacity: 0, duration: 0.2 }, 0);

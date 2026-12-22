@@ -10,8 +10,10 @@ import type { Tool } from '../../data/cv';
 
 interface Props {
   tool: Tool;
+  /** true : la tuile seule, sans nom (aperçu) */
+  bare?: boolean;
 }
-const { tool } = Astro.props;
+const { tool, bare = false } = Astro.props;
 const sets: Record<string, any> = { 'simple-icons': simple, logos };
 
 function svg(ref: string, fill?: string) {
@@ -26,6 +28,13 @@ const full = tool.full ? svg(tool.full) : null;
 const glyph = !full && tool.icon ? svg(tool.icon, '#fff') : null;
 ---
 
+{bare ? (
+  full || glyph ? (
+    <span class:list={['app__tile', 'app__tile--bare', { 'app__tile--full': !!full }]} style={`--brand:${tool.color}`} title={tool.name} set:html={full ?? glyph} />
+  ) : (
+    <span class="app__tile app__tile--bare app__tile--text" style={`--brand:${tool.color}`} title={tool.name}>{tool.name.split(' ')[0]}</span>
+  )
+) : (
 <li class="app">
   {
     full ? (
@@ -41,6 +50,7 @@ const glyph = !full && tool.icon ? svg(tool.icon, '#fff') : null;
   <span class="app__name">{tool.name}</span>
   {tool.level && <span class="app__level">{tool.level}</span>}
 </li>
+)}
 
 <style>
   .app {
@@ -73,9 +83,21 @@ const glyph = !full && tool.icon ? svg(tool.icon, '#fff') : null;
     width: 100%;
     height: 100%;
   }
+  .app__tile--bare {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    padding: 22%;
+    border-radius: 24%;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.08);
+  }
   .app__tile--full {
     background: var(--bg);
     padding: 0.65rem;
+  }
+  .app__tile--full.app__tile--bare {
+    background: #fff;
+    padding: 18%;
   }
   .app__tile--text {
     font-size: 0.75rem;
