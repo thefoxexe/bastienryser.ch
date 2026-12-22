@@ -1,0 +1,93 @@
+---
+/** Logos des clients qui défilent en continu ; chaque logo mène au site du client. */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { clients } from '../../data/clients';
+interface Props {
+  label?: string;
+}
+const { label = 'Ils nous ont fait confiance' } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/clients/*.png', { eager: true });
+const list = clients
+  .map((c) => ({ ...c, img: Object.entries(files).find(([p]) => p.endsWith(`/${c.key}.png`))?.[1].default }))
+  .filter((c) => c.img);
+---
+
+<div class="mq">
+  <p class="mq__k">{label}</p>
+  <div class="mq__view">
+    <ul class="mq__track" aria-label={label}>
+      {
+        [0, 1].map((copy) =>
+          list.map((c) => (
+            <li class="mq__item" aria-hidden={copy === 1 ? 'true' : undefined}>
+              <a href={c.href} target="_blank" rel="noopener" tabindex={copy === 1 ? -1 : undefined}>
+                <Image src={c.img!} alt={copy === 1 ? '' : c.name} width={96} height={96} />
+                {copy === 0 && <span class="sr-only"> (nouvel onglet)</span>}
+              </a>
+            </li>
+          )),
+        )
+      }
+    </ul>
+  </div>
+</div>
+
+<style>
+  .mq__k {
+    margin-bottom: 1.25rem;
+    font-size: var(--fs-label);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: rgb(244 244 241 / 0.5);
+  }
+  .mq__view {
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .mq__track {
+    display: flex;
+    gap: 0.75rem;
+    width: max-content;
+    animation: mq 45s linear infinite;
+  }
+  .mq__view:hover .mq__track,
+  .mq__view:focus-within .mq__track {
+    animation-play-state: paused;
+  }
+  @keyframes mq {
+    to {
+      transform: translateX(calc(-50% - 0.375rem));
+    }
+  }
+  .mq__item a {
+    display: grid;
+    place-items: center;
+    width: 7.5rem;
+    height: 5.5rem;
+    border-radius: 1.1rem;
+    background: rgb(255 255 255 / 0.06);
+    border: 1px solid rgb(255 255 255 / 0.1);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+    transition:
+      background 0.3s,
+      transform 0.4s var(--ease-out);
+  }
+  .mq__item a:hover {
+    background: rgb(255 255 255 / 0.14);
+    transform: translateY(-3px);
+  }
+  .mq__item img {
+    width: 4.25rem;
+    height: 4.25rem;
+    object-fit: contain;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mq__view {
+      overflow-x: auto;
+    }
+    .mq__track {
+      animation: none;
+    }
+  }
+</style>

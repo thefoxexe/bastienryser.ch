@@ -5,6 +5,7 @@ import Portrait from '../components/ui/Portrait.astro';
 import EndCta from '../components/sections/EndCta.astro';
 import Reel from '../components/ui/Reel.astro';
 import Socials from '../components/ui/Socials.astro';
+import ClientMarquee from '../components/ui/ClientMarquee.astro';
 import sommet from '../assets/story/sommet.jpg';
 import sommetMobile from '../assets/story/sommet-mobile.jpg';
 import { identity, tools, sideProjects, experiences, education } from '../data/cv';
@@ -83,14 +84,17 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
         <h2 id="fly-title" class="fly__title" data-split-lines>Je fais du drone.</h2>
         <p class="fly__lead">J’ai co-fondé Drone Valais Production en 2021 : prises de vues aériennes, vols FPV, montage.</p>
         <p class="fly__links">
-          <a class="fly__link" href="/parcours#films">Tous les films <span aria-hidden="true">→</span></a>
+          <a class="fly__link" href="/autres/drone-valais-production#films">Tous les films <span aria-hidden="true">→</span></a>
         </p>
         <div class="fly__soc"><Socials links={dvpLinks} name="Drone Valais Production" dark /></div>
       </div>
-      <!-- Vidéo verticale Drone Valais Production (YouTube Short) -->
+      <!-- Vidéo verticale Drone Valais Production (provisoire : vol FPV ; à remplacer par « La Fouly ») -->
       <div class="fly__reel" data-unveil>
-        <Reel id="czdPDPobLIE" title="La Fouly, VS, Suisse ! Long range !" />
+        <Reel src="/videos/fpv.mp4" poster="/videos/fpv-poster.webp" label="Vol au drone en montagne, Drone Valais Production" />
       </div>
+    </div>
+    <div class="container fly__clients">
+      <ClientMarquee />
     </div>
   </section>
 
@@ -418,6 +422,9 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
   }
   .fly__big {
     margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+  .fly__clients {
+    margin-top: clamp(4rem, 8vw, 6rem);
   }
   .fly__soc {
     margin-top: 1rem;

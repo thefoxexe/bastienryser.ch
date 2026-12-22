@@ -373,7 +373,7 @@
 }
 .other {
   display: grid;
-  grid-template-rows: auto auto auto 1fr auto;
+  grid-template-rows: auto auto auto 1fr auto auto;
   gap: 0.5rem;
   height: 100%;
   padding: 1.75rem;
@@ -399,7 +399,19 @@
 .other__text {
   color: var(--fg-soft);
 }
+.other {
+  position: relative;
+}
+/* Toute la carte mène au détail ; les réseaux restent cliquables par-dessus */
+.other__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
 .other__soc {
+  position: relative;
+  z-index: 1;
   align-self: end;
   margin-top: 1rem;
 }
@@ -573,4 +585,9 @@ body::before {
 .end__link:hover,
 .cta--glass:hover {
   background: rgb(255 255 255 / 0.16);
+}
+
+.other__more {
+  margin-top: 0.75rem;
+  font-weight: 500;
 }

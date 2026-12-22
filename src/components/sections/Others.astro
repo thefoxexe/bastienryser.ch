@@ -23,12 +23,15 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
         others.map((p) => (
           <li class="other">
             <ProjectLogo slug={p.slug} name={p.name} />
-            <h3 class="other__name">{p.name}</h3>
+            <h3 class="other__name">
+              <a class="other__link" href={`/autres/${p.slug}`}>{p.name}</a>
+            </h3>
             <p class="other__role">{p.role}</p>
             <p class="other__text">{p.text}</p>
             <div class="other__soc">
               <Socials links={p.links} name={p.name} />
             </div>
+            <span class="other__more" aria-hidden="true">Voir le projet →</span>
           </li>
         ))
       }

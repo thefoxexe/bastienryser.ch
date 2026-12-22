@@ -1,25 +1,35 @@
 ---
 /**
- * Vidéo verticale YouTube (Short) : tourne en boucle, sans le son, dès qu'elle est à l'écran.
- * Un appui sur la vidéo met ou coupe le son (API du lecteur YouTube, sans recharger).
+ * Vidéo verticale hébergée sur le site : tourne en boucle, sans le son, sans aucune interface.
+ * Si la vidéo a du son, un toucher le met ou le coupe.
  */
 interface Props {
-  id: string;
-  title: string;
+  src: string;
+  poster: string;
+  label: string;
+  sound?: boolean;
   class?: string;
 }
-const { id, title, class: cls } = Astro.props;
+const { src, poster, label, sound = false, class: cls } = Astro.props;
 ---
 
-<figure class:list={['reel', cls]} data-reel={id} data-reel-title={title}>
-  <img src={`https://i.ytimg.com/vi/${id}/oar2.jpg`} alt="" width="1080" height="1920" loading="lazy" decoding="async" />
-  <button class="reel__tap" type="button" data-reel-tap aria-pressed="false">
-    <span class="sr-only" data-reel-label>Activer le son de la vidéo « {title} »</span>
-  </button>
-  <span class="reel__sound" aria-hidden="true">
-    <svg class="reel__off" viewBox="0 0 24 24" width="18" height="18"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"></path><path d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
-    <svg class="reel__on" viewBox="0 0 24 24" width="18" height="18"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"></path><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"></path></svg>
-  </span>
+<figure class:list={['reel', cls, { 'reel--sound': sound }]} data-reel>
+  <video muted loop playsinline preload="none" poster={poster} aria-label={label} data-reel-video>
+    <source data-src={src} type="video/mp4" />
+  </video>
+  {
+    sound && (
+      <button class="reel__tap" type="button" data-reel-tap aria-pressed="false">
+        <span class="sr-only" data-reel-label>
+          Activer le son
+        </span>
+        <span class="reel__sound" aria-hidden="true">
+          <svg class="reel__off" viewBox="0 0 24 24" width="18" height="18"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" /><path d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+          <svg class="reel__on" viewBox="0 0 24 24" width="18" height="18"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" /><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" /></svg>
+        </span>
+      </button>
+    )
+  }
 </figure>
 
 <style>
@@ -28,35 +38,17 @@ const { id, title, class: cls } = Astro.props;
     aspect-ratio: 9 / 16;
     overflow: hidden;
     background: #000;
-    isolation: isolate;
   }
-  .reel img,
-  .reel :global(iframe) {
+  .reel video {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    border: 0;
-  }
-  .reel img {
-    z-index: 0;
     object-fit: cover;
-  }
-  /* Le lecteur passe au-dessus de l'image une fois prêt ; un peu agrandi pour cacher les bords de YouTube */
-  .reel :global(iframe) {
-    z-index: 1;
-    opacity: 0;
-    transform: scale(1.02);
-    transition: opacity 0.8s;
-    pointer-events: none;
-  }
-  .reel.is-live :global(iframe) {
-    opacity: 1;
   }
   .reel__tap {
     position: absolute;
     inset: 0;
-    z-index: 2;
     cursor: pointer;
   }
   .reel__tap:focus-visible {
@@ -65,7 +57,6 @@ const { id, title, class: cls } = Astro.props;
   }
   .reel__sound {
     position: absolute;
-    z-index: 3;
     right: 0.9rem;
     bottom: 0.9rem;
     display: grid;
@@ -76,14 +67,8 @@ const { id, title, class: cls } = Astro.props;
     color: #fff;
     background: rgb(20 20 20 / 0.35);
     border: 1px solid rgb(255 255 255 / 0.25);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
     backdrop-filter: blur(18px) saturate(1.6);
     -webkit-backdrop-filter: blur(18px) saturate(1.6);
-    pointer-events: none;
-    transition: transform 0.4s var(--ease-out);
-  }
-  .reel:hover .reel__sound {
-    transform: scale(1.08);
   }
   .reel__on,
   .reel.is-sound .reel__off {

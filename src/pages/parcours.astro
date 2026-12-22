@@ -1,18 +1,118 @@
 ---
 import Base from '../layouts/Base.astro';
 import ChapterHero from '../components/ui/ChapterHero.astro';
-import Metier from '../components/sections/Metier.astro';
-import Drone from '../components/sections/Drone.astro';
 import EndCta from '../components/sections/EndCta.astro';
+import { experiences, education } from '../data/cv';
+
+// Génie civil seulement ; le drone a sa propre page dans « Autres »
+const jobs = experiences.filter((e) => e.company !== 'Drone Valais Production').reverse();
+const groups = [
+  { title: 'Expérience', rows: jobs.map((e) => ({ period: e.period, title: e.role, where: `${e.company}, ${e.place}`, items: e.tasks })) },
+  { title: 'Formation', rows: education.map((e) => ({ period: e.period, title: e.title, where: `${e.school}, ${e.place}`, items: [] as readonly string[] })) },
+];
 ---
 
 <Base
   page="parcours"
   title="Parcours — Bastien Ryser"
-  description="Le parcours de Bastien Ryser : apprentissage et CFC de dessinateur en génie civil chez Editech SA, maturité professionnelle à l’EPTM, Bachelor HES-SO à l’HEPIA, et Drone Valais Production."
+  description="Le parcours de Bastien Ryser : apprentissage et CFC de dessinateur en génie civil chez Editech SA, maturité professionnelle à l’EPTM, Bachelor HES-SO en génie civil à l’HEPIA."
 >
-  <ChapterHero kicker="01 · Parcours" title="Parcours" lead="Mes expériences et mes formations, de l’apprentissage au Bachelor. Et le drone, à côté." />
-  <Metier heading={false} />
-  <Drone />
+  <ChapterHero kicker="Parcours" title="Parcours" lead="Mes expériences et mes formations en génie civil." />
+
+  {
+    groups.map((g) => (
+      <section class="sec tl" aria-label={g.title}>
+        <div class="container tl__grid">
+          <h2 class="tl__h" data-split-lines>
+            {g.title}
+          </h2>
+          <ol class="tl__list">
+            {g.rows.map((r) => (
+              <li class="tl__row" data-reveal="row">
+                <p class="tl__period num">{r.period}</p>
+                <div>
+                  <h3 class="tl__title">{r.title}</h3>
+                  <p class="tl__where">{r.where}</p>
+                  {r.items.length > 0 && (
+                    <ul class="tl__items">
+                      {r.items.map((t) => (
+                        <li>{t}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    ))
+  }
   <EndCta />
 </Base>
+
+<style>
+  .tl + .tl {
+    padding-top: 0;
+  }
+  .tl__grid {
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 900px) {
+    .tl__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: 4rem;
+    }
+    .tl__h {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+      align-self: start;
+    }
+  }
+  .tl__h {
+    font-size: clamp(2.4rem, 1.2rem + 4vw, 5rem);
+    font-weight: 600;
+    letter-spacing: -0.055em;
+    line-height: 0.95;
+  }
+  .tl__list {
+    border-top: 1px solid var(--line-strong);
+  }
+  .tl__row {
+    display: grid;
+    gap: 0.5rem 2rem;
+    padding-block: 1.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+  @media (min-width: 640px) {
+    .tl__row {
+      grid-template-columns: 10rem minmax(0, 1fr);
+    }
+  }
+  .tl__period {
+    color: var(--fg-soft);
+    font-size: var(--fs-small);
+    padding-top: 0.35rem;
+  }
+  .tl__title {
+    font-size: clamp(1.3rem, 1rem + 1vw, 1.75rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  .tl__where {
+    margin-top: 0.3rem;
+    color: var(--fg-soft);
+  }
+  .tl__items {
+    margin-top: 0.9rem;
+    display: grid;
+    gap: 0.3rem;
+    font-size: var(--fs-small);
+    color: var(--fg-soft);
+  }
+  .tl__items li::before {
+    content: '– ';
+  }
+</style>
