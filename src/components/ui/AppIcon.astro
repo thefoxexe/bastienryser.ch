@@ -3,7 +3,7 @@
  * Logo de logiciel en tuile, en couleurs : logo officiel complet quand il existe
  * (set Iconify « logos »), sinon le pictogramme blanc sur la couleur de la marque.
  */
-import { getIconData, iconToSVG, iconToHTML } from '@iconify/utils';
+import { getIconData, iconToSVG, iconToHTML, replaceIDs } from '@iconify/utils';
 import simple from '@iconify-json/simple-icons/icons.json';
 import logos from '@iconify-json/logos/icons.json';
 import type { Tool } from '../../data/cv';
@@ -21,7 +21,9 @@ function svg(ref: string, fill?: string) {
   const data = getIconData(sets[set], name);
   if (!data) return null;
   const r = iconToSVG(data, { height: '100%' });
-  const body = fill ? r.body.replace(/<path /g, `<path fill="${fill}" `) : r.body;
+  // identifiants uniques : le même logo peut apparaître deux fois (dock caché + bac)
+  const unique = replaceIDs(r.body);
+  const body = fill ? unique.replace(/<path /g, `<path fill="${fill}" `) : unique;
   return iconToHTML(body, { ...r.attributes, 'aria-hidden': 'true', focusable: 'false' });
 }
 const full = tool.full ? svg(tool.full) : null;
