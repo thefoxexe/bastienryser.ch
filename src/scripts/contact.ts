@@ -1,84 +1,82 @@
 /**
- * Page contact : le plan se dessine, le drone suit la souris, le cartouche se remplit,
- * et le tampon ouvre la messagerie avec le message déjà écrit.
+ * Page contact « Prêt au décollage » : la télécommande ouvre le plan de vol (le formulaire),
+ * et l'envoi fait décoller le drone avant d'ouvrir la messagerie avec le message prêt.
  */
 import { identity } from '../data/cv';
 
-export function contactPlan() {
-  const bp = document.querySelector<HTMLElement>('[data-bp]');
+export function contactTakeoff() {
+  const scene = document.querySelector<HTMLElement>('[data-scene]');
+  const dialog = document.querySelector<HTMLDialogElement>('[data-flight]');
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
-  if (!bp || !form) return;
+  if (!scene || !dialog || !form) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const body = scene.querySelector<SVGGElement>('.drone__body')!;
+  const shadow = scene.querySelector<SVGElement>('.drone__shadow')!;
+  const status = document.querySelector<HTMLElement>('[data-status]')!;
 
-  // 1. Le décor se trace au chargement (longueur normalisée de chaque trait)
-  if (!still) {
-    bp.querySelectorAll<SVGGeometryElement>('.draw:not(.dash)').forEach((el, i) => {
-      el.setAttribute('pathLength', '1');
-      el.style.animationDelay = `${0.2 + (i % 24) * 0.04}s`;
-    });
-    bp.classList.add('is-drawing');
-  }
+  // Ouvrir / fermer le plan de vol
+  const open = (e?: Event) => {
+    e?.preventDefault();
+    if (!dialog.open) dialog.showModal();
+    scene.classList.add('is-armed'); // les hélices accélèrent
+    dialog.querySelector<HTMLInputElement>('input')?.focus();
+  };
+  scene.querySelectorAll('[data-open-form]').forEach((a) => a.addEventListener('click', open));
+  dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => {
+    if (!scene.classList.contains('is-gone')) scene.classList.remove('is-armed');
+  });
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close(); // clic sur le fond
+  });
+  if (location.hash === '#plan-de-vol') open();
 
-  // 2. Le drone suit doucement la souris (et le décor bouge un peu)
-  const drone = bp.querySelector<HTMLElement>('[data-drone]');
-  const tools = [...bp.querySelectorAll<SVGElement>('[data-par]')];
-  if (drone && !still && matchMedia('(pointer: fine)').matches) {
-    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
-    const loop = () => {
-      x += (tx - x) * 0.05;
-      y += (ty - y) * 0.05;
-      drone.style.transform = `translate(${x}px, ${y}px) rotate(${(tx - x) * 0.04}deg)`;
-      tools.forEach((t) => {
-        const k = Number(t.dataset.par);
-        t.style.transform = `translate(${x * k}px, ${y * k}px)`;
-      });
-      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(loop) : 0;
-    };
-    bp.addEventListener('pointermove', (e) => {
-      const r = drone.getBoundingClientRect();
-      const cx = r.left + r.width / 2 - x;
-      const cy = r.top + r.height / 2 - y;
-      // Il s'approche du curseur, sans le rejoindre
-      tx = (e.clientX - cx) * 0.35;
-      ty = (e.clientY - cy) * 0.35;
-      if (!raf) raf = requestAnimationFrame(loop);
-    });
-  }
+  // Décollage : le drone monte (il grossit, l'ombre reste au sol) puis file hors champ
+  const takeoff = () => {
+    scene.classList.add('is-armed');
+    if (still) {
+      scene.classList.add('is-gone');
+      return Promise.resolve();
+    }
+    const ease = 'cubic-bezier(.6,0,.4,1)';
+    shadow.animate(
+      [
+        { opacity: 0.45, transform: 'scale(1)' },
+        { opacity: 0.2, transform: 'scale(.7)', offset: 0.45 },
+        { opacity: 0, transform: 'scale(.5)' },
+      ],
+      { duration: 2200, easing: ease, fill: 'forwards' },
+    );
+    const a = body.animate(
+      [
+        { transform: 'translate(0,0) scale(1) rotate(0)' },
+        { transform: 'translate(-6px,-10px) scale(1.18) rotate(-3deg)', offset: 0.35 },
+        { transform: 'translate(10px,-30px) scale(1.32) rotate(4deg)', offset: 0.55 },
+        { transform: 'translate(160px,-900px) scale(1.7) rotate(18deg)' },
+      ],
+      { duration: 2200, easing: ease, fill: 'forwards' },
+    );
+    return a.finished.then(() => scene.classList.add('is-gone'));
+  };
 
-  // 3. Le cartouche se remplit pendant qu'on écrit
-  form.querySelectorAll<HTMLInputElement>('[data-bind]').forEach((inp) => {
-    const out = form.querySelector<HTMLElement>(`[data-out="${inp.dataset.bind}"]`);
-    const sync = () => {
-      if (inp.type === 'radio' && !inp.checked) return;
-      if (out) out.textContent = inp.value.trim() || '—';
-    };
-    inp.addEventListener('input', sync);
-    inp.addEventListener('change', sync);
+  scene.querySelector('[data-again]')?.addEventListener('click', () => {
+    body.getAnimations().forEach((a) => a.cancel());
+    shadow.getAnimations().forEach((a) => a.cancel());
+    scene.classList.remove('is-gone', 'is-armed');
   });
 
-  // 4. La cote s'allonge avec le message
-  const msg = form.querySelector<HTMLTextAreaElement>('[data-msg]')!;
-  const cote = form.querySelector<HTMLElement>('[data-cote]')!;
-  const count = form.querySelector<HTMLElement>('[data-count]')!;
-  msg.addEventListener('input', () => {
-    const n = msg.value.length;
-    count.textContent = String(n);
-    cote.style.width = `calc(${Math.min(n / 400, 1)} * (100% - 6rem) + 0.75rem)`;
-  });
-
-  // 5. Validation puis coup de tampon
-  const status = form.querySelector<HTMLElement>('[data-status]')!;
+  // Validation et envoi
   const check = (name: string, ok: boolean) => {
     form.querySelector(`[data-err="${name}"]`)?.closest('.field')?.classList.toggle('is-bad', !ok);
     return ok;
   };
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const data = new FormData(form);
-    const name = String(data.get('name') ?? '').trim();
-    const email = String(data.get('email') ?? '').trim();
-    const topic = String(data.get('topic') ?? '');
-    const message = String(data.get('message') ?? '').trim();
+    const d = new FormData(form);
+    const name = String(d.get('name') ?? '').trim();
+    const email = String(d.get('email') ?? '').trim();
+    const topic = String(d.get('topic') ?? '');
+    const message = String(d.get('message') ?? '').trim();
     const ok = [
       check('name', name.length > 1),
       check('email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)),
@@ -86,16 +84,14 @@ export function contactPlan() {
     ];
     if (ok.includes(false)) {
       form.querySelector<HTMLElement>('.is-bad input, .is-bad textarea')?.focus();
-      status.textContent = 'Il manque des informations dans le formulaire.';
       return;
     }
-    form.classList.remove('is-sent');
-    void form.offsetWidth;
-    form.classList.add('is-sent');
-    status.textContent = 'Message prêt : ta messagerie s’ouvre.';
-    const subject = `[${topic}] Message de ${name}`;
-    const body = `${message}\n\n${name}\n${email}`;
-    const href = `mailto:${identity.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    setTimeout(() => (window.location.href = href), still ? 0 : 700);
+    const href =
+      `mailto:${identity.email}?subject=${encodeURIComponent(`[${topic}] Message de ${name}`)}` +
+      `&body=${encodeURIComponent(`${message}\n\n${name}\n${email}`)}`;
+    dialog.close();
+    scene.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+    status.textContent = 'Le drone décolle : ta messagerie s’ouvre avec le message.';
+    setTimeout(() => takeoff().then(() => (window.location.href = href)), still ? 0 : 450);
   });
 }
