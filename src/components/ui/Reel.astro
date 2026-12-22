@@ -1,35 +1,26 @@
 ---
 /**
- * Vidéo verticale hébergée sur le site : tourne en boucle, sans le son, sans aucune interface.
- * Si la vidéo a du son, un toucher le met ou le coupe.
+ * Short YouTube affiché comme une simple vidéo : boucle muette, sans titre, logo ni commandes.
+ * Le lecteur est plus haut que le cadre : le titre et le logo tombent hors du cadre.
+ * Un toucher met ou coupe le son.
  */
 interface Props {
-  src: string;
-  poster: string;
+  id: string;
   label: string;
-  sound?: boolean;
   class?: string;
 }
-const { src, poster, label, sound = false, class: cls } = Astro.props;
+const { id, label, class: cls } = Astro.props;
 ---
 
-<figure class:list={['reel', cls, { 'reel--sound': sound }]} data-reel>
-  <video muted loop playsinline preload="none" poster={poster} aria-label={label} data-reel-video>
-    <source data-src={src} type="video/mp4" />
-  </video>
-  {
-    sound && (
-      <button class="reel__tap" type="button" data-reel-tap aria-pressed="false">
-        <span class="sr-only" data-reel-label>
-          Activer le son
-        </span>
-        <span class="reel__sound" aria-hidden="true">
-          <svg class="reel__off" viewBox="0 0 24 24" width="18" height="18"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" /><path d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
-          <svg class="reel__on" viewBox="0 0 24 24" width="18" height="18"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" /><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" /></svg>
-        </span>
-      </button>
-    )
-  }
+<figure class:list={['reel', cls]} data-reel={id}>
+  <img class="reel__poster" src={`https://i.ytimg.com/vi/${id}/oar2.jpg`} alt="" width="1080" height="1920" loading="lazy" decoding="async" />
+  <button class="reel__tap" type="button" data-reel-tap aria-pressed="false">
+    <span class="sr-only" data-reel-label>{label} : activer le son</span>
+    <span class="reel__sound" aria-hidden="true">
+      <svg class="reel__off" viewBox="0 0 24 24" width="18" height="18"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" /><path d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+      <svg class="reel__on" viewBox="0 0 24 24" width="18" height="18"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" /><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" /></svg>
+    </span>
+  </button>
 </figure>
 
 <style>
@@ -38,17 +29,35 @@ const { src, poster, label, sound = false, class: cls } = Astro.props;
     aspect-ratio: 9 / 16;
     overflow: hidden;
     background: #000;
+    container-type: inline-size;
   }
-  .reel video {
+  .reel__poster {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    z-index: 2;
+    transition: opacity 0.8s;
+  }
+  .reel.is-live .reel__poster {
+    opacity: 0;
+  }
+  /* Lecteur plus haut que le cadre : la vidéo 9:16 remplit le cadre, titre et logo sont rognés */
+  .reel :global(iframe) {
+    position: absolute;
+    left: 0;
+    top: -25cqw;
+    width: 100%;
+    height: calc(100cqw * 16 / 9 + 50cqw);
+    border: 0;
+    pointer-events: none;
+    z-index: 1;
   }
   .reel__tap {
     position: absolute;
     inset: 0;
+    z-index: 3;
     cursor: pointer;
   }
   .reel__tap:focus-visible {

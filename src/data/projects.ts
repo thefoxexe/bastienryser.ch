@@ -18,14 +18,7 @@ export const projectDetails: Record<
   webalp: {
     intro: 'Agence web à Sion. On crée des sites vitrines, des boutiques en ligne et des applications web pour les PME suisses.',
     points: ['Sites vitrines et e-commerce', 'Applications web sur mesure', 'Maintenance et référencement'],
-    shotsTitle: 'Réalisations',
-    shots: [
-      { file: 'webalp/dronevalais', title: 'Drone Valais Production', text: 'Site vitrine et back-office pour les devis et les factures.', href: 'https://dronevalais-production.ch' },
-      { file: 'webalp/monhygiene', title: 'MonHygiène', text: 'Site et réservation en ligne pour une entreprise de nettoyage.', href: 'https://monhygiene.ch' },
-      { file: 'webalp/vestedwear', title: 'Vestedwear', text: 'Boutique Shopify pour une marque de mode.', href: 'https://vestedwear.com' },
-      { file: 'webalp/yourbizflow', title: 'YourBizFlow', text: 'Application SaaS complète : facturation, CRM, devis.', href: 'https://yourbizflow.com' },
-      { file: 'webalp/goldenbulls', title: 'Golden Bulls', text: 'Application web avec espace membres sécurisé.', href: 'https://goldenbulls.ch' },
-    ],
+    shots: [],
   },
   cantia: {
     intro: 'Logiciel suisse de gestion pour les entreprises qui travaillent par projets : devis, factures QR, planning, heures et salaires.',

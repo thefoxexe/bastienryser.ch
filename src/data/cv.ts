@@ -15,6 +15,7 @@ export const identity = {
   graduation: '2027',
   email: 'bastienryser20004@gmail.com',
   linkedin: 'https://www.linkedin.com/in/bastien-ryser-6117191a4',
+  instagram: 'https://www.instagram.com/bastien_ryser/',
 } as const;
 
 export const profile = {

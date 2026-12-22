@@ -8,7 +8,7 @@ import ClientMarquee from '../../components/ui/ClientMarquee.astro';
 import YouTube from '../../components/ui/YouTube.astro';
 import Reel from '../../components/ui/Reel.astro';
 import EndCta from '../../components/sections/EndCta.astro';
-import { sideProjects } from '../../data/cv';
+import { sideProjects, identity } from '../../data/cv';
 import { projectDetails } from '../../data/projects';
 import { films, channelUrl } from '../../data/films';
 
@@ -42,7 +42,7 @@ const others = sideProjects.filter((x) => x.slug !== slug);
         <section class="pj__dark" aria-label="Clients et vidéo">
           <div class="container pj__dvp">
             <div class="pj__reel" data-unveil>
-              <Reel src="/videos/fpv.mp4" poster="/videos/fpv-poster.webp" label="Vol au drone en montagne, Drone Valais Production" />
+              <Reel id="czdPDPobLIE" label="La Fouly, Valais : vol FPV longue distance, Drone Valais Production" />
             </div>
             <div class="pj__clients">
               <ClientMarquee />
@@ -89,6 +89,24 @@ const others = sideProjects.filter((x) => x.slug !== slug);
               );
             })}
           </ul>
+        </section>
+      )
+    }
+
+    {
+      d.films && (
+        <section class="container pj__shots" aria-labelledby="insta-title">
+          <div class="pj__filmshead">
+            <h2 id="insta-title" class="pj__h2" data-split-lines>
+              Sur Instagram
+            </h2>
+            <a class="pj__more" href={identity.instagram} target="_blank" rel="noopener me">
+              @bastien_ryser ↗<span class="sr-only"> (nouvel onglet)</span>
+            </a>
+          </div>
+          <div class="pj__insta" data-reveal="fade">
+            <iframe src="https://www.instagram.com/bastien_ryser/embed/" title="Derniers posts Instagram de Bastien Ryser" loading="lazy" />
+          </div>
         </section>
       )
     }
@@ -268,6 +286,20 @@ const others = sideProjects.filter((x) => x.slug !== slug);
   }
   .pj__more {
     font-weight: 500;
+  }
+  .pj__insta {
+    width: min(100%, 34rem);
+    border-radius: 1.25rem;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: var(--glass-shadow);
+    background: #fff;
+  }
+  .pj__insta iframe {
+    display: block;
+    width: 100%;
+    height: 44rem;
+    border: 0;
   }
   .pj__films {
     display: grid;
