@@ -1,60 +1,49 @@
 ---
 /**
- * Pied de page en forme de cartouche de plan : cases bordées, petit libellé en haut à gauche.
+ * Pied de page : page suivante, puis un bloc sombre avec les pages, le contact,
+ * les projets et leurs réseaux, et le nom en très grand.
  */
-import { identity, pages, nextPage, type PageKey } from '../../data/cv';
+import { identity, pages, nextPage, sideProjects, type PageKey } from '../../data/cv';
+import Socials from '../ui/Socials.astro';
 interface Props {
   page: PageKey;
 }
 const { page } = Astro.props;
 const next = nextPage(page);
-const current = pages.find((p) => p.key === page)!;
 const year = new Date().getFullYear();
+const projects = [...sideProjects].sort((a) => (a.slug === 'drone-valais-production' ? -1 : 1));
 ---
 
-<footer class="footer">
-  <div class="container">
-    {
-      page !== 'contact' && (
-        <a href={next.href} class="next" data-reveal="fade">
-          <span class="next__label">Page suivante</span>
-          <span class="next__title">
-            {next.label}
-            <span class="next__arrow" aria-hidden="true">
-              →
-            </span>
-          </span>
-        </a>
-      )
-    }
+<footer class="ft">
+  {
+    page !== 'contact' && (
+      <a href={next.href} class="ft__next">
+        <span class="ft__nextk">Page suivante</span>
+        <span class="ft__nextt">
+          {next.label}
+          <span class="ft__arrow" aria-hidden="true">→</span>
+        </span>
+      </a>
+    )
+  }
 
-    <div class="cart" data-reveal="fade">
-      <div class="cart__cell cart__cell--name">
-        <span class="cart__k">Auteur</span>
-        <span class="cart__v cart__v--big">{identity.fullName}</span>
-        <span class="cart__v soft">{identity.title}</span>
+  <div class="ft__dark">
+    <div class="container ft__grid">
+      <div class="ft__col ft__col--me">
+        <p class="ft__lead">{identity.title}, {identity.city}.</p>
+        <p class="ft__links">
+          <a href={`mailto:${identity.email}`}>{identity.email}</a>
+          <a href={identity.linkedin} target="_blank" rel="noopener me">LinkedIn ↗<span class="sr-only"> (nouvel onglet)</span></a>
+        </p>
       </div>
-      <div class="cart__cell">
-        <span class="cart__k">E-mail</span>
-        <a class="cart__v cart__link" href={`mailto:${identity.email}`}>{identity.email}</a>
-      </div>
-      <div class="cart__cell">
-        <span class="cart__k">LinkedIn</span>
-        <a class="cart__v cart__link" href={identity.linkedin} target="_blank" rel="noopener me"
-          >bastien-ryser<span class="sr-only"> (nouvel onglet)</span></a
-        >
-      </div>
-      <div class="cart__cell">
-        <span class="cart__k">Lieu</span>
-        <span class="cart__v">{identity.city}, {identity.region}</span>
-      </div>
-      <nav class="cart__cell cart__cell--nav" aria-label="Pages du site">
-        <span class="cart__k">Pages</span>
-        <ul>
+
+      <nav class="ft__col" aria-label="Pages du site">
+        <p class="ft__k">Pages</p>
+        <ul class="ft__list">
           {
             pages.map((p) => (
               <li>
-                <a href={p.href} class="cart__link" aria-current={p.key === page ? 'page' : undefined}>
+                <a href={p.href} aria-current={p.key === page ? 'page' : undefined}>
                   {p.label}
                 </a>
               </li>
@@ -62,111 +51,155 @@ const year = new Date().getFullYear();
           }
         </ul>
       </nav>
-      <div class="cart__cell">
-        <span class="cart__k">Feuille</span>
-        <span class="cart__v">{current.label}</span>
+
+      <div class="ft__col ft__col--proj">
+        <p class="ft__k">Projets</p>
+        <ul class="ft__proj">
+          {
+            projects.map((p) => (
+              <li>
+                <p class="ft__pname">{p.name}</p>
+                <Socials links={p.links} name={p.name} dark />
+              </li>
+            ))
+          }
+        </ul>
       </div>
-      <div class="cart__cell">
-        <span class="cart__k">Date</span>
-        <span class="cart__v num">© {year}</span>
-      </div>
+    </div>
+
+    <p class="ft__word" aria-hidden="true">{identity.fullName}</p>
+
+    <div class="container ft__bottom">
+      <span class="num">© {year} {identity.fullName}</span>
+      <a href="#top" class="ft__top" data-to-top>Haut de page ↑</a>
     </div>
   </div>
 </footer>
 
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('[data-to-top]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }),
+  );
+</script>
+
 <style>
-  .footer {
-    padding-bottom: var(--gutter);
-  }
-  .next {
+  .ft__next {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    padding-block: clamp(3rem, 7vw, 6rem);
+    padding: clamp(3rem, 7vw, 6rem) var(--gutter);
     border-top: 1px solid var(--line);
   }
-  .next__label {
+  .ft__nextk {
     font-size: var(--fs-small);
     color: var(--fg-soft);
   }
-  .next__title {
+  .ft__nextt {
     display: inline-flex;
     align-items: baseline;
-    gap: 0.6em;
-    font-size: var(--fs-h2);
-    font-weight: 500;
-    letter-spacing: -0.025em;
-    line-height: 1.1;
+    gap: 0.4em;
+    font-size: clamp(2.6rem, 1.2rem + 6vw, 7rem);
+    font-weight: 600;
+    letter-spacing: -0.055em;
+    line-height: 0.95;
   }
-  .next__arrow {
-    transition: transform 0.5s var(--ease-out);
+  .ft__arrow {
+    transition: transform 0.6s var(--ease-out);
   }
-  .next:hover .next__arrow {
-    transform: translateX(0.3em);
+  .ft__next:hover .ft__arrow {
+    transform: translateX(0.25em);
   }
 
-  .cart {
+  .ft__dark {
+    position: relative;
+    overflow: hidden;
+    background: var(--c-ink);
+    color: var(--c-paper);
+    padding-top: clamp(4rem, 8vw, 6.5rem);
+  }
+  .ft__grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border: 1px solid var(--line-strong);
-    background: var(--c-white);
-    font-size: var(--fs-small);
+    gap: 3rem;
   }
-  .cart__cell {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    min-width: 0;
-    padding: 0.75rem 0.9rem 0.9rem;
-    border-right: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
+  @media (min-width: 900px) {
+    .ft__grid {
+      grid-template-columns: 1.3fr 0.7fr 1.4fr;
+      gap: clamp(2rem, 5vw, 5rem);
+    }
   }
-  .cart__cell--name,
-  .cart__cell--nav {
-    grid-column: 1 / -1;
-  }
-  .cart__k {
-    font-size: 0.6875rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--fg-soft);
-  }
-  .cart__v {
-    overflow-wrap: anywhere;
-  }
-  .cart__v--big {
-    font-size: var(--fs-h3);
+  .ft__lead {
+    max-width: 22ch;
+    font-size: clamp(1.4rem, 1rem + 1.2vw, 2rem);
     font-weight: 500;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
   }
-  .cart__link {
-    text-decoration: underline;
-    text-decoration-color: var(--line-strong);
-    text-underline-offset: 0.2em;
-    transition: text-decoration-color 0.3s;
+  .ft__links {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
   }
-  .cart__link:hover {
-    text-decoration-color: currentColor;
+  .ft__links a,
+  .ft__list a {
+    width: fit-content;
+    color: rgb(244 244 241 / 0.7);
+    transition: color 0.3s;
   }
-  .cart__link[aria-current='page'] {
-    color: var(--accent);
+  .ft__links a:hover,
+  .ft__list a:hover,
+  .ft__list a[aria-current='page'] {
+    color: #fff;
   }
-  .cart__cell--nav ul {
+  .ft__k {
+    margin-bottom: 1rem;
+    font-size: var(--fs-label);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: rgb(244 244 241 / 0.45);
+  }
+  .ft__list {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .ft__proj {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .ft__pname {
+    margin-bottom: 0.6rem;
+    font-weight: 500;
+  }
+  .ft__word {
+    margin-top: clamp(4rem, 8vw, 7rem);
+    padding-inline: var(--gutter);
+    font-size: 14.5vw;
+    font-weight: 600;
+    letter-spacing: -0.07em;
+    line-height: 1;
+    padding-bottom: 0.04em;
+    margin-bottom: -0.12em;
+    white-space: nowrap;
+    color: transparent;
+    background: linear-gradient(180deg, rgb(244 244 241 / 0.9), rgb(244 244 241 / 0.05) 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    user-select: none;
+  }
+  .ft__bottom {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1rem;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.5rem 2rem;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+    font-size: var(--fs-small);
+    color: rgb(244 244 241 / 0.5);
   }
-  @media (min-width: 1024px) {
-    .cart {
-      grid-template-columns: 2fr 1.3fr 1fr 1fr;
-    }
-    .cart__cell--name {
-      grid-column: 1;
-      grid-row: span 2;
-      justify-content: flex-end;
-    }
-    .cart__cell--nav {
-      grid-column: 2 / span 1;
-    }
+  .ft__top:hover {
+    color: #fff;
   }
 </style>

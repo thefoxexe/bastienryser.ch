@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 import { getLenis } from '../lenis';
 
-/** Menu mobile plein écran. */
+/** Menu téléphone : panneau en verre sous le bouton, à droite. */
 export function initMenu(animated: boolean) {
   const root = document.documentElement;
   const menu = document.querySelector<HTMLElement>('[data-menu]');
@@ -11,13 +11,15 @@ export function initMenu(animated: boolean) {
   const bg = menu.querySelector<HTMLElement>('[data-menu-bg]')!;
   const items = menu.querySelectorAll<HTMLElement>('[data-menu-item]');
   const foot = menu.querySelector<HTMLElement>('[data-menu-foot]');
+  const panel = menu.querySelector<HTMLElement>('[data-menu-panel]')!;
   let open = false;
 
   const tl = gsap
     .timeline({ paused: true })
     .fromTo(bg, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: 'power2.out' })
-    .fromTo(items, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out', stagger: 0.04 }, 0.1)
-    .fromTo(foot, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 0.3);
+    .fromTo(panel, { autoAlpha: 0, scale: 0.6, y: -10 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.45, ease: 'back.out(1.4)' }, 0)
+    .fromTo(items, { autoAlpha: 0, x: 12 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power3.out', stagger: 0.035 }, 0.08)
+    .fromTo(foot, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.25);
 
   const set = (next: boolean) => {
     open = next;
@@ -32,6 +34,7 @@ export function initMenu(animated: boolean) {
   };
 
   toggle.addEventListener('click', () => set(!open));
+  menu.querySelector('[data-menu-close]')?.addEventListener('click', () => set(false));
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && open) {
       set(false);

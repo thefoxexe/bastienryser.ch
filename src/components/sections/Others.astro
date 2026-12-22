@@ -1,6 +1,7 @@
 ---
 import Dock from '../ui/Dock.astro';
 import ProjectLogo from '../ui/ProjectLogo.astro';
+import Socials from '../ui/Socials.astro';
 import { tools, sideProjects } from '../../data/cv';
 interface Props {
   /** false : sans le titre de section (la page a déjà le sien) */
@@ -20,14 +21,14 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
     <ul class="others__list" data-reveal="stagger">
       {
         others.map((p) => (
-          <li>
-            <a class="other" href={p.url} target="_blank" rel="noopener">
-              <ProjectLogo slug={p.slug} name={p.name} />
-              <span class="other__name">{p.name} <span aria-hidden="true">↗</span></span>
-              <span class="other__role">{p.role}</span>
-              <span class="other__text">{p.text}</span>
-              <span class="sr-only"> (nouvel onglet)</span>
-            </a>
+          <li class="other">
+            <ProjectLogo slug={p.slug} name={p.name} />
+            <h3 class="other__name">{p.name}</h3>
+            <p class="other__role">{p.role}</p>
+            <p class="other__text">{p.text}</p>
+            <div class="other__soc">
+              <Socials links={p.links} name={p.name} />
+            </div>
           </li>
         ))
       }

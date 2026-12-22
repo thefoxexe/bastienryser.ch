@@ -16,10 +16,6 @@ import { identity } from '../data/cv';
         <div class="ct__img" data-ct-img>
           <Picture src={dessin} alt="Dessin à l’encre d’un sommet enneigé des Alpes valaisannes" formats={['avif', 'webp']} widths={[800, 1200, 1600]} sizes="(min-width: 1024px) 50vw, 100vw" loading="eager" fetchpriority="high" />
         </div>
-        <figcaption class="ct__cap">
-          <span>{identity.city}, {identity.region}</span>
-          <span>D’après une photo de Drone Valais Production</span>
-        </figcaption>
       </figure>
     </div>
 
@@ -144,6 +140,19 @@ import { identity } from '../data/cv';
   /* Révélation : le dessin apparaît comme tracé de haut en bas */
   .ct__img :global(img) {
     mix-blend-mode: multiply;
+  }
+  /* Téléphone : le formulaire d'abord, le dessin en bandeau discret au-dessus */
+  @media (max-width: 1023px) {
+    .ct__media {
+      order: 0;
+    }
+    .ct__frame {
+      height: 26vh;
+      min-height: 11rem;
+    }
+    .ct__img :global(img) {
+      object-position: 50% 52%;
+    }
   }
   .ct__cap {
     position: absolute;

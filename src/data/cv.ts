@@ -123,6 +123,11 @@ export const sideProjects = [
     role: 'Fondateur',
     text: 'Agence web à Sion : sites internet, e-commerce et applications web pour les PME.',
     url: 'https://webalp.ch' as string | undefined,
+    links: [
+      { kind: 'site', label: 'Site web', href: 'https://webalp.ch' },
+      { kind: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/webalp.ch' },
+      { kind: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/company/webalpch/' },
+    ],
   },
   {
     slug: 'cantia',
@@ -130,6 +135,12 @@ export const sideProjects = [
     role: 'Fondateur',
     text: 'Logiciel de gestion pour les PME suisses qui travaillent par projets : devis, factures, planning, rapports et heures.',
     url: 'https://cantia.ch' as string | undefined,
+    links: [
+      { kind: 'site', label: 'Site web', href: 'https://cantia.ch' },
+      { kind: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/cantia.ch/' },
+      { kind: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/company/cantiach/' },
+      { kind: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/@Cantiach' },
+    ],
   },
   {
     slug: 'drone-valais-production',
@@ -137,6 +148,12 @@ export const sideProjects = [
     role: 'Co-fondateur et filmmaker',
     text: 'Prises de vues aériennes, montage et post-production pour des événements et des clients.',
     url: 'https://dronevalais-production.ch' as string | undefined,
+    links: [
+      { kind: 'site', label: 'Site web', href: 'https://dronevalais-production.ch' },
+      { kind: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/dronevalaisproduction/' },
+      { kind: 'tiktok', label: 'TikTok', href: 'https://www.tiktok.com/@dronevalaisproduction' },
+      { kind: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/channel/UC4fiRv9vspgAbhEtVf_IDKw' },
+    ],
   },
 ];
 

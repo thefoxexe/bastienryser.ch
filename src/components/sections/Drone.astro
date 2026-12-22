@@ -2,7 +2,8 @@
 import Clients from '../story/Clients.astro';
 import LoopVideo from '../ui/LoopVideo.astro';
 import dvpLogo from '../../assets/logos/drone-valais-production.png';
-import { experiences } from '../../data/cv';
+import { experiences, sideProjects } from '../../data/cv';
+import Socials from '../ui/Socials.astro';
 import YouTube from '../ui/YouTube.astro';
 import { films, channelUrl } from '../../data/films';
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
 }
 const { heading = true } = Astro.props;
 const dvp = experiences[1];
+const dvpLinks = sideProjects.find((p) => p.slug === 'drone-valais-production')!.links;
 ---
 
 <!-- 02 · Le drone -->
@@ -33,9 +35,7 @@ const dvp = experiences[1];
         <ul class="dvp__tasks">
           {dvp.tasks.map((t) => <li data-reveal="row">{t}</li>)}
         </ul>
-        <a class="dvp__link" href="https://dronevalais-production.ch" target="_blank" rel="noopener"
-          >dronevalais-production.ch ↗<span class="sr-only"> (nouvel onglet)</span></a
-        >
+        <div class="dvp__soc"><Socials links={dvpLinks} name="Drone Valais Production" dark /></div>
       </div>
       <div class="dvp__side">
         <figure class="dvp__film" data-unveil>

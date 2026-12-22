@@ -237,6 +237,9 @@
   margin-top: 1.5rem;
   color: #8fb0ff;
 }
+.dvp__soc {
+  margin-top: 1.75rem;
+}
 .dvp__k {
   font-size: var(--fs-small);
   color: var(--fg-soft);
@@ -370,6 +373,7 @@
 }
 .other {
   display: grid;
+  grid-template-rows: auto auto auto 1fr auto;
   gap: 0.5rem;
   height: 100%;
   padding: 1.75rem;
@@ -394,6 +398,10 @@
 }
 .other__text {
   color: var(--fg-soft);
+}
+.other__soc {
+  align-self: end;
+  margin-top: 1rem;
 }
 
 /* ---------- Contact ---------- */

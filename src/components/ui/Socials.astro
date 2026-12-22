@@ -1,0 +1,78 @@
+---
+/** Pastilles de liens : site web et réseaux sociaux d'un projet. */
+import { getIconData, iconToSVG, iconToHTML } from '@iconify/utils';
+import si from '@iconify-json/simple-icons/icons.json';
+interface Link {
+  kind: string;
+  label: string;
+  href: string;
+}
+interface Props {
+  links: readonly Link[];
+  name: string;
+  dark?: boolean;
+}
+const { links, name, dark = false } = Astro.props;
+const names: Record<string, string> = { instagram: 'instagram', tiktok: 'tiktok', youtube: 'youtube', linkedin: 'linkedin' };
+const svg = (kind: string) => {
+  if (kind === 'site')
+    return '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.6 2.8 2.6 15.2 0 18M12 3c-2.6 2.8-2.6 15.2 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+  const data = getIconData(si as any, names[kind] ?? kind);
+  if (!data) return '';
+  const r = iconToSVG(data, { height: 16, width: 16 });
+  return iconToHTML(r.body, { ...r.attributes, 'aria-hidden': 'true', fill: 'currentColor' });
+};
+---
+
+<ul class:list={['soc', { 'soc--dark': dark }]} aria-label={`${name} en ligne`}>
+  {
+    links.map((l) => (
+      <li>
+        <a href={l.href} target="_blank" rel="noopener">
+          <Fragment set:html={svg(l.kind)} />
+          <span>{l.label}</span>
+          <span class="sr-only"> de {name} (nouvel onglet)</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .soc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .soc a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    transition:
+      background 0.3s,
+      color 0.3s;
+  }
+  .soc a:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .soc--dark a {
+    color: #fff;
+    background: rgb(255 255 255 / 0.08);
+    border-color: rgb(255 255 255 / 0.16);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15);
+  }
+  .soc--dark a:hover {
+    background: #fff;
+    color: #111;
+  }
+</style>

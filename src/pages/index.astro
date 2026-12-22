@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Portrait from '../components/ui/Portrait.astro';
 import EndCta from '../components/sections/EndCta.astro';
 import Reel from '../components/ui/Reel.astro';
+import Socials from '../components/ui/Socials.astro';
 import sommet from '../assets/story/sommet.jpg';
 import sommetMobile from '../assets/story/sommet-mobile.jpg';
 import { identity, tools, sideProjects, experiences, education } from '../data/cv';
@@ -28,6 +29,7 @@ const srcset = async (src: ImageMetadata, widths: number[], format: 'avif' | 'we
 const heroMob = { avif: await srcset(sommetMobile, [720, 1080, 1447], 'avif'), webp: await srcset(sommetMobile, [720, 1080, 1447], 'webp') };
 const heroDesk = { avif: await srcset(sommet, [960, 1440, 1920, 2576], 'avif'), webp: await srcset(sommet, [960, 1440, 1920, 2576], 'webp') };
 const heroFallback = await getImage({ src: sommet, width: 1920, format: 'jpg' });
+const dvpLinks = sideProjects.find((p) => p.slug === 'drone-valais-production')!.links;
 const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-production' ? -1 : 1));
 ---
 
@@ -47,10 +49,6 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
           <source type="image/webp" srcset={heroDesk.webp} sizes="100vw" />
           <img src={heroFallback.src} alt="Les Alpes valaisannes vues du ciel, au-dessus d’un sommet enneigé" width="2576" height="1449" loading="eager" fetchpriority="high" decoding="async" />
         </picture>
-        <div class="hero__over" data-hero-over>
-          <p>{identity.title}.</p>
-          <p>Co-fondateur de Drone Valais Production.</p>
-        </div>
         <p class="hero__credit">Photo : Drone Valais Production</p>
       </div>
       <h1 id="hero-title" class="hero__name">
@@ -78,27 +76,6 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
   </section>
 
   <!-- Le drone, vite fait -->
-  <!-- Trois phrases, épinglées : elles se succèdent pendant le défilement -->
-  <section class="say" data-say aria-label="En bref">
-    <div class="say__pin" data-say-pin>
-      {
-        [
-          { k: 'Diplôme', v: 'Dessinateur en génie civil CFC.', d: 'Editech SA, Ayent', n: 2023 },
-          { k: 'Études', v: 'Bachelor HES-SO en génie civil.', d: 'HEPIA, Genève · en cours', n: 2027 },
-          { k: 'À côté', v: 'Co-fondateur de Drone Valais Production.', d: 'Filmmaker et pilote', n: 2021 },
-        ].map((x, i) => (
-          <div class="say__item" data-say-item>
-            <p class="say__k"><span class="num">0{i + 1}</span> {x.k}</p>
-            <p class="say__n num" data-say-n={x.n}>{x.n}</p>
-            <p class="say__v">{x.v}</p>
-            <p class="say__d">{x.d}</p>
-          </div>
-        ))
-      }
-      <div class="say__dots" aria-hidden="true"><i data-say-dot></i><i data-say-dot></i><i data-say-dot></i></div>
-    </div>
-  </section>
-
   <section class="fly" aria-labelledby="fly-title">
     <div class="container fly__grid">
       <div class="fly__text">
@@ -107,8 +84,8 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
         <p class="fly__lead">J’ai co-fondé Drone Valais Production en 2021 : prises de vues aériennes, vols FPV, montage.</p>
         <p class="fly__links">
           <a class="fly__link" href="/parcours#films">Tous les films <span aria-hidden="true">→</span></a>
-          <a class="fly__link" href="https://dronevalais-production.ch" target="_blank" rel="noopener">dronevalais-production.ch ↗<span class="sr-only"> (nouvel onglet)</span></a>
         </p>
+        <div class="fly__soc"><Socials links={dvpLinks} name="Drone Valais Production" dark /></div>
       </div>
       <!-- Vidéo verticale Drone Valais Production (YouTube Short) -->
       <div class="fly__reel" data-unveil>
@@ -222,8 +199,11 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
     inset: 0;
     z-index: 1;
     display: grid;
-    align-content: space-between;
-    padding: calc(var(--header-h) + 1.5rem) var(--gutter) 3.5rem;
+    /* centré sur la hauteur de l'écran, comme la photo : un mot au-dessus, un mot en dessous */
+    align-content: center;
+    gap: 30vh;
+    gap: 30lvh;
+    padding: 0 var(--gutter);
     font-size: clamp(4.5rem, 2rem + 15vw, 19rem);
     font-weight: 600;
     line-height: 0.82;
@@ -286,8 +266,8 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
       translate: none;
     }
     .hero__name {
-      align-content: center;
       gap: 32vh;
+      gap: 32lvh;
     }
   }
   :global(html.reduced-motion) .hero__over {
@@ -439,6 +419,9 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
   .fly__big {
     margin-top: clamp(2.5rem, 5vw, 4rem);
   }
+  .fly__soc {
+    margin-top: 1rem;
+  }
   .fly__links {
     display: flex;
     flex-wrap: wrap;
@@ -580,94 +563,6 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
     .otherline__logos {
       grid-column: 1 / -1;
     }
-  }
-
-  /* ---------- Trois phrases épinglées ---------- */
-  .say {
-    position: relative;
-  }
-  .say__pin {
-    position: relative;
-    display: grid;
-    place-items: center;
-    padding-inline: var(--gutter);
-    min-height: 100vh;
-    min-height: 100lvh;
-  }
-  .say__item {
-    grid-area: 1 / 1;
-    display: grid;
-    justify-items: center;
-    text-align: center;
-    max-width: 22ch;
-  }
-  .say__k {
-    font-size: var(--fs-label);
-    text-transform: uppercase;
-    letter-spacing: 0.16em;
-    color: var(--fg-soft);
-  }
-  .say__n {
-    margin-top: 1rem;
-    font-size: clamp(5rem, 2rem + 16vw, 16rem);
-    font-weight: 600;
-    letter-spacing: -0.07em;
-    line-height: 0.85;
-    background: linear-gradient(180deg, var(--fg) 30%, rgb(18 18 17 / 0.35));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .say__v {
-    margin-top: 1.5rem;
-    font-size: clamp(1.6rem, 1rem + 2.4vw, 3.2rem);
-    font-weight: 600;
-    letter-spacing: -0.04em;
-    line-height: 1.05;
-  }
-  .say__d {
-    margin-top: 0.9rem;
-    color: var(--fg-soft);
-  }
-  .say__dots {
-    position: absolute;
-    bottom: 2.5rem;
-    left: 50%;
-    translate: -50% 0;
-    display: flex;
-    gap: 0.5rem;
-    padding: 0.55rem 0.75rem;
-    border-radius: 999px;
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-shadow);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-  }
-  .say__dots i {
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: rgb(18 18 17 / 0.2);
-    transition:
-      width 0.4s var(--ease-out),
-      background 0.4s;
-  }
-  .say__dots i.is-on {
-    width: 22px;
-    background: var(--fg);
-  }
-  /* Sans animation : les trois phrases l'une sous l'autre */
-  :global(html:not(.has-say)) .say__pin {
-    gap: 6rem;
-    padding-block: var(--section);
-    min-height: 0;
-  }
-  :global(html:not(.has-say)) .say__item {
-    grid-area: auto;
-  }
-  :global(html:not(.has-say)) .say__dots {
-    display: none;
   }
 
   /* ---------- Vidéo verticale ---------- */

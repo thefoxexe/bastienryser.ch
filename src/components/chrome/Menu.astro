@@ -7,8 +7,8 @@ const { page } = Astro.props;
 ---
 
 <div class="menu" id="menu" data-menu role="dialog" aria-modal="true" aria-label="Menu" inert>
-  <div class="menu__bg" data-menu-bg></div>
-  <div class="menu__inner container">
+  <div class="menu__bg" data-menu-bg data-menu-close></div>
+  <div class="menu__inner" data-menu-panel>
     <nav aria-label="Pages">
       <ul class="menu__list">
         {
@@ -30,6 +30,8 @@ const { page } = Astro.props;
 </div>
 
 <style>
+  /* Menu téléphone : un panneau en verre qui s'ouvre juste sous le bouton « Menu », à droite,
+     pour que le pouce n'ait pas à traverser l'écran. */
   .menu {
     position: fixed;
     inset: 0;
@@ -42,35 +44,52 @@ const { page } = Astro.props;
   .menu__bg {
     position: absolute;
     inset: 0;
-    background: rgb(250 250 247 / 0.86);
-    backdrop-filter: blur(48px) saturate(1.8);
-    -webkit-backdrop-filter: blur(48px) saturate(1.8);
+    background: rgb(18 18 17 / 0.18);
   }
   .menu__inner {
-    position: relative;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding-top: calc(var(--header-h) + 1.5rem);
-    padding-bottom: var(--gutter);
+    position: absolute;
+    top: calc(var(--header-h) + 0.5rem);
+    right: var(--gutter);
+    width: min(17rem, calc(100vw - 2 * var(--gutter)));
+    padding: 0.5rem;
+    border-radius: 1.5rem;
+    background: rgb(250 250 247 / 0.78);
+    border: 1px solid rgb(255 255 255 / 0.8);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.95),
+      0 30px 60px -20px rgb(18 18 17 / 0.35);
+    backdrop-filter: blur(40px) saturate(1.8);
+    -webkit-backdrop-filter: blur(40px) saturate(1.8);
+    transform-origin: top right;
   }
-  .menu__item {
-    border-bottom: 1px solid var(--line);
+  .menu__list {
+    display: grid;
   }
   .menu__link {
     display: block;
-    padding-block: 0.9rem;
-    font-size: 1.75rem;
+    padding: 0.8rem 1rem;
+    border-radius: 1rem;
+    text-align: right;
+    font-size: 1.375rem;
     font-weight: 500;
     letter-spacing: -0.02em;
+    transition: background 0.2s;
+  }
+  .menu__link:active,
+  .menu__link:hover {
+    background: rgb(18 18 17 / 0.06);
   }
   .menu__link[aria-current='page'] {
-    color: var(--accent);
+    background: var(--fg);
+    color: var(--bg);
   }
   .menu__foot {
     display: grid;
-    gap: 0.5rem;
+    justify-items: end;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+    padding: 0.85rem 1rem 0.6rem;
+    border-top: 1px solid var(--line);
     font-size: var(--fs-small);
     color: var(--fg-soft);
   }
