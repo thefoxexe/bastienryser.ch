@@ -13,7 +13,7 @@ const { groups, label = 'Logiciels' } = Astro.props;
 ---
 
 <div class:list={['desk', { 'desk--s': groups.length === 1 }]} data-dock-wrap>
-  <div class="desk__wall" aria-hidden="true"></div>
+  <div class="desk__bg" aria-hidden="true"><div class="desk__wall"></div></div>
   <div class="desk__scroll">
   <ul class="dock" data-dock aria-label={label}>
     {
@@ -36,6 +36,20 @@ const { groups, label = 'Logiciels' } = Astro.props;
   </div>
 </div>
 
+<!-- Téléphone : toutes les icônes en vrac dans un bac ; on les attrape, on les lance, elles se bousculent -->
+<div class="bin" data-bin aria-label={label} role="group">
+  <div class="desk__bg" aria-hidden="true"><div class="desk__wall"></div></div>
+  <p class="bin__name" data-bin-name aria-live="polite">Attrape une icône</p>
+  {
+    groups.flat().map((t) => (
+      <button class="bin__item" type="button" data-bin-item data-name={t.name}>
+        <AppIcon tool={t} bare />
+        <span class="sr-only">{t.name}</span>
+      </button>
+    ))
+  }
+</div>
+
 <style>
   /* Un écran de Mac : le fond d'écran, et le dock en verre posé dessus */
   .desk {
@@ -44,17 +58,27 @@ const { groups, label = 'Logiciels' } = Astro.props;
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    min-height: clamp(20rem, 42vw, 34rem);
-    padding: 7rem 1rem 0.75rem;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 0;
+    padding: 2rem 2.25rem 0.75rem;
+    margin: 6rem auto 0;
     border-radius: clamp(1.25rem, 2.5vw, 2rem);
-    overflow: hidden;
     isolation: isolate;
-    background: #141414;
     box-shadow: 0 40px 80px -40px rgb(18 18 17 / 0.45);
   }
   /* Fond d'écran abstrait, façon macOS */
   .desk--s {
-    min-height: clamp(13rem, 20vw, 16rem);
+    min-height: 0;
+  }
+  /* Le fond reste dans le cadre ; les icônes agrandies et leurs noms peuvent en sortir */
+  .desk__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    overflow: hidden;
+    background: #141414;
   }
   .desk__wall {
     position: absolute;
@@ -68,13 +92,7 @@ const { groups, label = 'Logiciels' } = Astro.props;
       #141414;
     filter: blur(30px);
   }
-  .desk::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(180deg, rgb(0 0 0 / 0) 40%, rgb(0 0 0 / 0.25));
-  }
+
   .desk__scroll {
     display: flex;
     justify-content: center;
@@ -170,26 +188,73 @@ const { groups, label = 'Logiciels' } = Astro.props;
     background: rgb(255 255 255 / 0.35);
   }
 
-  /* Téléphone : le dock défile dans l'écran, pas d'agrandissement */
+  /* Le bac : seulement sur téléphone */
+  .bin {
+    display: none;
+  }
   @media (max-width: 767px) {
     .desk {
-      --base: 3.3rem;
-      min-height: 24rem;
-      padding: 0 0 0.75rem;
-    }
-    .desk__scroll {
-      justify-content: flex-start;
-      width: 100%;
-      padding-top: 3.5rem;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .desk__scroll::-webkit-scrollbar {
       display: none;
     }
-    .dock {
-      flex: none;
-      margin-inline: 0.75rem;
+    .bin {
+      position: relative;
+      display: block;
+      height: min(27rem, 108vw);
+      border-radius: 1.75rem;
+      isolation: isolate;
+      overflow: hidden;
+      touch-action: pan-y;
+      box-shadow:
+        0 40px 80px -40px rgb(18 18 17 / 0.45),
+        inset 0 0 0 1px rgb(255 255 255 / 0.08);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .bin__name {
+      position: absolute;
+      top: 1rem;
+      left: 50%;
+      translate: -50% 0;
+      z-index: 5;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background: rgb(40 40 40 / 0.55);
+      border: 1px solid rgb(255 255 255 / 0.18);
+      backdrop-filter: blur(20px) saturate(1.6);
+      -webkit-backdrop-filter: blur(20px) saturate(1.6);
+      color: #fff;
+      font-size: 0.875rem;
+      font-weight: 500;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .bin__item {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--sz, 4.25rem);
+      height: var(--sz, 4.25rem);
+      touch-action: none;
+      cursor: grab;
+      will-change: transform;
+    }
+    .bin__item :global(.app__tile) {
+      width: 100%;
+      border-radius: 22.5%;
+      box-shadow: 0 6px 14px rgb(0 0 0 / 0.35);
+      pointer-events: none;
+    }
+    .bin__item.is-held {
+      z-index: 4;
+      cursor: grabbing;
+    }
+    .bin__item.is-held :global(.app__tile) {
+      box-shadow: 0 14px 28px rgb(0 0 0 / 0.45);
+    }
+    .bin__item:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+      border-radius: 22.5%;
     }
   }
 </style>

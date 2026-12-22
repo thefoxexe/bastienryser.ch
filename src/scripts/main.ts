@@ -10,6 +10,7 @@ import { parcoursDesktop, parcoursMobile } from './animations/parcours';
 import { lazyVideos } from './animations/video';
 import { youtubeFacades } from './animations/youtube';
 import { docks } from './animations/dock';
+import { bins } from './animations/bin';
 import { reels } from './animations/reel';
 import { unveil } from './animations/apple';
 import { scrollFx } from './animations/scrollfx';
@@ -37,6 +38,7 @@ async function boot() {
     document.querySelectorAll('video[data-lazy-video]').forEach((v) => v.setAttribute('controls', ''));
     lazyVideos(false);
     docks(false);
+    bins(false);
     reels(false);
     return;
   }
@@ -49,6 +51,7 @@ async function boot() {
   initTransitions();
   lazyVideos(true);
   docks(true);
+  bins(true);
   reels(true);
 
   const intro = prepareIntro();

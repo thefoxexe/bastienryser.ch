@@ -223,9 +223,9 @@ export const tools: { group: string; items: Tool[] }[] = [
 ];
 
 export const languages = [
-  { name: 'Français', level: 'Langue maternelle' },
-  { name: 'Allemand', level: 'Courant' },
-  { name: 'Anglais', level: 'Intermédiaire' },
+  { name: 'Français', level: 'Langue maternelle', value: 100 },
+  { name: 'Allemand', level: 'Courant', value: 80 },
+  { name: 'Anglais', level: 'Intermédiaire', value: 55 },
 ] as const;
 
 export type PageKey = 'accueil' | 'parcours' | 'competences' | 'autres' | 'contact';
