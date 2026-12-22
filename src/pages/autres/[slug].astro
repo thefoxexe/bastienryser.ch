@@ -8,7 +8,7 @@ import ClientMarquee from '../../components/ui/ClientMarquee.astro';
 import YouTube from '../../components/ui/YouTube.astro';
 import Reel from '../../components/ui/Reel.astro';
 import EndCta from '../../components/sections/EndCta.astro';
-import { sideProjects, identity } from '../../data/cv';
+import { sideProjects } from '../../data/cv';
 import { projectDetails } from '../../data/projects';
 import { films, channelUrl } from '../../data/films';
 
@@ -100,12 +100,12 @@ const others = sideProjects.filter((x) => x.slug !== slug);
             <h2 id="insta-title" class="pj__h2" data-split-lines>
               Sur Instagram
             </h2>
-            <a class="pj__more" href={identity.instagram} target="_blank" rel="noopener me">
-              @bastien_ryser ↗<span class="sr-only"> (nouvel onglet)</span>
+            <a class="pj__more" href="https://www.instagram.com/dronevalaisproduction/" target="_blank" rel="noopener">
+              @dronevalaisproduction ↗<span class="sr-only"> (nouvel onglet)</span>
             </a>
           </div>
           <div class="pj__insta" data-reveal="fade">
-            <iframe src="https://www.instagram.com/bastien_ryser/embed/" title="Derniers posts Instagram de Bastien Ryser" loading="lazy" />
+            <iframe src="https://www.instagram.com/dronevalaisproduction/embed/" title="Derniers posts Instagram de Drone Valais Production" loading="lazy" />
           </div>
         </section>
       )
