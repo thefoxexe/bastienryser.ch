@@ -1,13 +1,14 @@
 ---
-import { Picture } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Portrait from '../components/ui/Portrait.astro';
 import EndCta from '../components/sections/EndCta.astro';
 import YouTube from '../components/ui/YouTube.astro';
 import { featured } from '../data/films';
 import sommet from '../assets/story/sommet.jpg';
+import sommetMobile from '../assets/story/sommet-mobile.jpg';
 import { identity, tools, sideProjects, experiences, education } from '../data/cv';
-import AppIcon from '../components/ui/AppIcon.astro';
+import Dock from '../components/ui/Dock.astro';
 import ProjectLogo from '../components/ui/ProjectLogo.astro';
 
 const band = ['Génie civil', 'Dessin technique', 'DAO', 'Normes SIA', 'Suivi de chantier', 'Relevés', 'Drone'];
@@ -22,7 +23,12 @@ const parcours = [
   { period: cfc.period, title: cfc.title, where: `${cfc.school}, ${cfc.place}` },
   { period: apprentissage.period, title: apprentissage.role, where: `${apprentissage.company}, ${apprentissage.place}` },
 ];
-const mainApps = tools.filter((g) => g.group !== 'Web et applications').flatMap((g) => g.items);
+// Photo d'ouverture : verticale sur téléphone, horizontale sur ordinateur
+const srcset = async (src: ImageMetadata, widths: number[], format: 'avif' | 'webp') =>
+  (await Promise.all(widths.map(async (w) => `${(await getImage({ src, width: w, format })).src} ${w}w`))).join(', ');
+const heroMob = { avif: await srcset(sommetMobile, [720, 1080, 1447], 'avif'), webp: await srcset(sommetMobile, [720, 1080, 1447], 'webp') };
+const heroDesk = { avif: await srcset(sommet, [960, 1440, 1920, 2576], 'avif'), webp: await srcset(sommet, [960, 1440, 1920, 2576], 'webp') };
+const heroFallback = await getImage({ src: sommet, width: 1920, format: 'jpg' });
 const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-production' ? -1 : 1));
 ---
 
@@ -34,10 +40,14 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
   <!-- Ouverture : le nom, puis la photo s'ouvre en plein écran -->
   <section class="hero" data-hero aria-labelledby="hero-title">
     <div class="hero__pin">
-      <p class="hero__meta hero__meta--l" data-intro-fade data-hero-meta>{identity.city}, {identity.region}</p>
-      <p class="hero__meta hero__meta--r" data-intro-fade data-hero-meta>Génie civil · Drone</p>
       <div class="hero__media" data-hero-media>
-        <Picture src={sommet} alt="Les Alpes valaisannes au lever du soleil, vues du ciel" formats={['avif', 'webp']} widths={[960, 1440, 1920, 2576]} sizes="100vw" loading="eager" fetchpriority="high" />
+        <picture>
+          <source media="(max-width: 767px)" type="image/avif" srcset={heroMob.avif} sizes="100vw" />
+          <source media="(max-width: 767px)" type="image/webp" srcset={heroMob.webp} sizes="100vw" />
+          <source type="image/avif" srcset={heroDesk.avif} sizes="100vw" />
+          <source type="image/webp" srcset={heroDesk.webp} sizes="100vw" />
+          <img src={heroFallback.src} alt="Les Alpes valaisannes vues du ciel, au-dessus d’un sommet enneigé" width="2576" height="1449" loading="eager" fetchpriority="high" decoding="async" />
+        </picture>
         <div class="hero__over" data-hero-over>
           <p>{identity.title}.</p>
           <p>Co-fondateur de Drone Valais Production.</p>
@@ -131,9 +141,7 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
         <h2 id="ia-title" class="ihead__title" data-split-lines>Logiciels</h2>
         <a class="ihead__link" href="/competences">Toutes les compétences <span aria-hidden="true">→</span></a>
       </div>
-      <ul class="apps" data-reveal="stagger">
-        {mainApps.map((t) => <AppIcon tool={t} />)}
-      </ul>
+      <Dock groups={tools.map((g) => g.items)} />
     </div>
   </section>
 

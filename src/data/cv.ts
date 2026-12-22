@@ -184,9 +184,11 @@ export const tools: { group: string; items: Tool[] }[] = [
     ],
   },
   {
-    group: 'Vidéo et drone',
+    group: 'Vidéo, photo et drone',
     items: [
       { name: 'Premiere Pro', icon: 'simple-icons:adobepremierepro', full: 'logos:adobe-premiere', color: '#6E6EF0' },
+      { name: 'Lightroom', icon: 'simple-icons:adobelightroom', full: 'logos:adobe-lightroom', color: '#31A8FF' },
+      { name: 'Photoshop', icon: 'simple-icons:adobephotoshop', full: 'logos:adobe-photoshop', color: '#31A8FF' },
       { name: 'DJI', icon: 'simple-icons:dji', color: '#121211' },
     ],
   },

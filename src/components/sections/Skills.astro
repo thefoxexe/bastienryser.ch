@@ -1,35 +1,74 @@
 ---
-import AppIcon from '../ui/AppIcon.astro';
+import Dock from '../ui/Dock.astro';
 import { tools, skills, languages } from '../../data/cv';
 interface Props {
   /** false : sans le titre de section (la page a déjà le sien) */
   heading?: boolean;
 }
 const { heading = true } = Astro.props;
-const mainTools = tools.filter((g) => g.group !== 'Web et applications');
 const technique = [...skills[0].items, ...skills[1].items];
 ---
 
-<!-- 03 · Compétences -->
 <section class="sec skills" id="competences" aria-labelledby="skills-title">
   <div class="container">
     {heading && <p class="chap"><span class="num">03</span> Compétences</p>}
     {heading ? <h2 id="skills-title" class="big-title" data-split-lines>Ce que je sais faire</h2> : <h2 id="skills-title" class="sr-only">Compétences</h2>}
-    <ul class="tags" data-reveal="stagger">
-      {technique.map((t) => <li>{t}</li>)}
-    </ul>
-    {
-      mainTools.map((grp) => (
-        <div class="skills__group">
-          <h3 class="skills__label">{grp.group}</h3>
-          <ul class="apps" data-reveal="stagger">
-            {grp.items.map((t) => (
-              <AppIcon tool={t} />
-            ))}
-          </ul>
-        </div>
-      ))
-    }
+
+    <div class="skills__block">
+      <h3 class="skills__h" data-split-lines>Logiciels</h3>
+      <Dock groups={tools.map((g) => g.items)} />
+    </div>
+
+    <div class="skills__block">
+      <h3 class="skills__h" data-split-lines>Techniques</h3>
+      <ul class="tags tags--big" data-reveal="stagger">
+        {technique.map((t) => <li>{t}</li>)}
+      </ul>
+    </div>
+
+    <div class="skills__block">
+      <h3 class="skills__h" data-split-lines>Langues</h3>
+      <ul class="langs" data-reveal="stagger">
+        {
+          languages.map((l) => (
+            <li>
+              <span>{l.name}</span>
+              <span class="langs__lvl">{l.level}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
   </div>
 </section>
 
+<style>
+  .skills__block + .skills__block {
+    margin-top: clamp(4rem, 9vw, 7.5rem);
+  }
+  .skills__h {
+    font-size: clamp(2.2rem, 1.3rem + 3.6vw, 4.75rem);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .tags--big {
+    margin-bottom: 0;
+  }
+  .tags--big li {
+    font-size: clamp(1rem, 0.9rem + 0.5vw, 1.35rem);
+    padding: 0.8rem 1.4rem;
+    background: var(--c-white);
+    border-color: var(--line);
+    transition:
+      background 0.3s,
+      color 0.3s,
+      transform 0.4s var(--ease-out);
+  }
+  .tags--big li:hover {
+    background: var(--fg);
+    color: var(--bg);
+    transform: translateY(-3px) rotate(-1.5deg);
+  }
+</style>

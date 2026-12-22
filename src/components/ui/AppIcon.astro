@@ -30,9 +30,9 @@ const glyph = !full && tool.icon ? svg(tool.icon, '#fff') : null;
 
 {bare ? (
   full || glyph ? (
-    <span class:list={['app__tile', 'app__tile--bare', { 'app__tile--full': !!full }]} style={`--brand:${tool.color}`} title={tool.name} set:html={full ?? glyph} />
+    <span class:list={['app__tile', 'app__tile--bare', { 'app__tile--full': !!full }]} style={`--brand:${tool.color}`} set:html={full ?? glyph} />
   ) : (
-    <span class="app__tile app__tile--bare app__tile--text" style={`--brand:${tool.color}`} title={tool.name}>{tool.name.split(' ')[0]}</span>
+    <span class="app__tile app__tile--bare app__tile--text" style={`--brand:${tool.color}`}>{tool.name.split(' ')[0]}</span>
   )
 ) : (
 <li class="app">

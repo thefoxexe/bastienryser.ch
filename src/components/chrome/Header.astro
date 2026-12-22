@@ -7,7 +7,7 @@ const { page } = Astro.props;
 const nav = pages.filter((p) => p.key !== 'accueil');
 ---
 
-<header class:list={['header', { 'header--dark': page === 'contact' }]} data-header>
+<header class="header" data-header>
   <div class="header__inner container">
     <a href="/" class="header__logo" aria-current={page === 'accueil' ? 'page' : undefined}>
       <span class="header__name">{identity.fullName}</span>
@@ -40,31 +40,15 @@ const nav = pages.filter((p) => p.key !== 'accueil');
     inset: 0 0 auto 0;
     z-index: 700;
     height: var(--header-h);
-    background: rgb(244 244 241 / 0.88);
-    backdrop-filter: saturate(1.4) blur(14px);
-    -webkit-backdrop-filter: saturate(1.4) blur(14px);
-    border-bottom: 1px solid var(--line);
+    background: rgb(250 250 247 / 0.68);
+    backdrop-filter: saturate(1.8) blur(22px);
+    -webkit-backdrop-filter: saturate(1.8) blur(22px);
+    border-bottom: 1px solid rgb(18 18 17 / 0.08);
     font-size: var(--fs-small);
     transition: transform 0.5s var(--ease-out);
   }
   :global(html.header-hidden:not(.menu-open)) .header {
     transform: translateY(-100%);
-  }
-  /* Page contact : en-tête transparent sur la vue du drone */
-  .header--dark {
-    background: linear-gradient(rgb(0 0 0 / 0.45), transparent);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border-bottom-color: transparent;
-    color: #fff;
-  }
-  .header--dark .header__link {
-    color: rgb(255 255 255 / 0.72);
-  }
-  .header--dark .header__link:hover,
-  .header--dark .header__link[aria-current='page'] {
-    color: #fff;
-    background: rgb(255 255 255 / 0.16);
   }
   .header__inner {
     height: 100%;

@@ -1,187 +1,118 @@
 /**
- * Page contact « Tu as les commandes » : on regarde à travers l'écran de pilotage du drone.
- * La souris oriente la nacelle, la télémétrie vit, le formulaire s'ouvre comme un panneau de l'app,
- * et l'envoi fait avancer le drone avant d'ouvrir la messagerie avec le message prêt.
+ * Page contact : la photo s'ouvre, le titre arrive lettre par lettre, la photo suit légèrement la souris.
+ * Le formulaire valide en direct et ouvre la messagerie avec le message prêt.
  */
+import { gsap } from 'gsap';
 import { identity } from '../data/cv';
 
-export function contactFly() {
-  const fly = document.querySelector<HTMLElement>('[data-fly]');
+export function contactPage() {
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
-  if (!fly || !form) return;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const $ = <T extends Element = HTMLElement>(s: string) => fly.querySelector<T>(s)!;
+  if (!form) return;
+  const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const cam = $('[data-cam]');
-  const horizon = $('[data-horizon]');
-  const ladder = $('[data-ladder]');
-  const me = $<SVGElement>('[data-me]');
-  const out = {
-    alt: $('[data-alt]'),
-    h: $('[data-h]'),
-    d: $('[data-d]'),
-    hs: $('[data-hs]'),
-    vs: $('[data-vs]'),
-    clock: $('[data-clock]'),
-    bat: $('[data-bat]'),
-    batBar: $('[data-bat-bar]'),
-  };
-  const panel = $('[data-panel]');
-  const status = document.querySelector<HTMLElement>('[data-status]')!;
+  // --- Entrée
+  const frame = document.querySelector<HTMLElement>('[data-ct-frame]');
+  const img = document.querySelector<HTMLElement>('[data-ct-img]');
+  const title = document.querySelector<HTMLElement>('[data-ct-title]');
+  if (motion && frame && img && title) {
+    const text = title.textContent ?? '';
+    title.setAttribute('aria-label', text);
+    title.innerHTML = [...text].map((c) => `<span class="ch" aria-hidden="true">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+    const chars = title.querySelectorAll('.ch');
+    gsap
+      .timeline({ defaults: { ease: 'expo.out' } })
+      .from(frame, { clipPath: 'inset(18% 22% 18% 22% round 1.75rem)', duration: 1.6 })
+      .from(img, { scale: 1.35, duration: 2.2 }, 0)
+      .from(chars, { yPercent: 110, opacity: 0, rotate: 6, duration: 1.1, stagger: 0.035 }, 0.35)
+      .from('[data-ct-in]', { y: 40, opacity: 0, duration: 1, stagger: 0.08 }, 0.6);
 
-  // En-tête transparent seulement tant qu'on est sur la vue du drone
-  const header = document.querySelector('[data-header]');
-  if (header) {
-    new IntersectionObserver(([e]) => header.classList.toggle('header--dark', e.intersectionRatio > 0.12), {
-      threshold: [0, 0.12, 0.5],
-    }).observe(fly);
-  }
-
-  if (!still) {
-    fly.classList.add('is-booting');
-    setTimeout(() => fly.classList.remove('is-booting'), 3200);
-  }
-
-  // État du vol
-  let tx = 0, ty = 0; // cible de la nacelle (-1..1)
-  let x = 0, y = 0;
-  let alt = 120, dist = 0, hs = 0, vs = 0, bat = 87;
-  let boost = 0; // 0 au repos, 1 pendant l'envoi
-  const t0 = performance.now();
-
-  if (matchMedia('(pointer: fine)').matches) {
-    fly.addEventListener('pointermove', (e) => {
-      tx = (e.clientX / innerWidth) * 2 - 1;
-      ty = (e.clientY / innerHeight) * 2 - 1;
-    });
-    fly.addEventListener('pointerleave', () => (tx = ty = 0));
-  }
-
-  const fmt = (n: number, d = 1) => n.toFixed(d);
-  let last = performance.now();
-  const frame = (now: number) => {
-    const dt = Math.min((now - last) / 1000, 0.05);
-    last = now;
-    const t = (now - t0) / 1000;
-    // Le drone flotte un peu même sans souris
-    const bobX = Math.sin(t * 0.6) * 0.08;
-    const bobY = Math.sin(t * 0.9) * 0.05;
-    const px = x, py = y;
-    x += (tx + bobX - x) * 0.04;
-    y += (ty + bobY - y) * 0.04;
-    const speedX = (x - px) / Math.max(dt, 0.001);
-
-    const zoom = 1 + boost * 0.55;
-    if (!still) {
-      cam.style.transform = `translate(${-x * 3}%, ${-y * 2.2 - boost * 6}%) scale(${zoom})`;
-      cam.style.filter = boost > 0.05 ? `blur(${boost * 2.5}px)` : '';
-      horizon.style.transform = `translateY(${y * 26}px) rotate(${-x * 9 - speedX * 1.5}deg)`;
-      me.style.transform = `rotate(${x * 40}deg)`;
+    // La photo suit doucement la souris
+    if (matchMedia('(pointer: fine)').matches) {
+      const xTo = gsap.quickTo(img, 'x', { duration: 1.4, ease: 'power3.out' });
+      const yTo = gsap.quickTo(img, 'y', { duration: 1.4, ease: 'power3.out' });
+      addEventListener('pointermove', (e) => {
+        xTo((e.clientX / innerWidth - 0.5) * -28);
+        yTo((e.clientY / innerHeight - 0.5) * -20);
+      });
     }
+  }
 
-    // Télémétrie
-    const targetHs = Math.min(Math.abs(speedX) * 9 + Math.hypot(x, y) * 3 + boost * 14, 18);
-    hs += (targetHs - hs) * 0.08;
-    const targetVs = -y * 1.2 + boost * 6;
-    vs += (targetVs - vs) * 0.08;
-    alt += vs * dt;
-    dist += (hs * dt) / 1000;
-    out.alt.textContent = String(Math.round(alt));
-    out.h.textContent = fmt(alt);
-    out.d.textContent = fmt(dist, 2);
-    out.hs.textContent = fmt(hs);
-    out.vs.textContent = fmt(vs);
-    ladder.style.transform = `translateY(${((alt * 8) % 40) - 40}px)`;
-
-    const s = Math.floor(t);
-    out.clock.textContent = `00:${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-    bat = Math.max(87 - t / 45, 20);
-    out.bat.textContent = String(Math.round(bat));
-    out.batBar.style.width = `${bat}%`;
-
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
-
-  // Panneau du formulaire
-  const opener = $<HTMLButtonElement>('[data-open]');
-  const openPanel = () => {
-    fly.classList.add('is-panel');
-    panel.setAttribute('aria-hidden', 'false');
-    panel.removeAttribute('inert');
-    setTimeout(() => panel.querySelector<HTMLInputElement>('input')?.focus(), 350);
-  };
-  const closePanel = () => {
-    fly.classList.remove('is-panel');
-    panel.setAttribute('aria-hidden', 'true');
-    panel.setAttribute('inert', '');
-    opener.focus();
-  };
-  panel.setAttribute('inert', '');
-  opener.addEventListener('click', openPanel);
-  $('[data-close]').addEventListener('click', closePanel);
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && fly.classList.contains('is-panel')) closePanel();
-  });
-  if (location.hash === '#ecrire') openPanel();
-
-  // Le drone avance : zoom, montée, puis confirmation
-  const go = (onDone: () => void) => {
-    fly.classList.add('is-flying');
-    if (still) return onDone();
-    const start = performance.now();
-    const step = (now: number) => {
-      const p = Math.min((now - start) / 1800, 1);
-      boost = p < 0.7 ? p / 0.7 : 1 - (p - 0.7) / 0.3; // monte puis se stabilise
-      boost = Math.max(0, boost) * (p < 0.7 ? 1 : 1);
-      if (p < 1) requestAnimationFrame(step);
-      else {
-        boost = 0;
-        onDone();
-      }
+  // --- Message qui grandit avec le texte
+  form.querySelectorAll<HTMLTextAreaElement>('[data-autogrow]').forEach((t) => {
+    const fit = () => {
+      t.style.height = 'auto';
+      t.style.height = `${t.scrollHeight}px`;
     };
-    requestAnimationFrame(step);
-  };
-
-  $('[data-again]').addEventListener('click', () => {
-    fly.classList.remove('is-sent', 'is-flying');
-    form.reset();
-    opener.focus();
+    t.addEventListener('input', fit);
   });
 
-  // Validation et envoi
-  const check = (name: string, ok: boolean) => {
-    form.querySelector(`[data-err="${name}"]`)?.closest('.field')?.classList.toggle('is-bad', !ok);
-    return ok;
-  };
+  // --- Copier l'e-mail
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy ?? '');
+        b.textContent = 'Copié';
+      } catch {
+        b.textContent = 'Sélectionne et copie';
+      }
+      setTimeout(() => (b.textContent = 'Copier'), 2000);
+    });
+  });
+
+  // --- Validation et envoi
+  const status = form.querySelector<HTMLElement>('[data-status]');
+  const btn = form.querySelector<HTMLElement>('[data-send]');
+  const btnTxt = form.querySelector<HTMLElement>('[data-send-txt]');
+  const field = (n: string) => form.querySelector<HTMLElement>(`[data-field="${n}"]`);
+  const ok = {
+    name: (v: string) => v.trim().length > 1,
+    email: (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
+    message: (v: string) => v.trim().length > 2,
+  } as const;
+
+  (Object.keys(ok) as (keyof typeof ok)[]).forEach((n) => {
+    const el = form.elements.namedItem(n) as HTMLInputElement;
+    el.addEventListener('input', () => {
+      if (ok[n](el.value)) {
+        field(n)?.classList.remove('is-bad');
+        el.removeAttribute('aria-invalid');
+      }
+    });
+  });
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const d = new FormData(form);
-    const name = String(d.get('name') ?? '').trim();
-    const email = String(d.get('email') ?? '').trim();
-    const topic = String(d.get('topic') ?? '');
-    const message = String(d.get('message') ?? '').trim();
-    const ok = [
-      check('name', name.length > 1),
-      check('email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)),
-      check('message', message.length > 2),
-    ];
-    if (ok.includes(false)) {
-      form.querySelector<HTMLElement>('.is-bad input, .is-bad textarea')?.focus();
+    const data = new FormData(form);
+    let first: HTMLElement | null = null;
+    (Object.keys(ok) as (keyof typeof ok)[]).forEach((n) => {
+      const el = form.elements.namedItem(n) as HTMLInputElement;
+      const good = ok[n](String(data.get(n) ?? ''));
+      const f = field(n);
+      f?.classList.remove('is-bad');
+      if (!good) {
+        void f?.offsetWidth;
+        f?.classList.add('is-bad');
+        el.setAttribute('aria-invalid', 'true');
+        first ??= el;
+      } else el.removeAttribute('aria-invalid');
+    });
+    if (first) {
+      (first as HTMLElement).focus();
+      if (status) status.textContent = 'Il manque des informations.';
       return;
     }
-    const href =
-      `mailto:${identity.email}?subject=${encodeURIComponent(`[${topic}] Message de ${name}`)}` +
-      `&body=${encodeURIComponent(`${message}\n\n${name}\n${email}`)}`;
-    fly.classList.remove('is-panel');
-    panel.setAttribute('aria-hidden', 'true');
-    panel.setAttribute('inert', '');
-    status.textContent = 'Message prêt : ta messagerie s’ouvre.';
-    go(() => {
-      fly.classList.add('is-sent');
-      fly.querySelector('.sent')?.setAttribute('aria-hidden', 'false');
-      $<HTMLButtonElement>('[data-again]').focus();
-      window.location.href = href;
-    });
+    const name = String(data.get('name')).trim();
+    const email = String(data.get('email')).trim();
+    const topic = String(data.get('topic'));
+    const subject = `[${topic}] Message de ${name}`;
+    const body = `${String(data.get('message')).trim()}\n\n${name}\n${email}`;
+    btn?.classList.add('is-done');
+    if (btnTxt) btnTxt.textContent = 'Ta messagerie s’ouvre…';
+    if (status) status.textContent = 'Ta messagerie s’ouvre avec le message prêt.';
+    location.href = `mailto:${identity.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setTimeout(() => {
+      btn?.classList.remove('is-done');
+      if (btnTxt) btnTxt.textContent = 'Envoyer';
+    }, 4000);
   });
 }

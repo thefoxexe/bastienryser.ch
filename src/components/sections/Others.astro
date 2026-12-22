@@ -1,5 +1,5 @@
 ---
-import AppIcon from '../ui/AppIcon.astro';
+import Dock from '../ui/Dock.astro';
 import ProjectLogo from '../ui/ProjectLogo.astro';
 import { tools, sideProjects } from '../../data/cv';
 interface Props {
@@ -33,9 +33,7 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
       }
     </ul>
     <h3 class="skills__label">Outils web</h3>
-    <ul class="apps apps--s" data-reveal="stagger">
-      {webTools.map((t) => <AppIcon tool={t} />)}
-    </ul>
+    <Dock groups={[webTools]} label="Outils web" />
   </div>
 </section>
 
