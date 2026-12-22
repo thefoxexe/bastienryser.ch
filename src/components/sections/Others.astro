@@ -8,7 +8,8 @@ interface Props {
 }
 const { heading = true } = Astro.props;
 const webTools = tools.find((g) => g.group === 'Web et applications')?.items ?? [];
-const others = sideProjects.filter((p) => p.slug !== 'drone-valais-production');
+// Le drone en premier, puis le reste
+const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-production' ? -1 : 1));
 ---
 
 <!-- À côté -->

@@ -136,7 +136,7 @@ export const sideProjects = [
     name: 'Drone Valais Production',
     role: 'Co-fondateur et filmmaker',
     text: 'Prises de vues aériennes, montage et post-production pour des événements et des clients.',
-    url: undefined as string | undefined,
+    url: 'https://dronevalais-production.ch' as string | undefined,
   },
 ];
 
