@@ -1,7 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import sommet from '../assets/story/sommet.jpg';
+import dessin from '../assets/story/sommet-dessin.jpg';
 import { identity } from '../data/cv';
 ---
 
@@ -14,11 +14,11 @@ import { identity } from '../data/cv';
     <div class="ct__media">
       <figure class="ct__frame" data-ct-frame>
         <div class="ct__img" data-ct-img>
-          <Picture src={sommet} alt="Les Alpes valaisannes vues depuis un drone, au-dessus d’un sommet enneigé" formats={['avif', 'webp']} widths={[960, 1440, 1920, 2576]} sizes="(min-width: 1024px) 50vw, 100vw" loading="eager" fetchpriority="high" />
+          <Picture src={dessin} alt="Dessin à l’encre d’un sommet enneigé des Alpes valaisannes" formats={['avif', 'webp']} widths={[800, 1200, 1600]} sizes="(min-width: 1024px) 50vw, 100vw" loading="eager" fetchpriority="high" />
         </div>
         <figcaption class="ct__cap">
           <span>{identity.city}, {identity.region}</span>
-          <span>Photo : Drone Valais Production</span>
+          <span>D’après une photo de Drone Valais Production</span>
         </figcaption>
       </figure>
     </div>
@@ -121,8 +121,9 @@ import { identity } from '../data/cv';
     height: min(64vh, 40rem);
     border-radius: 1.75rem;
     overflow: hidden;
-    background: var(--bg-2);
+    background: #f6f4ee;
     clip-path: inset(0 round 1.75rem);
+    box-shadow: inset 0 0 0 1px rgb(18 18 17 / 0.08);
   }
   @media (min-width: 1024px) {
     .ct__frame {
@@ -140,12 +141,9 @@ import { identity } from '../data/cv';
     object-fit: cover;
     object-position: 55% 55%;
   }
-  .ct__frame::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, transparent 65%, rgb(0 0 0 / 0.5));
-    pointer-events: none;
+  /* Révélation : le dessin apparaît comme tracé de haut en bas */
+  .ct__img :global(img) {
+    mix-blend-mode: multiply;
   }
   .ct__cap {
     position: absolute;
@@ -158,7 +156,14 @@ import { identity } from '../data/cv';
     gap: 1rem;
     font-size: 0.75rem;
     letter-spacing: 0.04em;
-    color: rgb(255 255 255 / 0.88);
+    color: rgb(18 18 17 / 0.75);
+  }
+  .ct__cap span {
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    background: rgb(246 244 238 / 0.8);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
 
   /* ---------- Texte ---------- */

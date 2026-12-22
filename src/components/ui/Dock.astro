@@ -3,10 +3,8 @@
  * Les logiciels dans un dock, comme sur un Mac : les icônes grossissent sous la souris
  * et le nom s'affiche au-dessus. Entre deux familles, un séparateur.
  */
-import { Picture } from 'astro:assets';
 import AppIcon from './AppIcon.astro';
 import type { Tool } from '../../data/cv';
-import wallpaper from '../../assets/story/sommet.jpg';
 interface Props {
   groups: Tool[][];
   label?: string;
@@ -15,7 +13,7 @@ const { groups, label = 'Logiciels' } = Astro.props;
 ---
 
 <div class="desk" data-dock-wrap>
-  <div class="desk__wall" aria-hidden="true"><Picture src={wallpaper} alt="" formats={['avif', 'webp']} widths={[960, 1600, 2400]} sizes="(min-width: 1280px) 1200px, 100vw" loading="lazy" /></div>
+  <div class="desk__wall" aria-hidden="true"></div>
   <div class="desk__scroll">
   <ul class="dock" data-dock aria-label={label}>
     {
@@ -51,19 +49,21 @@ const { groups, label = 'Logiciels' } = Astro.props;
     border-radius: clamp(1.25rem, 2.5vw, 2rem);
     overflow: hidden;
     isolation: isolate;
-    background: #1d3f73;
+    background: #141414;
     box-shadow: 0 40px 80px -40px rgb(18 18 17 / 0.45);
   }
+  /* Fond d'écran abstrait, façon macOS */
   .desk__wall {
     position: absolute;
-    inset: 0;
+    inset: -20%;
     z-index: -1;
-  }
-  .desk__wall :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 60%;
+    background:
+      radial-gradient(40% 55% at 18% 30%, #3a3a3a 0%, transparent 70%),
+      radial-gradient(45% 60% at 80% 20%, #6b6b6b 0%, transparent 70%),
+      radial-gradient(50% 60% at 60% 90%, #2a2a2a 0%, transparent 70%),
+      radial-gradient(35% 45% at 40% 60%, #8a8a8a 0%, transparent 70%),
+      #141414;
+    filter: blur(30px);
   }
   .desk::after {
     content: '';

@@ -21,8 +21,9 @@ export function contactPage() {
     const chars = title.querySelectorAll('.ch');
     gsap
       .timeline({ defaults: { ease: 'expo.out' } })
-      .from(frame, { clipPath: 'inset(18% 22% 18% 22% round 1.75rem)', duration: 1.6 })
-      .from(img, { scale: 1.35, duration: 2.2 }, 0)
+      .from(frame, { clipPath: 'inset(8% 10% 8% 10% round 1.75rem)', duration: 1.4 })
+      // le dessin se trace : un balayage vertical + un léger flou qui se résorbe
+      .fromTo(img, { clipPath: 'inset(0 0 100% 0)', filter: 'blur(6px)' }, { clipPath: 'inset(0 0 0% 0)', filter: 'blur(0px)', duration: 2.4, ease: 'power2.inOut' }, 0.1)
       .from(chars, { yPercent: 110, opacity: 0, rotate: 6, duration: 1.1, stagger: 0.035 }, 0.35)
       .from('[data-ct-in]', { y: 40, opacity: 0, duration: 1, stagger: 0.08 }, 0.6);
 
