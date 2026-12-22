@@ -8,6 +8,7 @@ import { initMenu } from './animations/menu';
 import { lineReveals, blockReveals } from './animations/reveals';
 import { parcoursDesktop, parcoursMobile } from './animations/parcours';
 import { lazyVideos } from './animations/video';
+import { youtubeFacades } from './animations/youtube';
 import { scrollFx } from './animations/scrollfx';
 import { heroOpen, bandSlide, pathScroll } from './animations/home';
 import {
@@ -25,6 +26,7 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 async function boot() {
   const root = document.documentElement;
   utilities();
+  youtubeFacades();
 
   // Mouvement réduit : tout est visible, rien ne bouge, scroll natif.
   if (reducedMotion()) {

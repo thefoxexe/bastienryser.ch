@@ -3,6 +3,8 @@ import Clients from '../story/Clients.astro';
 import LoopVideo from '../ui/LoopVideo.astro';
 import dvpLogo from '../../assets/logos/drone-valais-production.png';
 import { experiences } from '../../data/cv';
+import YouTube from '../ui/YouTube.astro';
+import { films, channelUrl } from '../../data/films';
 interface Props {
   /** false : sans le titre de section (la page a déjà le sien) */
   heading?: boolean;
@@ -45,6 +47,15 @@ const dvp = experiences[1];
           <Clients />
         </div>
       </div>
+    </div>
+    <div class="container films" id="films">
+      <div class="films__head">
+        <h3 class="films__title">Films</h3>
+        <a class="dvp__link" href={channelUrl} target="_blank" rel="noopener">Chaîne YouTube ↗<span class="sr-only"> (nouvel onglet)</span></a>
+      </div>
+      <ul class="films__grid" data-reveal="stagger">
+        {films.map((f) => <li><YouTube film={f} /></li>)}
+      </ul>
     </div>
   </section>
 </div>

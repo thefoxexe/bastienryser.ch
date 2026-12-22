@@ -1,0 +1,106 @@
+---
+/**
+ * Vidéo YouTube « légère » : on affiche seulement l'image de la vidéo.
+ * Le lecteur YouTube (youtube-nocookie) ne se charge qu'au clic : page rapide, pas de cookies avant.
+ */
+import type { Film } from '../../data/films';
+interface Props {
+  film: Film;
+  big?: boolean;
+}
+const { film, big = false } = Astro.props;
+const thumb = `https://i.ytimg.com/vi/${film.id}/${big ? 'maxresdefault' : 'hqdefault'}.jpg`;
+---
+
+<div class:list={['yt', { 'yt--big': big }]} data-yt={film.id}>
+  <img src={thumb} alt="" loading="lazy" decoding="async" width="1280" height="720" />
+  <button class="yt__play" type="button" data-yt-play>
+    <span class="yt__btn" aria-hidden="true"
+      ><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"></path></svg></span
+    >
+    <span class="yt__meta">
+      <span class="yt__title">{film.title}</span>
+      <span class="yt__dur num">{film.duration}</span>
+    </span>
+    <span class="sr-only">Lire la vidéo « {film.title} » ({film.duration}) sur YouTube</span>
+  </button>
+</div>
+
+<style>
+  .yt {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    background: #000;
+    isolation: isolate;
+  }
+  .yt img,
+  .yt :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .yt img {
+    object-fit: cover;
+    transition: transform 1s var(--ease-out);
+  }
+  .yt:hover img {
+    transform: scale(1.04);
+  }
+  .yt__play {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.9rem;
+    padding: clamp(0.9rem, 2vw, 1.5rem);
+    text-align: left;
+    color: #fff;
+    background: linear-gradient(180deg, transparent 45%, rgb(0 0 0 / 0.65));
+    cursor: pointer;
+  }
+  .yt__btn {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: #fff;
+    color: #000;
+    transition: transform 0.5s var(--ease-out);
+  }
+  .yt:hover .yt__btn {
+    transform: scale(1.1);
+  }
+  .yt__meta {
+    display: grid;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+  .yt__title {
+    font-weight: 500;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .yt__dur {
+    font-size: 0.8125rem;
+    color: rgb(255 255 255 / 0.75);
+  }
+  .yt--big {
+    border-radius: 1.75rem;
+  }
+  .yt--big .yt__btn {
+    width: clamp(3.5rem, 2.5rem + 3vw, 5.5rem);
+    height: clamp(3.5rem, 2.5rem + 3vw, 5.5rem);
+  }
+  .yt--big .yt__title {
+    font-size: clamp(1rem, 0.8rem + 0.8vw, 1.5rem);
+    white-space: normal;
+  }
+</style>

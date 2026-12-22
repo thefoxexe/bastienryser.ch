@@ -459,3 +459,40 @@
   padding-top: 0;
   border-top: 0;
 }
+
+/* Films YouTube (Drone Valais Production) */
+.films {
+  margin-top: clamp(4rem, 8vw, 7rem);
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+.films__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.films__head .dvp__link {
+  margin-top: 0;
+}
+.films__title {
+  font-size: clamp(2rem, 1.4rem + 2.5vw, 3.75rem);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  color: #fff;
+}
+.films__grid {
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 700px) {
+  .films__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .films__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

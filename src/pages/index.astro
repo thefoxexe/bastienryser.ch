@@ -3,7 +3,8 @@ import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Portrait from '../components/ui/Portrait.astro';
 import EndCta from '../components/sections/EndCta.astro';
-import LoopVideo from '../components/ui/LoopVideo.astro';
+import YouTube from '../components/ui/YouTube.astro';
+import { featured } from '../data/films';
 import sommet from '../assets/story/sommet.jpg';
 import { identity, tools, sideProjects, experiences, education } from '../data/cv';
 import AppIcon from '../components/ui/AppIcon.astro';
@@ -91,11 +92,14 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
         <p class="chap chap--light">À côté</p>
         <h2 id="fly-title" class="fly__title" data-split-lines>Je fais du drone.</h2>
         <p class="fly__lead">J’ai co-fondé Drone Valais Production en 2021 : prises de vues aériennes, vols FPV, montage.</p>
-        <a class="fly__link" href="https://dronevalais-production.ch" target="_blank" rel="noopener">dronevalais-production.ch ↗<span class="sr-only"> (nouvel onglet)</span></a>
+        <p class="fly__links">
+          <a class="fly__link" href="/parcours#films">Tous les films <span aria-hidden="true">→</span></a>
+          <a class="fly__link" href="https://dronevalais-production.ch" target="_blank" rel="noopener">dronevalais-production.ch ↗<span class="sr-only"> (nouvel onglet)</span></a>
+        </p>
       </div>
-      <figure class="fly__film" data-grow>
-        <LoopVideo name="fpv" label="Vol FPV au drone en montagne, au-dessus d’un lac de barrage" />
-      </figure>
+    </div>
+    <div class="container fly__big" data-grow>
+      <YouTube film={featured} big />
     </div>
   </section>
 
@@ -385,8 +389,7 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
   }
   @media (min-width: 900px) {
     .fly__grid {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      gap: 4rem;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
   .fly__title {
@@ -409,13 +412,14 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
     color: #8fb0ff;
     font-weight: 500;
   }
-  .fly__film {
-    justify-self: center;
-    width: min(100%, 21rem);
-    aspect-ratio: 9 / 16;
-    border-radius: 1.5rem;
-    overflow: hidden;
-    background: #000;
+  .fly__big {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+  .fly__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin-top: 1.5rem;
   }
 
   /* ---------- Parcours, logiciels, autres ---------- */
