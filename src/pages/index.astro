@@ -67,26 +67,9 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
     <div class="container">
       <p class="chap" id="me-title">Qui je suis</p>
       <div class="me__grid">
-        <div class="me__photo"><Portrait sizes="(min-width: 1024px) 24vw, 70vw" /></div>
+        <div class="me__photo" data-unveil><Portrait sizes="(min-width: 1024px) 24vw, 70vw" /></div>
         <p class="lead lead--big" data-scrub-words>Je travaille dans le génie civil. Dessinateur diplômé, je termine mon Bachelor HES à Genève. Et à côté, je fais du drone.</p>
       </div>
-      <dl class="spec">
-        <div class="spec__row" data-reveal="row">
-          <dt class="spec__k">Diplôme</dt>
-          <dd class="spec__v">Dessinateur en génie civil CFC</dd>
-          <dd class="spec__d"><span>Editech SA, Ayent</span><span class="num">2023</span></dd>
-        </div>
-        <div class="spec__row" data-reveal="row">
-          <dt class="spec__k">Études</dt>
-          <dd class="spec__v">Bachelor HES-SO en génie civil</dd>
-          <dd class="spec__d"><span>HEPIA, Genève · en cours</span><span class="num">2027</span></dd>
-        </div>
-        <div class="spec__row" data-reveal="row">
-          <dt class="spec__k">À côté</dt>
-          <dd class="spec__v">Drone Valais Production</dd>
-          <dd class="spec__d"><span>Co-fondateur et filmmaker</span><span class="num">2021</span></dd>
-        </div>
-      </dl>
     </div>
   </section>
 
@@ -96,6 +79,27 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
   </section>
 
   <!-- Le drone, vite fait -->
+  <!-- Trois phrases, épinglées : elles se succèdent pendant le défilement -->
+  <section class="say" data-say aria-label="En bref">
+    <div class="say__pin" data-say-pin>
+      {
+        [
+          { k: 'Diplôme', v: 'Dessinateur en génie civil CFC.', d: 'Editech SA, Ayent', n: 2023 },
+          { k: 'Études', v: 'Bachelor HES-SO en génie civil.', d: 'HEPIA, Genève · en cours', n: 2027 },
+          { k: 'À côté', v: 'Co-fondateur de Drone Valais Production.', d: 'Filmmaker et pilote', n: 2021 },
+        ].map((x, i) => (
+          <div class="say__item" data-say-item>
+            <p class="say__k"><span class="num">0{i + 1}</span> {x.k}</p>
+            <p class="say__n num" data-say-n={x.n}>{x.n}</p>
+            <p class="say__v">{x.v}</p>
+            <p class="say__d">{x.d}</p>
+          </div>
+        ))
+      }
+      <div class="say__dots" aria-hidden="true"><i data-say-dot></i><i data-say-dot></i><i data-say-dot></i></div>
+    </div>
+  </section>
+
   <section class="fly" aria-labelledby="fly-title">
     <div class="container fly__grid">
       <div class="fly__text">
@@ -108,7 +112,7 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
         </p>
       </div>
     </div>
-    <div class="container fly__big" data-grow>
+    <div class="fly__big" data-expand>
       <YouTube film={featured} big />
     </div>
   </section>
@@ -416,10 +420,21 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
     color: rgb(244 244 241 / 0.72);
   }
   .fly__link {
-    display: inline-block;
+    display: inline-flex;
     margin-top: 1.5rem;
-    color: #8fb0ff;
+    padding: 0.8rem 1.3rem;
+    border-radius: 999px;
+    color: #fff;
     font-weight: 500;
+    background: rgb(255 255 255 / 0.08);
+    border: 1px solid rgb(255 255 255 / 0.16);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+    backdrop-filter: blur(20px) saturate(1.6);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    transition: background-color 0.3s;
+  }
+  .fly__link:hover {
+    background: rgb(255 255 255 / 0.18);
   }
   .fly__big {
     margin-top: clamp(2.5rem, 5vw, 4rem);
@@ -564,6 +579,110 @@ const others = [...sideProjects].sort((a) => (a.slug === 'drone-valais-productio
     .otherline__logos {
       grid-column: 1 / -1;
     }
+  }
+
+  /* ---------- Trois phrases épinglées ---------- */
+  .say {
+    position: relative;
+  }
+  .say__pin {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding-inline: var(--gutter);
+    min-height: 100vh;
+    min-height: 100lvh;
+  }
+  .say__item {
+    grid-area: 1 / 1;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    max-width: 22ch;
+  }
+  .say__k {
+    font-size: var(--fs-label);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--fg-soft);
+  }
+  .say__n {
+    margin-top: 1rem;
+    font-size: clamp(5rem, 2rem + 16vw, 16rem);
+    font-weight: 600;
+    letter-spacing: -0.07em;
+    line-height: 0.85;
+    background: linear-gradient(180deg, var(--fg) 30%, rgb(18 18 17 / 0.35));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .say__v {
+    margin-top: 1.5rem;
+    font-size: clamp(1.6rem, 1rem + 2.4vw, 3.2rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+  .say__d {
+    margin-top: 0.9rem;
+    color: var(--fg-soft);
+  }
+  .say__dots {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 999px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+  }
+  .say__dots i {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: rgb(18 18 17 / 0.2);
+    transition:
+      width 0.4s var(--ease-out),
+      background 0.4s;
+  }
+  .say__dots i.is-on {
+    width: 22px;
+    background: var(--fg);
+  }
+  /* Sans animation : les trois phrases l'une sous l'autre */
+  :global(html:not(.has-say)) .say__pin {
+    gap: 6rem;
+    padding-block: var(--section);
+    min-height: 0;
+  }
+  :global(html:not(.has-say)) .say__item {
+    grid-area: auto;
+  }
+  :global(html:not(.has-say)) .say__dots {
+    display: none;
+  }
+
+  /* ---------- Vidéo qui s'ouvre en plein écran ---------- */
+  .fly__big {
+    position: relative;
+    height: 100vh;
+    height: 100lvh;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .fly__big :global(.yt) {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    aspect-ratio: auto;
   }
 </style>
 

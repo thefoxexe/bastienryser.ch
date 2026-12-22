@@ -10,6 +10,7 @@ import { parcoursDesktop, parcoursMobile } from './animations/parcours';
 import { lazyVideos } from './animations/video';
 import { youtubeFacades } from './animations/youtube';
 import { docks } from './animations/dock';
+import { sayPinned, expandFilm, unveil } from './animations/apple';
 import { scrollFx } from './animations/scrollfx';
 import { heroOpen, bandSlide, pathScroll } from './animations/home';
 import {
@@ -55,6 +56,8 @@ async function boot() {
     lineReveals();
     blockReveals();
     scrollFx();
+    sayPinned();
+    unveil();
     stackCards();
     readingProgress();
     headerAutoHide();
@@ -65,6 +68,7 @@ async function boot() {
     const offPath = pathScroll(true);
     const off = parcoursDesktop();
     filmExpand(true);
+    expandFilm(true);
     return () => {
       offPath?.();
       off?.();
@@ -76,6 +80,7 @@ async function boot() {
     pathScroll(false);
     parcoursMobile();
     filmExpand(false);
+    expandFilm(false);
   });
 
   if (root.classList.contains('is-entering')) await fadeIn();

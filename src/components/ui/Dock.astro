@@ -12,7 +12,7 @@ interface Props {
 const { groups, label = 'Logiciels' } = Astro.props;
 ---
 
-<div class="desk" data-dock-wrap>
+<div class:list={['desk', { 'desk--s': groups.length === 1 }]} data-dock-wrap>
   <div class="desk__wall" aria-hidden="true"></div>
   <div class="desk__scroll">
   <ul class="dock" data-dock aria-label={label}>
@@ -53,6 +53,9 @@ const { groups, label = 'Logiciels' } = Astro.props;
     box-shadow: 0 40px 80px -40px rgb(18 18 17 / 0.45);
   }
   /* Fond d'écran abstrait, façon macOS */
+  .desk--s {
+    min-height: clamp(13rem, 20vw, 16rem);
+  }
   .desk__wall {
     position: absolute;
     inset: -20%;
