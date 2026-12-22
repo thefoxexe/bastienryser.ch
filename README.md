@@ -39,17 +39,15 @@ vercel domains add bastienryser.ch
 ```
 
 
-## Le jeu d’accueil (relief swisstopo)
+## L’accueil : animations au défilement
 
-L’accueil s’ouvre sur Sion vu du ciel, en 3D. « Lancer le vol » descend sur la ville,
-puis on entre dans la « bulle » et on pilote un drone d’une étape du parcours à l’autre.
+Pas de 3D : tout est en HTML/CSS animé avec GSAP (ScrollTrigger) et Lenis.
 
-- Relief : swissALTI3D (`3d.geo.admin.ch`), images : SWISSIMAGE (`wmts.geo.admin.ch`).
-  Données ouvertes de swisstopo, **aucune clé ni compte nécessaires**. Attribution « © swisstopo » affichée.
-- Code : `src/scripts/game/` (`sky.ts` le ciel, `bubble.ts` le monde et le drone, `stations.ts` les maquettes, `index.ts` l’enchaînement).
-- Sans WebGL matériel (ou si le navigateur l’émule en logiciel), la photo reste affichée et le jeu ne se lance pas.
-  Forcer le jeu pour un test : ajouter `?world` à l’URL.
-- Commandes : flèches ou ZQSD/WASD, Espace pour monter, Maj pour descendre, Échap pour quitter. Joystick sur mobile.
+- Ouverture : le nom s’écarte et la photo du Valais s’ouvre en plein écran (`src/scripts/animations/home.ts`).
+- Bandeau de mots qui glisse avec le scroll, parcours en cartes qui défilent à l’horizontale sur ordinateur
+  (verticales sur mobile), texte « Qui je suis » qui s’allume mot par mot, vidéo FPV qui grandit, photo finale qui dézoome
+  (`src/scripts/animations/scrollfx.ts`).
+- `prefers-reduced-motion` : rien ne bouge, tout reste lisible.
 
 ## Logos des projets
 

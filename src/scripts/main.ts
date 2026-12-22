@@ -8,6 +8,8 @@ import { initMenu } from './animations/menu';
 import { lineReveals, blockReveals } from './animations/reveals';
 import { parcoursDesktop, parcoursMobile } from './animations/parcours';
 import { lazyVideos } from './animations/video';
+import { scrollFx } from './animations/scrollfx';
+import { heroOpen, bandSlide, pathScroll } from './animations/home';
 import {
   stackCards,
   filmExpand,
@@ -27,10 +29,6 @@ async function boot() {
     initMenu(false);
     document.querySelectorAll('video[data-lazy-video]').forEach((v) => v.setAttribute('controls', ''));
     lazyVideos(false);
-    if (root.classList.contains('has-game') && document.querySelector('[data-game]')) {
-      const { initGame } = await import('./game');
-      initGame(null, true);
-    }
     return;
   }
 
@@ -49,16 +47,26 @@ async function boot() {
   mm.add(MQ.motion, () => {
     lineReveals();
     blockReveals();
+    scrollFx();
     stackCards();
     readingProgress();
     headerAutoHide();
   });
   mm.add(MQ.desktop, () => {
+    heroOpen(false);
+    bandSlide();
+    const offPath = pathScroll(true);
     const off = parcoursDesktop();
     filmExpand(true);
-    return off;
+    return () => {
+      offPath?.();
+      off?.();
+    };
   });
   mm.add(MQ.mobile, () => {
+    heroOpen(innerWidth < 768);
+    bandSlide();
+    pathScroll(false);
     parcoursMobile();
     filmExpand(false);
   });
@@ -70,18 +78,6 @@ async function boot() {
   ScrollTrigger.sort();
   ScrollTrigger.refresh();
   window.addEventListener('load', () => ScrollTrigger.refresh());
-
-  // Le drone modélisé (Blender) qui se balade au défilement
-  if (root.classList.contains('has-world') && document.querySelectorAll('[data-fly]').length > 1) {
-    const start = () => import('./drone/flyer').then((m) => m.initFlyer()).catch(() => {});
-    'requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 1200);
-  }
-
-  // Le jeu (three.js + relief swisstopo) : chargé à part, seulement si WebGL tient la route
-  if (root.classList.contains('has-game') && document.querySelector('[data-game]')) {
-    const { initGame } = await import('./game');
-    initGame(lenis, false);
-  }
 }
 
 boot();

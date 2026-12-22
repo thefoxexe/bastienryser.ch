@@ -22,17 +22,18 @@ type Step = {
   items?: readonly string[];
   links?: { label: string; href: string; ext?: boolean }[];
 };
-// Même ordre que les maquettes de src/scripts/game/bubble.ts
+// Le parcours, dans l'ordre
 const steps: Step[] = [
   { id: 'sion', year: 'Sion', label: 'Valais', title: 'C’est ici que je vis.', text: 'Valère et Tourbillon, le Rhône, la vallée. Tout part d’ici.' },
   { id: 'apprentissage', year: '2019', label: 'Apprentissage', title: `Dessinateur en génie civil chez ${apprentissage.company}, à ${apprentissage.place}.`, items: apprentissage.tasks },
   { id: 'terrain', year: '2019', label: 'Terrain', title: 'Relevés et implantations.', text: 'Sur le chantier, on reporte les points du plan au sol, coordonnée par coordonnée.' },
-  { id: 'drone', year: '2021', label: 'Drone', title: 'Je co-fonde Drone Valais Production.', text: 'L’écran à côté de la maquette passe un de mes vols FPV.', items: dvp.tasks, links: [{ label: 'dronevalais-production.ch', href: 'https://dronevalais-production.ch', ext: true }] },
+  { id: 'drone', year: '2021', label: 'Drone', title: 'Je co-fonde Drone Valais Production.', items: dvp.tasks, links: [{ label: 'dronevalais-production.ch', href: 'https://dronevalais-production.ch', ext: true }] },
   { id: 'dessinateur', year: '2023', label: 'Dessinateur', title: `CFC en poche. Dessinateur chez ${dessinateur.company}.`, items: dessinateur.tasks },
   { id: 'hepia', year: '2024', label: 'HEPIA', title: 'Bachelor HES-SO en génie civil à l’HEPIA, Genève.', text: 'Avant : maturité professionnelle technique à l’EPTM et CFC à l’EPCA, à Sion.' },
   { id: 'projets', year: 'Auj.', label: 'Projets', title: 'En parallèle : WebAlp, Cantia, Drone Valais Production.', links: [{ label: 'webalp.ch', href: 'https://webalp.ch', ext: true }, { label: 'cantia.ch', href: 'https://cantia.ch', ext: true }, { label: 'Tous les projets', href: '/projets' }] },
   { id: 'suite', year: '2027', label: 'La suite', title: 'Je termine mon Bachelor en génie civil.', links: [{ label: 'Me contacter', href: '/contact' }] },
 ];
+const band = ['Génie civil', 'Dessin technique', 'DAO', 'Normes SIA', 'Suivi de chantier', 'Relevés', 'Drone'];
 ---
 
 <Base
@@ -40,171 +41,26 @@ const steps: Step[] = [
   title="Bastien Ryser — Dessinateur en génie civil CFC, Sion"
   description="Bastien Ryser, dessinateur en génie civil CFC à Sion (Valais), étudiant en Bachelor HES-SO en génie civil à l’HEPIA, Genève. Son parcours, de l’apprentissage à 2027."
 >
-  <!-- Le jeu : le ciel de Sion, puis la bulle -->
-  <section class="game" data-game data-video="/videos/fpv.mp4" data-poster="/videos/fpv-poster.webp" aria-labelledby="hero-title" data-fly="0.76 0.34 1.05 2.55 0.28" data-fly-m="0.7 0.3 1.1 2.55 0.3">
-    <div class="game__photo" aria-hidden="true">
-      <Picture src={valais} alt="" formats={['avif', 'webp']} widths={[960, 1440, 1920]} sizes="100vw" loading="eager" fetchpriority="high" />
-    </div>
-    <canvas class="game__canvas" data-game-canvas tabindex="-1" aria-hidden="true"></canvas>
-    <div class="game__shade" aria-hidden="true"></div>
-
-    <div class="game__intro container">
-      <p class="game__kicker" data-intro-fade>{identity.city}, {identity.region}</p>
-      <h1 id="hero-title" class="game__title" data-intro-lines>{identity.fullName}</h1>
-      <p class="game__sub" data-intro-fade>{identity.title}, étudiant en Bachelor de génie civil à l’HEPIA.</p>
-      <div class="game__actions" data-intro-fade>
-        <button type="button" class="btn btn--solid game__start" data-game-start>
-          <span class="btn__ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg>
-          </span>
-          Lancer le vol
-        </button>
-        <a class="btn btn--ghost" href="#parcours">Parcours en bref <span aria-hidden="true">↓</span></a>
-      </div>
-      <p class="game__note" data-intro-fade>Pilotez un drone au-dessus de mon parcours. Clavier ou doigt.</p>
-    </div>
-
-    <div class="game__caps" aria-hidden="true">
-      <p class="game__cap" data-game-cap>Le Valais.</p>
-      <p class="game__cap" data-game-cap>Sion.</p>
-      <p class="game__cap" data-game-cap>Bienvenue dans ma bulle.</p>
-    </div>
-    <div class="game__wipe" data-game-wipe aria-hidden="true"></div>
-    <p class="game__attrib">Photo : Drone Valais Production</p>
-    <p class="game__attrib game__attrib--3d">Relief et images © swisstopo</p>
-
-    <!-- HUD -->
-    <div class="hud" data-game-hud>
-      <div class="hud__top">
-        <div class="hud__count">
-          <span class="hud__k">Étapes</span>
-          <span class="num" data-game-count>0/{steps.length}</span>
-        </div>
-        <div class="hud__count">
-          <span class="hud__k">Anneaux</span>
-          <span class="num" data-game-gates>0/7</span>
-        </div>
-        <div class="hud__compass" title="Prochaine étape">
-          <span data-game-arrow>
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2 19 20 12 16 5 20z" fill="currentColor"></path></svg>
-          </span>
-        </div>
-        <button type="button" class="hud__exit" data-game-exit>Quitter<span class="hud__exit-long"> le vol</span> <span aria-hidden="true">✕</span></button>
-      </div>
-
-      <p class="hud__toast" data-game-toast role="status"></p>
-
-      <div class="hud__map" aria-hidden="true">
-        <canvas width="160" height="160" data-game-map></canvas>
-        <span class="hud__osd num" data-game-osd></span>
-      </div>
-
-      <nav class="hud__jumps" aria-label="Aller à une étape">
-        <ol>
-          {
-            steps.map((s) => (
-              <li>
-                <button type="button" data-game-jump>
-                  <span class="num">{s.year}</span> {s.label}
-                </button>
-              </li>
-            ))
-          }
-        </ol>
-      </nav>
-
-      <p class="hud__help">
-        <span class="hud__keys"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> pour voler</span>
-        <span><kbd>Espace</kbd> monter · <kbd>Maj</kbd> descendre</span>
-      </p>
-
-      <div class="hud__panels" aria-live="polite">
-        {
-          steps.map((s) => (
-            <article class="hpanel" id={`etape-${s.id}`} data-game-panel data-year={s.year} data-label={s.label} hidden>
-              <p class="hpanel__kicker">
-                <span class="num">{s.year}</span> · {s.label}
-              </p>
-              <h2 class="hpanel__title">{s.title}</h2>
-              {s.text && <p class="hpanel__text">{s.text}</p>}
-              {s.items && (
-                <ul class="hpanel__list">
-                  {s.items.map((it) => (
-                    <li>{it}</li>
-                  ))}
-                </ul>
-              )}
-              {s.links && (
-                <p class="hpanel__links">
-                  {s.links.map((l) =>
-                    l.ext ? (
-                      <a href={l.href} target="_blank" rel="noopener">
-                        {l.label} ↗<span class="sr-only"> (nouvel onglet)</span>
-                      </a>
-                    ) : (
-                      <a href={l.href}>{l.label} →</a>
-                    ),
-                  )}
-                </p>
-              )}
-            </article>
-          ))
-        }
-        <article class="hpanel hpanel--done" data-game-done hidden>
-          <p class="hpanel__kicker">Vol terminé</p>
-          <h2 class="hpanel__title">Vous avez fait le tour.</h2>
-          <p class="hpanel__text">Un projet, un stage, une question ? Écrivez-moi.</p>
-          <p class="hpanel__links"><a href="/contact">Me contacter →</a></p>
-        </article>
-      </div>
-
-      <div class="pad" aria-hidden="true">
-        <div class="pad__stick" data-game-stick><span class="pad__knob" data-game-knob></span></div>
-        <div class="pad__lift">
-          <button type="button" tabindex="-1" data-game-lift="1">▲</button>
-          <button type="button" tabindex="-1" data-game-lift="-1">▼</button>
+  <!-- Ouverture : le nom, puis la photo s'ouvre en plein écran -->
+  <section class="hero" data-hero aria-labelledby="hero-title">
+    <div class="hero__pin">
+      <p class="hero__meta hero__meta--l" data-intro-fade data-hero-meta>{identity.city}, {identity.region}</p>
+      <p class="hero__meta hero__meta--r" data-intro-fade data-hero-meta>Portfolio · Génie civil</p>
+      <div class="hero__media" data-hero-media>
+        <Picture src={valais} alt="" formats={['avif', 'webp']} widths={[960, 1440, 1920, 2560]} sizes="100vw" loading="eager" fetchpriority="high" data-hero-img />
+        <div class="hero__over" data-hero-over>
+          <p>{identity.title}.</p>
+          <p>Étudiant en Bachelor HES-SO en génie civil à l’HEPIA, Genève.</p>
         </div>
       </div>
+      <h1 id="hero-title" class="hero__name">
+        <span class="hero__row hero__row--a" data-hero-a><span data-intro-lines>{identity.firstName}</span></span>
+        <span class="hero__row hero__row--b" data-hero-b><span data-intro-lines>{identity.lastName}</span></span>
+      </h1>
+      <p class="hero__hint" data-intro-fade data-hero-meta aria-hidden="true">Défiler <i></i></p>
     </div>
   </section>
-
-  <!-- Version classique -->
-  <section class="sec" id="parcours" data-fly="0.16 0.8 0.5 3.9 0.3" data-fly-m="0.8 0.13 0.55 3.9 0.3">
-    <div class="container grid">
-      <div class="sec__head">
-        <p class="sec__kicker">En bref</p>
-        <h2 class="sec__title" data-split-lines>Mon parcours</h2>
-      </div>
-      <div class="sec__body">
-        <ol class="rows">
-          {
-            experiences.map((e) => (
-              <li data-reveal="row">
-                <span class="rows__date num">{e.period}</span>
-                <span class="rows__title">{e.role}</span>
-                <span class="rows__meta">{e.company}, {e.place}</span>
-              </li>
-            ))
-          }
-        </ol>
-        <h3 class="two__title sub">Formation</h3>
-        <ol class="rows">
-          {
-            education.map((e) => (
-              <li data-reveal="row">
-                <span class="rows__date num">{e.period}</span>
-                <span class="rows__title">{e.title}</span>
-                <span class="rows__meta">{e.school}</span>
-              </li>
-            ))
-          }
-        </ol>
-        <p class="more"><a href="/parcours">Le parcours en détail →</a></p>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" data-fly="0.15 0.8 0.5 2.2 0.25" data-fly-m="0.8 0.13 0.55 2.2 0.3">
+  <section class="sec who-sec">
     <div class="container grid">
       <div class="sec__head">
         <p class="sec__kicker">Aujourd’hui</p>
@@ -213,7 +69,7 @@ const steps: Step[] = [
       <div class="sec__body who">
         <div class="who__media"><Portrait sizes="(min-width: 1024px) 22vw, 60vw" /></div>
         <div class="who__text">
-          <p class="lead" data-split-lines>{profile.lead}</p>
+          <p class="lead lead--big" data-scrub-words>{profile.lead}</p>
           <dl class="facts" data-reveal="stagger">
             {
               profile.facts.map((f) => (
@@ -229,8 +85,59 @@ const steps: Step[] = [
     </div>
   </section>
 
+  <!-- Bandeau qui défile avec le scroll -->
+  <section class="band" aria-hidden="true">
+    <p class="band__row" data-band="-1">{[...band, ...band].map((w) => <span>{w}</span>)}</p>
+    <p class="band__row band__row--o" data-band="1">{[...band, ...band].reverse().map((w) => <span>{w}</span>)}</p>
+  </section>
+
+  <!-- Le parcours : défilement horizontal -->
+  <section class="path" id="parcours" data-path aria-labelledby="path-title">
+    <div class="path__pin" data-path-pin>
+      <header class="path__head container">
+        <p class="sec__kicker">Parcours</p>
+        <h2 id="path-title" class="path__title" data-split-lines>De Sion à Genève, étape par étape.</h2>
+        <div class="path__bar" aria-hidden="true"><span data-path-bar></span></div>
+      </header>
+      <ol class="path__track" data-path-track>
+        {
+          steps.map((s, i) => (
+            <li class:list={['pcard', { 'pcard--accent': s.id === 'drone', 'pcard--ink': s.id === 'suite' }]} data-pcard>
+              <p class="pcard__top">
+                <span class="num">{String(i + 1).padStart(2, '0')}</span>
+                <span>{s.label}</span>
+              </p>
+              <p class="pcard__year num" aria-hidden="true" data-pcard-year>{s.year}</p>
+              <div class="pcard__body">
+                <h3 class="pcard__title">{s.title}</h3>
+                {s.text && <p class="pcard__text">{s.text}</p>}
+                {s.items && (
+                  <ul class="pcard__items">
+                    {s.items.map((it) => (
+                      <li>{it}</li>
+                    ))}
+                  </ul>
+                )}
+                {s.links && (
+                  <p class="pcard__links">
+                    {s.links.map((l) => (
+                      <a href={l.href} target={l.ext ? '_blank' : undefined} rel={l.ext ? 'noopener' : undefined}>
+                        {l.label} {l.ext ? '↗' : '→'}
+                        {l.ext && <span class="sr-only"> (nouvel onglet)</span>}
+                      </a>
+                    ))}
+                  </p>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
   <div class="dark">
-    <section class="dvp" data-fly="0.42 0.2 0.55 3.5 0.18" data-fly-m="0.78 0.12 0.55 3.5 0.2">
+    <section class="dvp">
       <div class="container dvp__grid">
         <div class="dvp__head">
           <img class="dvp__logo" src={dvpLogo.src} width="72" height="72" alt="" />
@@ -244,7 +151,7 @@ const steps: Step[] = [
           >
         </div>
         <div class="dvp__side">
-          <figure class="dvp__film">
+          <figure class="dvp__film" data-grow>
             <LoopVideo name="fpv" label="Vol FPV au drone en montagne, au-dessus d’un lac de barrage" />
             <figcaption>Vol FPV · Drone Valais Production</figcaption>
           </figure>
@@ -257,7 +164,7 @@ const steps: Step[] = [
     </section>
   </div>
 
-  <section class="sec" data-fly="0.16 0.8 0.5 3.6 0.3" data-fly-m="0.8 0.13 0.55 3.6 0.3">
+  <section class="sec">
     <div class="container grid">
       <div class="sec__head">
         <p class="sec__kicker">Au quotidien</p>
@@ -280,7 +187,7 @@ const steps: Step[] = [
     </div>
   </section>
 
-  <section class="sec" data-fly="0.15 0.8 0.5 5.7 0.25" data-fly-m="0.8 0.13 0.55 5.7 0.25">
+  <section class="sec">
     <div class="container grid">
       <div class="sec__head">
         <p class="sec__kicker">En parallèle</p>
@@ -292,8 +199,8 @@ const steps: Step[] = [
     </div>
   </section>
 
-  <section class="summit" aria-labelledby="suite-title" data-fly="0.63 0.44 0.17 6.28 0.04" data-fly-m="0.62 0.48 0.2 6.28 0.04">
-    <Picture src={sommet} alt="" formats={['avif', 'webp']} widths={[960, 1600, 2400]} sizes="100vw" class="summit__img" loading="lazy" />
+  <section class="summit" aria-labelledby="suite-title">
+    <Picture src={sommet} alt="" data-zoom formats={['avif', 'webp']} widths={[960, 1600, 2400]} sizes="100vw" class="summit__img" loading="lazy" />
     <div class="summit__in container">
       <p class="summit__k">2027</p>
       <h2 id="suite-title" class="summit__title" data-split-lines>Je termine mon Bachelor en génie civil.</h2>
@@ -301,591 +208,323 @@ const steps: Step[] = [
     </div>
     <p class="summit__credit">Photo : Drone Valais Production</p>
   </section>
+
 </Base>
 
 <style>
-  /* ---------- Le jeu ---------- */
-  .game {
+  /* ---------- Ouverture ---------- */
+  .hero__pin {
     position: relative;
     height: 100svh;
-    min-height: 36rem;
+    min-height: 34rem;
     overflow: hidden;
-    color: #fff;
-    background: #1b1d20;
+    background: var(--bg);
     isolation: isolate;
   }
-  .game__photo,
-  .game__canvas,
-  .game__shade {
+  .hero__media {
     position: absolute;
     inset: 0;
+    z-index: 0;
+    clip-path: inset(30% 36% 30% 36% round 1.25rem);
+    background: var(--bg-2);
+    will-change: clip-path;
   }
-  .game__photo :global(img) {
+  .hero__media :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 40% 50%;
+    object-position: 45% 55%;
+    transform: scale(1.35);
+    transform-origin: 50% 55%;
+    will-change: transform;
   }
-  .game__canvas {
-    display: none;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    transition: opacity 1.2s ease;
-    touch-action: none;
-  }
-  :global(html.has-game) .game__canvas {
-    display: block;
-  }
-  :global(.game.is-sky) .game__canvas,
-  :global(.game.is-flying) .game__canvas {
-    opacity: 1;
-  }
-  .game__shade {
-    background: linear-gradient(to top, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.04) 55%, rgb(0 0 0 / 0.22));
-    pointer-events: none;
-    transition: opacity 0.6s;
-  }
-  .game__intro {
+  .hero__over {
     position: absolute;
-    inset: auto 0 clamp(4rem, 11vh, 7.5rem);
-    z-index: 2;
-    transition:
-      opacity 0.6s,
-      transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-  .game__kicker {
-    opacity: 0.85;
-    margin-bottom: 1rem;
-  }
-  .game__title {
-    font-size: clamp(3.25rem, 1.6rem + 7vw, 9.5rem);
-    letter-spacing: -0.045em;
-    line-height: 0.95;
-  }
-  .game__sub {
-    margin-top: 1.25rem;
-    font-size: var(--fs-lead);
-    line-height: 1.3;
-    max-width: 30ch;
-  }
-  .game__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 2rem;
-  }
-  .game__note {
-    margin-top: 1rem;
-    font-size: var(--fs-small);
-    opacity: 0.75;
-  }
-  :global(html:not(.has-game)) .game__start,
-  :global(html:not(.has-game)) .game__note {
-    display: none;
-  }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.95rem 1.5rem;
-    border-radius: 999px;
+    inset: auto var(--gutter) clamp(2rem, 8vh, 5rem);
+    color: #fff;
+    font-size: clamp(1.5rem, 0.9rem + 2.6vw, 3.6rem);
     font-weight: 500;
-    transition:
-      background-color 0.3s,
-      color 0.3s,
-      transform 0.3s;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    max-width: 22ch;
+    text-shadow: 0 2px 30px rgb(0 0 0 / 0.3);
+    opacity: 0;
+    z-index: 1;
   }
-  .btn--solid {
-    background: #fff;
-    color: var(--c-ink);
+  .hero__over p + p {
+    color: rgb(255 255 255 / 0.78);
   }
-  .btn--solid:hover {
-    background: var(--accent);
-    color: #fff;
-  }
-  .btn--ghost {
-    border: 1px solid rgb(255 255 255 / 0.5);
-    color: #fff;
-  }
-  .btn--ghost:hover {
-    background: rgb(255 255 255 / 0.12);
-  }
-  .btn__ico {
-    display: grid;
-    place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    margin-left: -0.5rem;
-    border-radius: 50%;
-    background: var(--accent);
-    color: #fff;
-  }
-  .btn--solid:hover .btn__ico {
-    background: #fff;
-    color: var(--accent);
-  }
-  .game__attrib {
-    position: absolute;
-    right: 1rem;
-    bottom: 0.75rem;
-    z-index: 2;
-    font-size: 0.7rem;
-    opacity: 0.7;
-  }
-  .game__attrib--3d,
-  :global(.game.is-sky) .game__attrib:not(.game__attrib--3d) {
-    display: none;
-  }
-  :global(.game.is-sky) .game__attrib--3d {
-    display: block;
-  }
-  :global(.game.is-playing) .game__attrib--3d {
-    display: none;
-  }
-  .game__caps {
+  .hero__media::after {
+    content: '';
     position: absolute;
     inset: 0;
-    display: grid;
-    place-items: center;
+    background: linear-gradient(180deg, transparent 45%, rgb(0 0 0 / 0.45));
     pointer-events: none;
-    z-index: 3;
   }
-  .game__cap {
-    grid-area: 1 / 1;
-    font-size: clamp(2.25rem, 1rem + 5vw, 6rem);
-    font-weight: 500;
-    letter-spacing: -0.04em;
-    text-shadow: 0 2px 30px rgb(0 0 0 / 0.35);
-    opacity: 0;
-    transform: translateY(1rem);
-    transition:
-      opacity 0.7s,
-      transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-  .game__cap:global(.is-on) {
-    opacity: 1;
-    transform: none;
-  }
-  .game__wipe {
+  .hero__name {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 300vmax;
-    height: 300vmax;
-    margin: -150vmax 0 0 -150vmax;
-    border-radius: 50%;
-    background: var(--c-paper);
-    transform: scale(0);
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    align-content: space-between;
+    padding: calc(var(--header-h) + 1.5rem) var(--gutter) 3.5rem;
+    font-size: clamp(4.5rem, 2rem + 15vw, 19rem);
+    font-weight: 600;
+    line-height: 0.82;
+    letter-spacing: -0.07em;
+    color: #fff;
+    mix-blend-mode: difference;
     pointer-events: none;
-    z-index: 4;
+  }
+  .hero__row {
+    display: block;
+    will-change: transform;
+  }
+  .hero__row--b {
+    justify-self: end;
+  }
+  .hero__meta,
+  .hero__hint {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    font-size: var(--fs-label);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--fg-soft);
+    translate: 0 -50%;
+  }
+  .hero__meta--l {
+    left: var(--gutter);
+  }
+  .hero__meta--r {
+    right: var(--gutter);
+  }
+  .hero__hint {
+    top: auto;
+    bottom: 1.25rem;
+    left: 50%;
+    translate: -50% 0;
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+  }
+  .hero__hint i {
+    width: 1px;
+    height: 2rem;
+    background: linear-gradient(var(--fg), transparent);
+    animation: hint 1.8s var(--ease-io) infinite;
+    transform-origin: top;
+  }
+  @keyframes hint {
+    0% { transform: scaleY(0); }
+    50% { transform: scaleY(1); }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+  @media (max-width: 767px) {
+    .hero__media {
+      clip-path: inset(34% 18% 34% 18% round 1rem);
+    }
+    .hero__meta {
+      top: calc(var(--header-h) + 1.25rem);
+      translate: none;
+    }
+    .hero__name {
+      align-content: center;
+      gap: 32vh;
+    }
+  }
+  :global(html.reduced-motion) .hero__over {
+    opacity: 1;
   }
 
-  /* En vol */
-  :global(.game.is-flying) .game__intro {
-    opacity: 0;
-    transform: translateY(2rem);
-    pointer-events: none;
+  /* ---------- Bandeau ---------- */
+  .band {
+    padding-block: clamp(3rem, 8vw, 7rem);
+    overflow: hidden;
+    border-block: 1px solid var(--line);
   }
-  :global(.game.is-flying) .game__shade,
-  :global(.game.is-playing) .game__photo {
-    opacity: 0;
+  .band__row {
+    display: flex;
+    gap: 0.35em;
+    width: max-content;
+    font-size: clamp(3rem, 1.5rem + 7vw, 9rem);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    white-space: nowrap;
+    will-change: transform;
   }
-  :global(.game.is-playing) {
-    position: fixed;
-    inset: 0;
-    z-index: 800;
-    height: auto;
-    min-height: 0;
-    color: var(--fg);
-    background: var(--c-paper);
+  .band__row span::after {
+    content: '·';
+    margin-left: 0.35em;
+    color: var(--accent);
   }
-  :global(html.game-lock),
-  :global(html.game-lock body) {
+  .band__row--o {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--fg);
+    margin-left: -40vw;
+  }
+  .band__row--o span::after {
+    -webkit-text-stroke: 0;
+  }
+
+  /* ---------- Parcours horizontal ---------- */
+  .path {
+    position: relative;
+    padding-block: var(--section);
+  }
+  .path__pin {
+    display: grid;
+    gap: clamp(2rem, 5vh, 3.5rem);
+  }
+  .path__head {
+    display: grid;
+    gap: 1rem;
+  }
+  .path__title {
+    font-size: var(--fs-page);
+    max-width: 18ch;
+  }
+  .path__bar {
+    height: 2px;
+    background: var(--line);
+    margin-top: 0.5rem;
     overflow: hidden;
   }
-
-  /* ---------- HUD ---------- */
-  .hud {
-    display: none;
-  }
-  :global(.game.is-playing) .hud {
+  .path__bar span {
     display: block;
+    height: 100%;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
   }
-  .hud__top {
-    position: absolute;
-    top: 1rem;
-    left: 1rem;
-    right: 1rem;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    z-index: 5;
-  }
-  .hud__count,
-  .hud__compass,
-  .hud__exit,
-  .hud__jumps,
-  .hud__help,
-  .hpanel {
-    background: rgb(255 255 255 / 0.92);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid var(--line);
-    box-shadow: 0 8px 30px rgb(18 18 17 / 0.08);
-  }
-  .hud__count {
-    display: flex;
-    align-items: baseline;
-    gap: 0.6rem;
-    padding: 0.6rem 1rem;
-    border-radius: 999px;
-    font-weight: 500;
-  }
-  .hud__k {
-    font-size: var(--fs-small);
-    color: var(--fg-soft);
-  }
-  .hud__compass {
+  .path__track {
     display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 50%;
-    color: var(--accent);
-  }
-  .hud__compass span {
-    display: grid;
-    transition: transform 0.2s linear;
-  }
-  :global(.game.is-done) .hud__compass {
-    visibility: hidden;
-  }
-  .hud__exit {
-    margin-left: auto;
-    padding: 0.7rem 1.1rem;
-    border-radius: 999px;
-    font-weight: 500;
-  }
-  .hud__exit:hover {
-    background: var(--fg);
-    color: var(--bg);
-  }
-  .hud__jumps {
-    position: absolute;
-    left: 1rem;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 5;
-    padding: 0.4rem;
-    border-radius: 14px;
-  }
-  .hud__jumps button {
-    display: flex;
-    gap: 0.6rem;
-    width: 100%;
-    padding: 0.45rem 0.7rem;
-    border-radius: 9px;
-    font-size: var(--fs-small);
-    text-align: left;
-    color: var(--fg-soft);
-  }
-  .hud__jumps button:hover {
-    background: var(--bg-2);
-    color: var(--fg);
-  }
-  .hud__jumps button .num {
-    min-width: 2.6rem;
-    color: var(--fg-soft);
-  }
-  .hud__jumps button:global(.is-seen) {
-    color: var(--fg);
-  }
-  .hud__jumps button:global(.is-seen) .num {
-    color: var(--accent);
-  }
-  .hud__help {
-    position: absolute;
-    left: 50%;
-    bottom: 1rem;
-    transform: translateX(-50%);
-    z-index: 5;
-    display: flex;
     gap: 1rem;
-    padding: 0.55rem 1rem;
-    border-radius: 999px;
-    font-size: var(--fs-small);
+    padding-inline: var(--gutter);
+  }
+  .pcard {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    gap: 1.25rem;
+    padding: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+    border-radius: 1.5rem;
+    background: var(--c-white);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .pcard__top {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--fs-label);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
     color: var(--fg-soft);
+  }
+  .pcard__year {
+    font-size: clamp(4.5rem, 2.5rem + 6vw, 10rem);
+    font-weight: 600;
+    letter-spacing: -0.06em;
+    line-height: 0.85;
     white-space: nowrap;
   }
-  kbd {
-    display: inline-block;
-    min-width: 1.5em;
-    padding: 0 0.3em;
-    margin-inline: 0.1em;
-    border: 1px solid var(--line-strong, var(--line));
-    border-radius: 5px;
-    font: inherit;
-    font-size: 0.85em;
-    text-align: center;
-    color: var(--fg);
-    background: #fff;
+  .pcard__body {
+    align-self: end;
+    display: grid;
+    gap: 0.9rem;
   }
-  .hud__panels {
-    position: absolute;
-    right: 1rem;
-    top: 5rem;
-    z-index: 5;
-    width: min(26rem, calc(100% - 2rem));
+  .pcard__title {
+    font-size: var(--fs-h3);
+    max-width: 24ch;
   }
-  .hpanel {
-    padding: 1.4rem 1.5rem;
-    border-radius: 16px;
-    animation: panel-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-  @keyframes panel-in {
-    from {
-      opacity: 0;
-      transform: translateY(0.75rem);
-    }
-  }
-  .hpanel--done {
-    margin-top: 0.75rem;
-    background: var(--fg);
-    color: var(--bg);
-  }
-  .hpanel__kicker {
-    font-size: var(--fs-small);
-    color: var(--accent);
-    font-weight: 500;
-    margin-bottom: 0.6rem;
-  }
-  .hpanel__title {
-    font-size: 1.35rem;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-  }
-  .hpanel__text {
-    margin-top: 0.75rem;
+  .pcard__text {
     color: var(--fg-soft);
   }
-  .hpanel--done .hpanel__text {
-    color: rgb(244 244 241 / 0.7);
-  }
-  .hpanel__list {
-    margin-top: 0.85rem;
+  .pcard__items {
     border-top: 1px solid var(--line);
+  }
+  .pcard__items li {
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--line);
     font-size: var(--fs-small);
   }
-  .hpanel__list li {
-    padding-block: 0.5rem;
-    border-bottom: 1px solid var(--line);
-  }
-  .hpanel__links {
+  .pcard__links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem 1.2rem;
-    margin-top: 1rem;
+    gap: 0.5rem 1.25rem;
     font-weight: 500;
   }
-  .hpanel__links a {
+  .pcard__links a {
     color: var(--accent);
   }
-  .hpanel--done .hpanel__links a {
-    color: #8fb0ff;
+  .pcard__links a:hover {
+    text-decoration: underline;
   }
-
-  /* Commandes tactiles */
-  .pad {
-    display: none;
+  .pcard--accent {
+    background: var(--accent);
+    border-color: transparent;
+    color: #fff;
   }
-  @media (hover: none) and (pointer: coarse) {
-    .pad {
-      position: absolute;
-      inset: auto 1.25rem calc(1.25rem + env(safe-area-inset-bottom)) 1.25rem;
-      z-index: 5;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      pointer-events: none;
-    }
-    .pad > * {
-      pointer-events: auto;
-    }
-    .pad__stick {
-      position: relative;
-      width: 7.5rem;
-      height: 7.5rem;
-      border-radius: 50%;
-      background: rgb(18 18 17 / 0.08);
-      border: 1px solid var(--line);
-      touch-action: none;
-    }
-    .pad__knob {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 3.25rem;
-      height: 3.25rem;
-      margin: -1.625rem 0 0 -1.625rem;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 6px 18px rgb(31 79 216 / 0.35);
-    }
-    .pad__lift {
-      display: grid;
-      gap: 0.6rem;
-    }
-    .pad__lift button {
-      width: 3.5rem;
-      height: 3.5rem;
-      border-radius: 50%;
-      background: rgb(255 255 255 / 0.92);
-      border: 1px solid var(--line);
-      font-size: 1.1rem;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-    .hud__help,
-    .hud__jumps {
-      display: none;
-    }
-    .hud__map {
-      top: 4.25rem;
-      bottom: auto;
-      width: 5.5rem;
-      height: 5.5rem;
-    }
-    .hud__osd {
-      display: none;
-    }
-    :global(.game.has-panel) .hud__map {
-      display: none;
-    }
+  .pcard--accent .pcard__top,
+  .pcard--accent .pcard__text {
+    color: rgb(255 255 255 / 0.75);
   }
-  @media (max-width: 899px) {
-    .hud__jumps {
-      display: none;
-    }
-    .hud__top {
-      gap: 0.4rem;
-      top: 0.75rem;
-      left: 0.75rem;
-      right: 0.75rem;
-    }
-    .hud__count {
-      padding: 0.5rem 0.75rem;
-      gap: 0.35rem;
-      font-size: 0.9rem;
-    }
-    .hud__k {
-      font-size: 0.72rem;
-    }
-    .hud__exit {
-      padding: 0.55rem 0.85rem;
-      font-size: 0.9rem;
-    }
-    .hud__exit-long {
-      display: none;
-    }
-    .hud__compass {
-      width: 2.4rem;
-      height: 2.4rem;
-    }
-
-    .hud__panels {
-      top: 4.25rem;
-      left: 1rem;
-      right: 1rem;
-      width: auto;
-      max-height: 40svh;
-      overflow: auto;
-      border-radius: 14px;
-    }
-    .hpanel {
-      padding: 0.9rem 1.1rem;
-      border-radius: 14px;
-    }
-    .hpanel__title {
-      font-size: 1.05rem;
-    }
-    .hpanel__list,
-    .hpanel__text {
-      font-size: 0.85rem;
-    }
-    .hpanel__list li {
-      padding-block: 0.35rem;
-    }
+  .pcard--accent .pcard__items,
+  .pcard--accent .pcard__items li {
+    border-color: rgb(255 255 255 / 0.25);
   }
-
-  .hud__toast {
-    position: absolute;
-    left: 50%;
-    top: 5.5rem;
-    z-index: 6;
-    padding: 0.7rem 1.2rem;
-    border-radius: 999px;
+  .pcard--accent .pcard__links a,
+  .pcard--ink .pcard__links a {
+    color: #fff;
+  }
+  .pcard--ink {
     background: var(--fg);
+    border-color: transparent;
     color: var(--bg);
-    font-size: var(--fs-small);
-    white-space: nowrap;
-    opacity: 0;
-    transform: translate(-50%, -0.75rem) scale(0.96);
-    transition:
-      opacity 0.35s,
-      transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
-    pointer-events: none;
   }
-  .hud__toast:global(.is-on) {
-    opacity: 1;
-    transform: translate(-50%, 0) scale(1);
+  .pcard--ink .pcard__top {
+    color: rgb(244 244 241 / 0.6);
   }
-  @media (max-width: 899px) {
-    .hud__toast {
-      top: auto;
-      bottom: 11rem;
-      max-width: calc(100% - 2rem);
-      white-space: normal;
-      text-align: center;
-    }
+  /* Ordinateur : les cartes défilent à l'horizontale (classe posée par le script) */
+  .path.is-h {
+    padding-block: 0;
   }
-  .hud__toast :global(b) {
-    color: #8fb0ff;
-    font-weight: 600;
-    margin-right: 0.35rem;
+  .path.is-h .path__pin {
+    height: 100svh;
+    align-content: center;
+    padding-top: var(--header-h);
+    overflow: hidden;
   }
-  .hud__map {
-    position: absolute;
-    right: 1rem;
-    bottom: 1rem;
-    z-index: 5;
-    width: 10rem;
-    height: 10rem;
-    border-radius: 50%;
-    background: rgb(255 255 255 / 0.85);
-    border: 1px solid var(--line);
-    box-shadow: 0 8px 30px rgb(18 18 17 / 0.1);
+  .path.is-h .path__pin {
+    grid-template-columns: minmax(0, 100%);
   }
-  .hud__map canvas {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
+  .path.is-h .path__track {
+    justify-self: start;
+    display: flex;
+    width: max-content;
+    gap: 1.25rem;
+    will-change: transform;
   }
-  .hud__osd {
-    position: absolute;
-    left: 50%;
-    top: -1.6rem;
-    transform: translateX(-50%);
-    font-size: 0.72rem;
-    letter-spacing: 0.04em;
-    color: var(--fg-soft);
-    white-space: nowrap;
+  .path.is-h .pcard {
+    width: clamp(22rem, 30vw, 31rem);
+    height: min(60vh, 38rem);
   }
-  :global(.game.has-panel) .hud__map {
-    opacity: 0.9;
+  .path.is-h .pcard--ink {
+    width: clamp(26rem, 38vw, 40rem);
   }
 
+  /* ---------- Défilement ---------- */
+  .lead--big {
+    font-size: clamp(1.6rem, 1rem + 2.6vw, 3.4rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+  }
+  .lead--big.is-split :global(.w) {
+    opacity: 0.16;
+  }
   /* ---------- Version classique ---------- */
   .summit {
     position: relative;

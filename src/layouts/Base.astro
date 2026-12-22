@@ -94,22 +94,6 @@ const person = {
         try {
           if (!reduced && sessionStorage.getItem('br:transition')) d.classList.add('is-entering');
         } catch (e) {}
-        // Monde 3D de l'accueil : WebGL 2 matériel requis (ou ?world pour forcer)
-        if (!reduced) {
-          try {
-            var gl = document.createElement('canvas').getContext('webgl2');
-            var force = /[?&]world/.test(location.search);
-            if (gl) {
-              var ext = gl.getExtension('WEBGL_debug_renderer_info');
-              var name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
-              if (force || !/swiftshader|llvmpipe|software/i.test(name)) {
-                d.classList.add('has-world');
-                // Le jeu (relief swisstopo + pilotage) : ordinateur seulement
-                if (matchMedia('(min-width: 900px) and (pointer: fine)').matches) d.classList.add('has-game');
-              }
-            }
-          } catch (e) {}
-        }
         if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
       })();
     </script>
