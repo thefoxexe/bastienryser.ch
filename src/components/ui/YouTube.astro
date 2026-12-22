@@ -9,7 +9,7 @@ interface Props {
   big?: boolean;
 }
 const { film, big = false } = Astro.props;
-const thumb = `https://i.ytimg.com/vi/${film.id}/${big ? 'maxresdefault' : 'hqdefault'}.jpg`;
+const thumb = `https://i.ytimg.com/vi/${film.id}/${film.thumb ?? 'maxresdefault'}.jpg`;
 ---
 
 <div class:list={['yt', { 'yt--big': big }]} data-yt={film.id}>
