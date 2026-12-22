@@ -6,6 +6,7 @@ export const clients = [
   { key: 'verbier', name: 'Verbier', href: 'https://verbier.ch' },
   { key: 'grandraid', name: 'Grand Raid BCVS', href: 'https://www.grand-raid-bcvs.ch' },
   { key: 'nendazfreeride', name: 'Nendaz Freeride', href: 'https://nendazfreeride.ch' },
+  { key: 'guymonnet', name: 'Guy Monnet & Fils SA', href: '' },
   { key: 'pdj', name: 'Patrouille des Jeunes', href: 'https://pdjverbier.ch/' },
   { key: 'motorex', name: 'Motorex', href: 'https://motorex.com' },
   { key: 'optic2000', name: 'Optic 2000', href: 'https://www.optic2000.ch' },
