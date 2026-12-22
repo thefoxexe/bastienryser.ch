@@ -2,56 +2,51 @@
 import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Portrait from '../components/ui/Portrait.astro';
-import ToolLogo from '../components/ui/ToolLogo.astro';
-import ProjectList from '../components/ui/ProjectList.astro';
+import AppIcon from '../components/ui/AppIcon.astro';
+import ProjectLogo from '../components/ui/ProjectLogo.astro';
 import Clients from '../components/story/Clients.astro';
-import valais from '../assets/story/valais.webp';
-import sommet from '../assets/story/sommet.jpg';
 import LoopVideo from '../components/ui/LoopVideo.astro';
+import sommet from '../assets/story/sommet.jpg';
 import dvpLogo from '../assets/logos/drone-valais-production.png';
-import { identity, profile, experiences, education, tools } from '../data/cv';
+import { identity, experiences, education, tools, skills, sideProjects, languages } from '../data/cv';
 
-const [apprentissage, dvp, dessinateur] = experiences;
+const [apprentissage, dvp, dessinateur, ete] = experiences;
+const [bachelor, matu, cfc] = education;
 
-type Step = {
-  id: string;
-  year: string;
-  label: string;
-  title: string;
-  text?: string;
-  items?: readonly string[];
-  links?: { label: string; href: string; ext?: boolean }[];
-};
-// Le parcours, dans l'ordre
-const steps: Step[] = [
-  { id: 'sion', year: 'Sion', label: 'Valais', title: 'C’est ici que je vis.', text: 'Valère et Tourbillon, le Rhône, la vallée. Tout part d’ici.' },
-  { id: 'apprentissage', year: '2019', label: 'Apprentissage', title: `Dessinateur en génie civil chez ${apprentissage.company}, à ${apprentissage.place}.`, items: apprentissage.tasks },
-  { id: 'terrain', year: '2019', label: 'Terrain', title: 'Relevés et implantations.', text: 'Sur le chantier, on reporte les points du plan au sol, coordonnée par coordonnée.' },
-  { id: 'drone', year: '2021', label: 'Drone', title: 'Je co-fonde Drone Valais Production.', items: dvp.tasks, links: [{ label: 'dronevalais-production.ch', href: 'https://dronevalais-production.ch', ext: true }] },
-  { id: 'dessinateur', year: '2023', label: 'Dessinateur', title: `CFC en poche. Dessinateur chez ${dessinateur.company}.`, items: dessinateur.tasks },
-  { id: 'hepia', year: '2024', label: 'HEPIA', title: 'Bachelor HES-SO en génie civil à l’HEPIA, Genève.', text: 'Avant : maturité professionnelle technique à l’EPTM et CFC à l’EPCA, à Sion.' },
-  { id: 'projets', year: 'Auj.', label: 'Projets', title: 'En parallèle : WebAlp, Cantia, Drone Valais Production.', links: [{ label: 'webalp.ch', href: 'https://webalp.ch', ext: true }, { label: 'cantia.ch', href: 'https://cantia.ch', ext: true }, { label: 'Tous les projets', href: '/projets' }] },
-  { id: 'suite', year: '2027', label: 'La suite', title: 'Je termine mon Bachelor en génie civil.', links: [{ label: 'Me contacter', href: '/contact' }] },
+// Le métier : expériences et formations, dans l'ordre
+type Card = { year: string; period: string; title: string; where: string; items?: readonly string[]; note?: string; ink?: boolean };
+const metier: Card[] = [
+  { year: '2019', period: apprentissage.period, title: apprentissage.role, where: `${apprentissage.company}, ${apprentissage.place}`, items: apprentissage.tasks },
+  { year: '2020', period: matu.period, title: matu.title, where: `${matu.school}, ${matu.place}` },
+  { year: '2023', period: cfc.period, title: cfc.title, where: `${cfc.school}, ${cfc.place}` },
+  { year: '2023', period: dessinateur.period, title: dessinateur.role, where: `${dessinateur.company}, ${dessinateur.place}`, items: dessinateur.tasks },
+  { year: '2024', period: bachelor.period, title: bachelor.title, where: `${bachelor.school}, ${bachelor.place}`, note: 'En cours, fin prévue en 2027', ink: true },
+  { year: '2025', period: ete.period, title: ete.role, where: `${ete.company}, ${ete.place}`, items: ete.tasks },
 ];
 const band = ['Génie civil', 'Dessin technique', 'DAO', 'Normes SIA', 'Suivi de chantier', 'Relevés', 'Drone'];
+const mainTools = tools.filter((g) => g.group !== 'Web et applications');
+const webTools = tools.find((g) => g.group === 'Web et applications')?.items ?? [];
+const others = sideProjects.filter((p) => p.slug !== 'drone-valais-production');
+const technique = [...skills[0].items, ...skills[1].items];
 ---
 
 <Base
   page="accueil"
   title="Bastien Ryser — Dessinateur en génie civil CFC, Sion"
-  description="Bastien Ryser, dessinateur en génie civil CFC à Sion (Valais), étudiant en Bachelor HES-SO en génie civil à l’HEPIA, Genève. Son parcours, de l’apprentissage à 2027."
+  description="Bastien Ryser, dessinateur en génie civil CFC à Sion (Valais), étudiant en Bachelor HES-SO en génie civil à l’HEPIA, Genève, et co-fondateur de Drone Valais Production."
 >
   <!-- Ouverture : le nom, puis la photo s'ouvre en plein écran -->
   <section class="hero" data-hero aria-labelledby="hero-title">
     <div class="hero__pin">
       <p class="hero__meta hero__meta--l" data-intro-fade data-hero-meta>{identity.city}, {identity.region}</p>
-      <p class="hero__meta hero__meta--r" data-intro-fade data-hero-meta>Portfolio · Génie civil</p>
+      <p class="hero__meta hero__meta--r" data-intro-fade data-hero-meta>Génie civil · Drone</p>
       <div class="hero__media" data-hero-media>
-        <Picture src={valais} alt="" formats={['avif', 'webp']} widths={[960, 1440, 1920, 2560]} sizes="100vw" loading="eager" fetchpriority="high" data-hero-img />
+        <Picture src={sommet} alt="Les Alpes valaisannes au lever du soleil, vues du ciel" formats={['avif', 'webp']} widths={[960, 1440, 1920, 2576]} sizes="100vw" loading="eager" fetchpriority="high" />
         <div class="hero__over" data-hero-over>
           <p>{identity.title}.</p>
-          <p>Étudiant en Bachelor HES-SO en génie civil à l’HEPIA, Genève.</p>
+          <p>Co-fondateur de Drone Valais Production.</p>
         </div>
+        <p class="hero__credit">Photo : Drone Valais Production</p>
       </div>
       <h1 id="hero-title" class="hero__name">
         <span class="hero__row hero__row--a" data-hero-a><span data-intro-lines>{identity.firstName}</span></span>
@@ -60,73 +55,54 @@ const band = ['Génie civil', 'Dessin technique', 'DAO', 'Normes SIA', 'Suivi de
       <p class="hero__hint" data-intro-fade data-hero-meta aria-hidden="true">Défiler <i></i></p>
     </div>
   </section>
-  <section class="sec who-sec">
-    <div class="container grid">
-      <div class="sec__head">
-        <p class="sec__kicker">Aujourd’hui</p>
-        <h2 class="sec__title" data-split-lines>Qui je suis</h2>
-      </div>
-      <div class="sec__body who">
-        <div class="who__media"><Portrait sizes="(min-width: 1024px) 22vw, 60vw" /></div>
-        <div class="who__text">
-          <p class="lead lead--big" data-scrub-words>{profile.lead}</p>
-          <dl class="facts" data-reveal="stagger">
-            {
-              profile.facts.map((f) => (
-                <div>
-                  <dt>{f.label}</dt>
-                  <dd>{f.value}</dd>
-                </div>
-              ))
-            }
-          </dl>
-        </div>
+
+  <!-- En deux mots -->
+  <section class="sec me" aria-label="En bref">
+    <div class="container me__grid">
+      <div class="me__photo"><Portrait sizes="(min-width: 1024px) 24vw, 70vw" /></div>
+      <div class="me__text">
+        <p class="lead lead--big" data-scrub-words>Dessinateur en génie civil CFC, en 3e année de Bachelor à l’HEPIA. Et depuis 2021, je filme au drone.</p>
+        <dl class="facts" data-reveal="stagger">
+          <div><dt>Basé à</dt><dd>{identity.city}, {identity.region}</dd></div>
+          <div><dt>Titre</dt><dd>CFC dessinateur en génie civil</dd></div>
+          <div><dt>Études</dt><dd>Bachelor HES-SO, HEPIA</dd></div>
+          <div><dt>Langues</dt><dd>{languages.map((l) => l.name).join(', ')}</dd></div>
+        </dl>
       </div>
     </div>
   </section>
 
-  <!-- Bandeau qui défile avec le scroll -->
   <section class="band" aria-hidden="true">
     <p class="band__row" data-band="-1">{[...band, ...band].map((w) => <span>{w}</span>)}</p>
     <p class="band__row band__row--o" data-band="1">{[...band, ...band].reverse().map((w) => <span>{w}</span>)}</p>
   </section>
 
-  <!-- Le parcours : défilement horizontal -->
+  <!-- 01 · Le métier -->
   <section class="path" id="parcours" data-path aria-labelledby="path-title">
     <div class="path__pin" data-path-pin>
       <header class="path__head container">
-        <p class="sec__kicker">Parcours</p>
-        <h2 id="path-title" class="path__title" data-split-lines>De Sion à Genève, étape par étape.</h2>
+        <p class="chap"><span class="num">01</span> Le métier</p>
+        <h2 id="path-title" class="path__title" data-split-lines>Génie civil</h2>
         <div class="path__bar" aria-hidden="true"><span data-path-bar></span></div>
       </header>
       <ol class="path__track" data-path-track>
         {
-          steps.map((s, i) => (
-            <li class:list={['pcard', { 'pcard--accent': s.id === 'drone', 'pcard--ink': s.id === 'suite' }]} data-pcard>
+          metier.map((c) => (
+            <li class:list={['pcard', { 'pcard--ink': c.ink }]} data-pcard>
               <p class="pcard__top">
-                <span class="num">{String(i + 1).padStart(2, '0')}</span>
-                <span>{s.label}</span>
+                <span class="num">{c.period}</span>
+                <span>{c.where}</span>
               </p>
-              <p class="pcard__year num" aria-hidden="true" data-pcard-year>{s.year}</p>
+              <p class="pcard__year num" aria-hidden="true" data-pcard-year>{c.year}</p>
               <div class="pcard__body">
-                <h3 class="pcard__title">{s.title}</h3>
-                {s.text && <p class="pcard__text">{s.text}</p>}
-                {s.items && (
+                <h3 class="pcard__title">{c.title}</h3>
+                {c.note && <p class="pcard__text">{c.note}</p>}
+                {c.items && (
                   <ul class="pcard__items">
-                    {s.items.map((it) => (
+                    {c.items.map((it) => (
                       <li>{it}</li>
                     ))}
                   </ul>
-                )}
-                {s.links && (
-                  <p class="pcard__links">
-                    {s.links.map((l) => (
-                      <a href={l.href} target={l.ext ? '_blank' : undefined} rel={l.ext ? 'noopener' : undefined}>
-                        {l.label} {l.ext ? '↗' : '→'}
-                        {l.ext && <span class="sr-only"> (nouvel onglet)</span>}
-                      </a>
-                    ))}
-                  </p>
                 )}
               </div>
             </li>
@@ -136,13 +112,17 @@ const band = ['Génie civil', 'Dessin technique', 'DAO', 'Normes SIA', 'Suivi de
     </div>
   </section>
 
+  <!-- 02 · Le drone -->
   <div class="dark">
-    <section class="dvp">
+    <section class="dvp" aria-labelledby="drone-title">
+      <div class="container">
+        <p class="chap chap--light"><span class="num">02</span> Le drone</p>
+        <h2 id="drone-title" class="drone__title" data-split-lines>Drone Valais Production</h2>
+      </div>
       <div class="container dvp__grid">
         <div class="dvp__head">
           <img class="dvp__logo" src={dvpLogo.src} width="72" height="72" alt="" />
-          <p class="dvp__k">Depuis {dvp.period.split('—')[0].trim()}</p>
-          <h2 class="dvp__title" data-split-lines>{dvp.role}.</h2>
+          <p class="dvp__k">{dvp.role} · depuis 2021</p>
           <ul class="dvp__tasks">
             {dvp.tasks.map((t) => <li data-reveal="row">{t}</li>)}
           </ul>
@@ -164,51 +144,67 @@ const band = ['Génie civil', 'Dessin technique', 'DAO', 'Normes SIA', 'Suivi de
     </section>
   </div>
 
-  <section class="sec">
-    <div class="container grid">
-      <div class="sec__head">
-        <p class="sec__kicker">Au quotidien</p>
-        <h2 class="sec__title" data-split-lines>Mes outils</h2>
-      </div>
-      <div class="sec__body tools">
+  <!-- 03 · Compétences -->
+  <section class="sec skills" id="competences" aria-labelledby="skills-title">
+    <div class="container">
+      <p class="chap"><span class="num">03</span> Compétences</p>
+      <h2 id="skills-title" class="big-title" data-split-lines>Ce que je sais faire</h2>
+      <ul class="tags" data-reveal="stagger">
+        {technique.map((t) => <li>{t}</li>)}
+      </ul>
+      {
+        mainTools.map((grp) => (
+          <div class="skills__group">
+            <h3 class="skills__label">{grp.group}</h3>
+            <ul class="apps" data-reveal="stagger">
+              {grp.items.map((t) => (
+                <AppIcon tool={t} />
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- À côté -->
+  <section class="sec others" aria-labelledby="others-title">
+    <div class="container">
+      <p class="chap">À côté</p>
+      <h2 id="others-title" class="big-title big-title--s" data-split-lines>Autres projets</h2>
+      <ul class="others__list" data-reveal="stagger">
         {
-          tools.map((grp) => (
-            <div>
-              <h3 class="two__title">{grp.group}</h3>
-              <ul class="tools__list" data-reveal="stagger">
-                {grp.items.map((t) => (
-                  <ToolLogo tool={t} />
-                ))}
-              </ul>
-            </div>
+          others.map((p) => (
+            <li>
+              <a class="other" href={p.url} target="_blank" rel="noopener">
+                <ProjectLogo slug={p.slug} name={p.name} />
+                <span class="other__name">{p.name} <span aria-hidden="true">↗</span></span>
+                <span class="other__role">{p.role}</span>
+                <span class="other__text">{p.text}</span>
+                <span class="sr-only"> (nouvel onglet)</span>
+              </a>
+            </li>
           ))
         }
-      </div>
+      </ul>
+      <h3 class="skills__label">Outils web</h3>
+      <ul class="apps apps--s" data-reveal="stagger">
+        {webTools.map((t) => <AppIcon tool={t} />)}
+      </ul>
     </div>
   </section>
 
-  <section class="sec">
-    <div class="container grid">
-      <div class="sec__head">
-        <p class="sec__kicker">En parallèle</p>
-        <h2 class="sec__title" data-split-lines>Mes projets</h2>
-      </div>
-      <div class="sec__body">
-        <ProjectList />
+  <!-- Contact -->
+  <section class="end" aria-labelledby="end-title">
+    <div class="container">
+      <p class="chap chap--light">Contact</p>
+      <h2 id="end-title" class="end__title" data-split-lines>On en parle&nbsp;?</h2>
+      <div class="end__actions">
+        <a class="cta cta--light" href="/contact">Écrire un message <span aria-hidden="true">→</span></a>
+        <a class="end__link" href={identity.linkedin} target="_blank" rel="noopener">LinkedIn ↗<span class="sr-only"> (nouvel onglet)</span></a>
       </div>
     </div>
   </section>
-
-  <section class="summit" aria-labelledby="suite-title">
-    <Picture src={sommet} alt="" data-zoom formats={['avif', 'webp']} widths={[960, 1600, 2400]} sizes="100vw" class="summit__img" loading="lazy" />
-    <div class="summit__in container">
-      <p class="summit__k">2027</p>
-      <h2 id="suite-title" class="summit__title" data-split-lines>Je termine mon Bachelor en génie civil.</h2>
-      <a class="cta cta--light" href="/contact">Me contacter <span aria-hidden="true">→</span></a>
-    </div>
-    <p class="summit__credit">Photo : Drone Valais Production</p>
-  </section>
-
 </Base>
 
 <style>
@@ -768,4 +764,181 @@ const band = ['Génie civil', 'Dessin technique', 'DAO', 'Normes SIA', 'Suivi de
   .cta:hover {
     background: var(--accent);
   }
+  /* ---------- Chapitres ---------- */
+  .chap {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    font-size: var(--fs-label);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--fg-soft);
+    margin-bottom: 1.25rem;
+  }
+  .chap .num {
+    color: var(--accent);
+  }
+  .chap--light {
+    color: rgb(255 255 255 / 0.6);
+  }
+  .chap--light .num {
+    color: #8fb0ff;
+  }
+  .path__title,
+  .big-title,
+  .drone__title,
+  .end__title {
+    font-size: clamp(3.2rem, 1.5rem + 7.5vw, 9.5rem);
+    font-weight: 600;
+    letter-spacing: -0.055em;
+    line-height: 0.9;
+    max-width: none;
+  }
+  .big-title--s {
+    font-size: clamp(2.6rem, 1.4rem + 5vw, 6.5rem);
+  }
+  .drone__title {
+    color: #fff;
+    margin-bottom: clamp(2.5rem, 6vw, 5rem);
+  }
+  .hero__credit {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 1rem;
+    z-index: 1;
+    font-size: 0.6875rem;
+    color: rgb(255 255 255 / 0.8);
+  }
+
+  /* ---------- En bref ---------- */
+  .me__grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: end;
+  }
+  .me__photo {
+    max-width: 17rem;
+    border-radius: 1.25rem;
+    overflow: hidden;
+  }
+  .me__text {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 900px) {
+    .me__grid {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+      gap: 4rem;
+    }
+    .me__photo {
+      max-width: none;
+    }
+  }
+
+  /* ---------- Compétences ---------- */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: clamp(2rem, 4vw, 3rem) 0 clamp(3rem, 6vw, 4.5rem);
+  }
+  .tags li {
+    padding: 0.6rem 1.1rem;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    font-size: var(--fs-small);
+    font-weight: 500;
+  }
+  .skills__group + .skills__group {
+    margin-top: 2.5rem;
+  }
+  .skills__label {
+    font-size: var(--fs-small);
+    font-weight: 500;
+    color: var(--fg-soft);
+    margin-bottom: 1rem;
+  }
+  .apps {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    gap: 0.75rem;
+  }
+  .apps--s {
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  }
+
+  /* ---------- À côté ---------- */
+  .others {
+    border-top: 1px solid var(--line);
+  }
+  .others__list {
+    display: grid;
+    gap: 0.75rem;
+    margin: clamp(2rem, 4vw, 3rem) 0 3rem;
+  }
+  @media (min-width: 768px) {
+    .others__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .other {
+    display: grid;
+    gap: 0.5rem;
+    height: 100%;
+    padding: 1.75rem;
+    border-radius: 1.25rem;
+    background: var(--c-white);
+    border: 1px solid var(--line);
+    transition: border-color 0.4s;
+  }
+  .other:hover {
+    border-color: var(--line-strong);
+  }
+  .other__name {
+    margin-top: 0.75rem;
+    font-size: var(--fs-h3);
+    font-weight: 500;
+  }
+  .other__role {
+    font-size: var(--fs-label);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--fg-soft);
+  }
+  .other__text {
+    color: var(--fg-soft);
+  }
+
+  /* ---------- Contact ---------- */
+  .end {
+    background: var(--fg);
+    color: var(--bg);
+    padding-block: clamp(6rem, 14vw, 12rem);
+  }
+  .end__title {
+    color: #fff;
+  }
+  .end__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .end .cta {
+    background: #fff;
+    color: var(--fg);
+  }
+  .end .cta:hover {
+    background: var(--accent);
+    color: #fff;
+  }
+  .end__link {
+    font-weight: 500;
+    color: rgb(255 255 255 / 0.8);
+  }
+  .end__link:hover {
+    color: #fff;
+  }
 </style>
+

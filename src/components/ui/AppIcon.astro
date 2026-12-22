@@ -1,0 +1,94 @@
+---
+/**
+ * Logo de logiciel en tuile, en couleurs : logo officiel complet quand il existe
+ * (set Iconify « logos »), sinon le pictogramme blanc sur la couleur de la marque.
+ */
+import { getIconData, iconToSVG, iconToHTML } from '@iconify/utils';
+import simple from '@iconify-json/simple-icons/icons.json';
+import logos from '@iconify-json/logos/icons.json';
+import type { Tool } from '../../data/cv';
+
+interface Props {
+  tool: Tool;
+}
+const { tool } = Astro.props;
+const sets: Record<string, any> = { 'simple-icons': simple, logos };
+
+function svg(ref: string, fill?: string) {
+  const [set, name] = ref.split(':');
+  const data = getIconData(sets[set], name);
+  if (!data) return null;
+  const r = iconToSVG(data, { height: '100%' });
+  const body = fill ? r.body.replace(/<path /g, `<path fill="${fill}" `) : r.body;
+  return iconToHTML(body, { ...r.attributes, 'aria-hidden': 'true', focusable: 'false' });
+}
+const full = tool.full ? svg(tool.full) : null;
+const glyph = !full && tool.icon ? svg(tool.icon, '#fff') : null;
+---
+
+<li class="app">
+  {
+    full ? (
+      <span class="app__tile app__tile--full" set:html={full} />
+    ) : glyph ? (
+      <span class="app__tile" style={`--brand:${tool.color}`} set:html={glyph} />
+    ) : (
+      <span class="app__tile app__tile--text" style={`--brand:${tool.color}`} aria-hidden="true">
+        {tool.name.split(' ')[0]}
+      </span>
+    )
+  }
+  <span class="app__name">{tool.name}</span>
+  {tool.level && <span class="app__level">{tool.level}</span>}
+</li>
+
+<style>
+  .app {
+    display: grid;
+    justify-items: start;
+    gap: 0.9rem;
+    padding: 1.25rem;
+    border-radius: 1.25rem;
+    background: var(--c-white);
+    border: 1px solid var(--line);
+    transition:
+      transform 0.5s var(--ease-out),
+      box-shadow 0.5s var(--ease-out);
+  }
+  .app:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px rgb(0 0 0 / 0.08);
+  }
+  .app__tile {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    padding: 0.8rem;
+    border-radius: 0.95rem;
+    background: var(--brand);
+    color: #fff;
+  }
+  .app__tile :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+  .app__tile--full {
+    background: var(--bg);
+    padding: 0.65rem;
+  }
+  .app__tile--text {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .app__name {
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .app__level {
+    margin-top: -0.6rem;
+    font-size: var(--fs-label);
+    color: var(--fg-soft);
+  }
+</style>

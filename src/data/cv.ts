@@ -159,6 +159,8 @@ export type Tool = {
   name: string;
   /** icône Iconify « set:nom », ou null : nom affiché en texte */
   icon: string | null;
+  /** logo officiel en couleurs (set Iconify « logos »), si disponible */
+  full?: string;
   color: string;
   level?: 'notions';
 };
@@ -184,18 +186,18 @@ export const tools: { group: string; items: Tool[] }[] = [
   {
     group: 'Vidéo et drone',
     items: [
-      { name: 'Premiere Pro', icon: 'simple-icons:adobepremierepro', color: '#6E6EF0' },
+      { name: 'Premiere Pro', icon: 'simple-icons:adobepremierepro', full: 'logos:adobe-premiere', color: '#6E6EF0' },
       { name: 'DJI', icon: 'simple-icons:dji', color: '#121211' },
     ],
   },
   {
     group: 'Web et applications',
     items: [
-      { name: 'VS Code', icon: 'logos:visual-studio-code', color: '#007ACC' },
-      { name: 'Supabase', icon: 'simple-icons:supabase', color: '#3ECF8E' },
-      { name: 'Vercel', icon: 'simple-icons:vercel', color: '#121211' },
-      { name: 'Claude', icon: 'simple-icons:claude', color: '#D97757' },
-      { name: 'ChatGPT', icon: 'simple-icons:openai', color: '#121211' },
+      { name: 'VS Code', icon: 'logos:visual-studio-code', full: 'logos:visual-studio-code', color: '#007ACC' },
+      { name: 'Supabase', icon: 'simple-icons:supabase', full: 'logos:supabase-icon', color: '#3ECF8E' },
+      { name: 'Vercel', icon: 'simple-icons:vercel', full: 'logos:vercel-icon', color: '#121211' },
+      { name: 'Claude', icon: 'simple-icons:claude', full: 'logos:claude-icon', color: '#D97757' },
+      { name: 'ChatGPT', icon: 'simple-icons:openai', full: 'logos:openai-icon', color: '#121211' },
     ],
   },
 ];
