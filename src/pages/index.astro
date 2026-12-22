@@ -2,32 +2,17 @@
 import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Portrait from '../components/ui/Portrait.astro';
-import AppIcon from '../components/ui/AppIcon.astro';
-import ProjectLogo from '../components/ui/ProjectLogo.astro';
-import Clients from '../components/story/Clients.astro';
+import EndCta from '../components/sections/EndCta.astro';
 import LoopVideo from '../components/ui/LoopVideo.astro';
 import sommet from '../assets/story/sommet.jpg';
-import dvpLogo from '../assets/logos/drone-valais-production.png';
-import { identity, experiences, education, tools, skills, sideProjects, languages } from '../data/cv';
+import { identity } from '../data/cv';
 
-const [apprentissage, dvp, dessinateur, ete] = experiences;
-const [bachelor, matu, cfc] = education;
-
-// Le métier : expériences et formations, dans l'ordre
-type Card = { year: string; period: string; title: string; where: string; items?: readonly string[]; note?: string; ink?: boolean };
-const metier: Card[] = [
-  { year: '2019', period: apprentissage.period, title: apprentissage.role, where: `${apprentissage.company}, ${apprentissage.place}`, items: apprentissage.tasks },
-  { year: '2020', period: matu.period, title: matu.title, where: `${matu.school}, ${matu.place}` },
-  { year: '2023', period: cfc.period, title: cfc.title, where: `${cfc.school}, ${cfc.place}` },
-  { year: '2023', period: dessinateur.period, title: dessinateur.role, where: `${dessinateur.company}, ${dessinateur.place}`, items: dessinateur.tasks },
-  { year: '2024', period: bachelor.period, title: bachelor.title, where: `${bachelor.school}, ${bachelor.place}`, note: 'En cours, fin prévue en 2027', ink: true },
-  { year: '2025', period: ete.period, title: ete.role, where: `${ete.company}, ${ete.place}`, items: ete.tasks },
-];
 const band = ['Génie civil', 'Dessin technique', 'DAO', 'Normes SIA', 'Suivi de chantier', 'Relevés', 'Drone'];
-const mainTools = tools.filter((g) => g.group !== 'Web et applications');
-const webTools = tools.find((g) => g.group === 'Web et applications')?.items ?? [];
-const others = sideProjects.filter((p) => p.slug !== 'drone-valais-production');
-const technique = [...skills[0].items, ...skills[1].items];
+const chapters = [
+  { n: '01', title: 'Parcours', meta: 'Expériences, formations, drone', href: '/parcours' },
+  { n: '02', title: 'Compétences', meta: 'Logiciels, techniques, langues', href: '/competences' },
+  { n: '03', title: 'Autres', meta: 'WebAlp, Cantia, outils web', href: '/autres', small: true },
+];
 ---
 
 <Base
@@ -56,19 +41,31 @@ const technique = [...skills[0].items, ...skills[1].items];
     </div>
   </section>
 
-  <!-- En deux mots -->
-  <section class="sec me" aria-label="En bref">
-    <div class="container me__grid">
-      <div class="me__photo"><Portrait sizes="(min-width: 1024px) 24vw, 70vw" /></div>
-      <div class="me__text">
-        <p class="lead lead--big" data-scrub-words>Dessinateur en génie civil CFC, en 3e année de Bachelor à l’HEPIA. Et depuis 2021, je filme au drone.</p>
-        <dl class="facts" data-reveal="stagger">
-          <div><dt>Basé à</dt><dd>{identity.city}, {identity.region}</dd></div>
-          <div><dt>Titre</dt><dd>CFC dessinateur en génie civil</dd></div>
-          <div><dt>Études</dt><dd>Bachelor HES-SO, HEPIA</dd></div>
-          <div><dt>Langues</dt><dd>{languages.map((l) => l.name).join(', ')}</dd></div>
-        </dl>
+  <!-- Qui je suis -->
+  <section class="sec me" aria-labelledby="me-title">
+    <div class="container">
+      <p class="chap" id="me-title">Qui je suis</p>
+      <div class="me__grid">
+        <div class="me__photo"><Portrait sizes="(min-width: 1024px) 24vw, 70vw" /></div>
+        <p class="lead lead--big" data-scrub-words>Je travaille dans le génie civil. Dessinateur diplômé, je termine mon Bachelor HES à Genève. Et à côté, je fais du drone.</p>
       </div>
+      <ol class="keys" data-reveal="stagger">
+        <li class="key">
+          <span class="key__tag">CFC</span>
+          <span class="key__title">Dessinateur en génie civil</span>
+          <span class="key__meta">Diplômé en 2023 · Apprentissage chez Editech SA, Ayent</span>
+        </li>
+        <li class="key key--blue">
+          <span class="key__tag">HES</span>
+          <span class="key__title">Bachelor en génie civil</span>
+          <span class="key__meta">HEPIA, Genève · 3e année, fin en 2027</span>
+        </li>
+        <li class="key key--ink">
+          <span class="key__tag">Drone</span>
+          <span class="key__title">Drone Valais Production</span>
+          <span class="key__meta">Co-fondateur et filmmaker depuis 2021</span>
+        </li>
+      </ol>
     </div>
   </section>
 
@@ -77,134 +74,43 @@ const technique = [...skills[0].items, ...skills[1].items];
     <p class="band__row band__row--o" data-band="1">{[...band, ...band].reverse().map((w) => <span>{w}</span>)}</p>
   </section>
 
-  <!-- 01 · Le métier -->
-  <section class="path" id="parcours" data-path aria-labelledby="path-title">
-    <div class="path__pin" data-path-pin>
-      <header class="path__head container">
-        <p class="chap"><span class="num">01</span> Le métier</p>
-        <h2 id="path-title" class="path__title" data-split-lines>Génie civil</h2>
-        <div class="path__bar" aria-hidden="true"><span data-path-bar></span></div>
-      </header>
-      <ol class="path__track" data-path-track>
-        {
-          metier.map((c) => (
-            <li class:list={['pcard', { 'pcard--ink': c.ink }]} data-pcard>
-              <p class="pcard__top">
-                <span class="num">{c.period}</span>
-                <span>{c.where}</span>
-              </p>
-              <p class="pcard__year num" aria-hidden="true" data-pcard-year>{c.year}</p>
-              <div class="pcard__body">
-                <h3 class="pcard__title">{c.title}</h3>
-                {c.note && <p class="pcard__text">{c.note}</p>}
-                {c.items && (
-                  <ul class="pcard__items">
-                    {c.items.map((it) => (
-                      <li>{it}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </li>
-          ))
-        }
-      </ol>
+  <!-- Le drone, vite fait -->
+  <section class="fly" aria-labelledby="fly-title">
+    <div class="container fly__grid">
+      <div class="fly__text">
+        <p class="chap chap--light">À côté</p>
+        <h2 id="fly-title" class="fly__title" data-split-lines>Je fais du drone.</h2>
+        <p class="fly__lead">J’ai co-fondé Drone Valais Production en 2021 : prises de vues aériennes, vols FPV, montage.</p>
+        <a class="fly__link" href="https://dronevalais-production.ch" target="_blank" rel="noopener">dronevalais-production.ch ↗<span class="sr-only"> (nouvel onglet)</span></a>
+      </div>
+      <figure class="fly__film" data-grow>
+        <LoopVideo name="fpv" label="Vol FPV au drone en montagne, au-dessus d’un lac de barrage" />
+      </figure>
     </div>
   </section>
 
-  <!-- 02 · Le drone -->
-  <div class="dark">
-    <section class="dvp" aria-labelledby="drone-title">
-      <div class="container">
-        <p class="chap chap--light"><span class="num">02</span> Le drone</p>
-        <h2 id="drone-title" class="drone__title" data-split-lines>Drone Valais Production</h2>
-      </div>
-      <div class="container dvp__grid">
-        <div class="dvp__head">
-          <img class="dvp__logo" src={dvpLogo.src} width="72" height="72" alt="" />
-          <p class="dvp__k">{dvp.role} · depuis 2021</p>
-          <ul class="dvp__tasks">
-            {dvp.tasks.map((t) => <li data-reveal="row">{t}</li>)}
-          </ul>
-          <a class="dvp__link" href="https://dronevalais-production.ch" target="_blank" rel="noopener"
-            >dronevalais-production.ch ↗<span class="sr-only"> (nouvel onglet)</span></a
-          >
-        </div>
-        <div class="dvp__side">
-          <figure class="dvp__film" data-grow>
-            <LoopVideo name="fpv" label="Vol FPV au drone en montagne, au-dessus d’un lac de barrage" />
-            <figcaption>Vol FPV · Drone Valais Production</figcaption>
-          </figure>
-          <div>
-            <p class="dvp__k">Quelques clients</p>
-            <Clients />
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- 03 · Compétences -->
-  <section class="sec skills" id="competences" aria-labelledby="skills-title">
+  <!-- Le détail : chaque partie a sa page -->
+  <section class="chapters" aria-label="En détail">
     <div class="container">
-      <p class="chap"><span class="num">03</span> Compétences</p>
-      <h2 id="skills-title" class="big-title" data-split-lines>Ce que je sais faire</h2>
-      <ul class="tags" data-reveal="stagger">
-        {technique.map((t) => <li>{t}</li>)}
-      </ul>
-      {
-        mainTools.map((grp) => (
-          <div class="skills__group">
-            <h3 class="skills__label">{grp.group}</h3>
-            <ul class="apps" data-reveal="stagger">
-              {grp.items.map((t) => (
-                <AppIcon tool={t} />
-              ))}
-            </ul>
-          </div>
-        ))
-      }
-    </div>
-  </section>
-
-  <!-- À côté -->
-  <section class="sec others" aria-labelledby="others-title">
-    <div class="container">
-      <p class="chap">À côté</p>
-      <h2 id="others-title" class="big-title big-title--s" data-split-lines>Autres projets</h2>
-      <ul class="others__list" data-reveal="stagger">
+      <p class="chap">En détail</p>
+      <ul class="chapters__list">
         {
-          others.map((p) => (
-            <li>
-              <a class="other" href={p.url} target="_blank" rel="noopener">
-                <ProjectLogo slug={p.slug} name={p.name} />
-                <span class="other__name">{p.name} <span aria-hidden="true">↗</span></span>
-                <span class="other__role">{p.role}</span>
-                <span class="other__text">{p.text}</span>
-                <span class="sr-only"> (nouvel onglet)</span>
+          chapters.map((c) => (
+            <li data-chapter>
+              <a class:list={['chapter', { 'chapter--s': c.small }]} href={c.href}>
+                <span class="chapter__n num">{c.n}</span>
+                <span class="chapter__title" data-chapter-title>{c.title}</span>
+                <span class="chapter__meta">{c.meta}</span>
+                <span class="chapter__arrow" aria-hidden="true">→</span>
               </a>
             </li>
           ))
         }
       </ul>
-      <h3 class="skills__label">Outils web</h3>
-      <ul class="apps apps--s" data-reveal="stagger">
-        {webTools.map((t) => <AppIcon tool={t} />)}
-      </ul>
     </div>
   </section>
 
-  <!-- Contact -->
-  <section class="end" aria-labelledby="end-title">
-    <div class="container">
-      <p class="chap chap--light">Contact</p>
-      <h2 id="end-title" class="end__title" data-split-lines>On en parle&nbsp;?</h2>
-      <div class="end__actions">
-        <a class="cta cta--light" href="/contact">Écrire un message <span aria-hidden="true">→</span></a>
-        <a class="end__link" href={identity.linkedin} target="_blank" rel="noopener">LinkedIn ↗<span class="sr-only"> (nouvel onglet)</span></a>
-      </div>
-    </div>
-  </section>
+  <EndCta />
 </Base>
 
 <style>
@@ -365,465 +271,16 @@ const technique = [...skills[0].items, ...skills[1].items];
     -webkit-text-stroke: 0;
   }
 
-  /* ---------- Parcours horizontal ---------- */
-  .path {
-    position: relative;
-    padding-block: var(--section);
-  }
-  .path__pin {
-    display: grid;
-    gap: clamp(2rem, 5vh, 3.5rem);
-  }
-  .path__head {
-    display: grid;
-    gap: 1rem;
-  }
-  .path__title {
-    font-size: var(--fs-page);
-    max-width: 18ch;
-  }
-  .path__bar {
-    height: 2px;
-    background: var(--line);
-    margin-top: 0.5rem;
-    overflow: hidden;
-  }
-  .path__bar span {
-    display: block;
-    height: 100%;
-    background: var(--accent);
-    transform: scaleX(0);
-    transform-origin: left;
-  }
-  .path__track {
-    display: grid;
-    gap: 1rem;
-    padding-inline: var(--gutter);
-  }
-  .pcard {
-    position: relative;
-    display: grid;
-    grid-template-rows: auto auto 1fr;
-    gap: 1.25rem;
-    padding: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
-    border-radius: 1.5rem;
-    background: var(--c-white);
-    border: 1px solid var(--line);
-    overflow: hidden;
-  }
-  .pcard__top {
-    display: flex;
-    justify-content: space-between;
-    font-size: var(--fs-label);
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--fg-soft);
-  }
-  .pcard__year {
-    font-size: clamp(4.5rem, 2.5rem + 6vw, 10rem);
-    font-weight: 600;
-    letter-spacing: -0.06em;
-    line-height: 0.85;
-    white-space: nowrap;
-  }
-  .pcard__body {
-    align-self: end;
-    display: grid;
-    gap: 0.9rem;
-  }
-  .pcard__title {
-    font-size: var(--fs-h3);
-    max-width: 24ch;
-  }
-  .pcard__text {
-    color: var(--fg-soft);
-  }
-  .pcard__items {
-    border-top: 1px solid var(--line);
-  }
-  .pcard__items li {
-    padding: 0.55rem 0;
-    border-bottom: 1px solid var(--line);
-    font-size: var(--fs-small);
-  }
-  .pcard__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
-    font-weight: 500;
-  }
-  .pcard__links a {
-    color: var(--accent);
-  }
-  .pcard__links a:hover {
-    text-decoration: underline;
-  }
-  .pcard--accent {
-    background: var(--accent);
-    border-color: transparent;
-    color: #fff;
-  }
-  .pcard--accent .pcard__top,
-  .pcard--accent .pcard__text {
-    color: rgb(255 255 255 / 0.75);
-  }
-  .pcard--accent .pcard__items,
-  .pcard--accent .pcard__items li {
-    border-color: rgb(255 255 255 / 0.25);
-  }
-  .pcard--accent .pcard__links a,
-  .pcard--ink .pcard__links a {
-    color: #fff;
-  }
-  .pcard--ink {
-    background: var(--fg);
-    border-color: transparent;
-    color: var(--bg);
-  }
-  .pcard--ink .pcard__top {
-    color: rgb(244 244 241 / 0.6);
-  }
-  /* Ordinateur : les cartes défilent à l'horizontale (classe posée par le script) */
-  .path.is-h {
-    padding-block: 0;
-  }
-  .path.is-h .path__pin {
-    height: 100svh;
-    align-content: center;
-    padding-top: var(--header-h);
-    overflow: hidden;
-  }
-  .path.is-h .path__pin {
-    grid-template-columns: minmax(0, 100%);
-  }
-  .path.is-h .path__track {
-    justify-self: start;
-    display: flex;
-    width: max-content;
-    gap: 1.25rem;
-    will-change: transform;
-  }
-  .path.is-h .pcard {
-    width: clamp(22rem, 30vw, 31rem);
-    height: min(60vh, 38rem);
-  }
-  .path.is-h .pcard--ink {
-    width: clamp(26rem, 38vw, 40rem);
-  }
-
-  /* ---------- Défilement ---------- */
-  .lead--big {
-    font-size: clamp(1.6rem, 1rem + 2.6vw, 3.4rem);
-    line-height: 1.12;
-    letter-spacing: -0.03em;
-    font-weight: 500;
-  }
-  .lead--big.is-split :global(.w) {
-    opacity: 0.16;
-  }
-  /* ---------- Version classique ---------- */
-  .summit {
-    position: relative;
-    min-height: min(92svh, 56rem);
-    display: grid;
-    align-items: end;
-    overflow: hidden;
-    color: #fff;
-    background: #0b3f9c;
-  }
-  .summit :global(.summit__img),
-  .summit :global(.summit__img img) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 60%;
-  }
-  .summit::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to bottom, rgb(5 30 90 / 0.15), rgb(5 20 60 / 0.0) 40%, rgb(0 0 0 / 0.45));
-  }
-  .summit__in {
-    position: relative;
-    z-index: 1;
-    padding-block: var(--section);
-    align-self: start;
-    padding-top: clamp(4rem, 12vh, 8rem);
-  }
-  .summit__k {
-    font-size: var(--fs-small);
-    opacity: 0.85;
-    margin-bottom: 0.75rem;
-  }
-  .summit__title {
-    font-size: clamp(2.25rem, 1rem + 4.5vw, 5.5rem);
-    letter-spacing: -0.04em;
-    line-height: 1;
-    max-width: 16ch;
-    margin-bottom: 2rem;
-  }
-  .summit__credit {
-    position: absolute;
-    right: 1rem;
-    bottom: 0.75rem;
-    z-index: 1;
-    font-size: 0.7rem;
-    opacity: 0.75;
-  }
-  .cta--light {
-    background: #fff;
-    color: var(--c-ink);
-  }
-  .cta--light:hover {
-    background: var(--accent);
-    color: #fff;
-  }
-  .dvp__side {
-    display: grid;
-    gap: 2.5rem;
-    align-content: start;
-  }
-  @media (min-width: 700px) {
-    .dvp__side {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      align-items: start;
-    }
-  }
-  .dvp__film {
-    aspect-ratio: 9 / 16;
-    max-width: 22rem;
-    border-radius: 18px;
-    overflow: hidden;
-    position: relative;
-    background: #000;
-  }
-  .dvp__film figcaption {
-    position: absolute;
-    left: 0.75rem;
-    bottom: 0.75rem;
-    padding: 0.35rem 0.7rem;
-    border-radius: 999px;
-    background: rgb(0 0 0 / 0.55);
-    font-size: 0.75rem;
-    color: #fff;
-  }
-  .sub {
-    margin-top: 3rem;
-  }
-  .more {
-    margin-top: 1.5rem;
-    font-weight: 500;
-  }
-  .more a {
-    color: var(--accent);
-  }
-  .end {
-    padding-block: var(--section);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.5rem 3rem;
-    align-items: center;
-    justify-content: space-between;
-    border-top: 1px solid var(--line);
-  }
-  .end__text {
-    font-size: var(--fs-h3, 1.6rem);
-    letter-spacing: -0.02em;
-    max-width: 24ch;
-  }
-  /* ---------- Chapitre sombre ---------- */
-  .dark {
-    background: var(--c-ink);
-    color: var(--c-paper);
-    --fg-soft: #a3a39d;
-    --line: rgb(244 244 241 / 0.12);
-  }
-  .dvp {
-    padding-block: var(--section);
-  }
-  .dvp__grid {
-    display: grid;
-    gap: 3rem;
-  }
-  @media (min-width: 1024px) {
-    .dvp__grid {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      gap: 5rem;
-    }
-  }
-  .dvp__logo {
-    width: 4.5rem;
-    height: 4.5rem;
-    margin-bottom: 1.5rem;
-  }
-  .dvp__title {
-    font-size: var(--fs-h2);
-  }
-  .dvp__tasks {
-    margin-top: 1.75rem;
-    border-top: 1px solid var(--line);
-  }
-  .dvp__tasks li {
-    padding-block: 0.85rem;
-    border-bottom: 1px solid var(--line);
-    color: var(--fg-soft);
-  }
-  .dvp__link {
-    display: inline-block;
-    margin-top: 1.5rem;
-    color: #8fb0ff;
-  }
-  .dvp__k {
-    font-size: var(--fs-small);
-    color: var(--fg-soft);
-    margin-bottom: 1rem;
-  }
-
-  /* ---------- Sections ---------- */
-  .two {
-    display: grid;
-    gap: 2.5rem;
-  }
-  @media (min-width: 900px) {
-    .two {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 3rem;
-    }
-  }
-  .two :global(.rows > li) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .two__title {
-    font-size: var(--fs-small);
-    font-weight: 500;
-    color: var(--fg-soft);
-    margin-bottom: 0.75rem;
-  }
-  .who {
-    display: grid;
-    gap: 2.5rem;
-  }
-  .who__media {
-    max-width: 18rem;
-  }
-  .who__text {
-    display: grid;
-    gap: 1.75rem;
-    align-content: start;
-  }
-  @media (min-width: 768px) {
-    .who {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-      gap: 3rem;
-    }
-    .who__media {
-      max-width: none;
-    }
-  }
-  .facts {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-top: 1px solid var(--line);
-  }
-  .facts div {
-    padding: 1rem 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .facts dt {
-    font-size: var(--fs-label);
-    color: var(--fg-soft);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    margin-bottom: 0.25rem;
-  }
-  .facts dd {
-    font-weight: 500;
-  }
-  .tools {
-    display: grid;
-    gap: 2.5rem;
-  }
-  .tools__list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
-    gap: 0.5rem;
-  }
-  .cta {
-    display: inline-flex;
-    gap: 0.75rem;
-    padding: 1rem 1.6rem;
-    background: var(--fg);
-    color: var(--bg);
-    font-weight: 500;
-    border-radius: 999px;
-    transition: background-color 0.3s;
-  }
-  .cta:hover {
-    background: var(--accent);
-  }
-  /* ---------- Chapitres ---------- */
-  .chap {
-    display: flex;
-    gap: 0.75rem;
-    align-items: baseline;
-    font-size: var(--fs-label);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: var(--fg-soft);
-    margin-bottom: 1.25rem;
-  }
-  .chap .num {
-    color: var(--accent);
-  }
-  .chap--light {
-    color: rgb(255 255 255 / 0.6);
-  }
-  .chap--light .num {
-    color: #8fb0ff;
-  }
-  .path__title,
-  .big-title,
-  .drone__title,
-  .end__title {
-    font-size: clamp(3.2rem, 1.5rem + 7.5vw, 9.5rem);
-    font-weight: 600;
-    letter-spacing: -0.055em;
-    line-height: 0.9;
-    max-width: none;
-  }
-  .big-title--s {
-    font-size: clamp(2.6rem, 1.4rem + 5vw, 6.5rem);
-  }
-  .drone__title {
-    color: #fff;
-    margin-bottom: clamp(2.5rem, 6vw, 5rem);
-  }
-  .hero__credit {
-    position: absolute;
-    right: var(--gutter);
-    bottom: 1rem;
-    z-index: 1;
-    font-size: 0.6875rem;
-    color: rgb(255 255 255 / 0.8);
-  }
-
-  /* ---------- En bref ---------- */
+  /* ---------- Qui je suis ---------- */
   .me__grid {
     display: grid;
     gap: 2.5rem;
-    align-items: end;
+    align-items: center;
   }
   .me__photo {
-    max-width: 17rem;
+    max-width: 15rem;
     border-radius: 1.25rem;
     overflow: hidden;
-  }
-  .me__text {
-    display: grid;
-    gap: 2.5rem;
   }
   @media (min-width: 900px) {
     .me__grid {
@@ -834,111 +291,179 @@ const technique = [...skills[0].items, ...skills[1].items];
       max-width: none;
     }
   }
-
-  /* ---------- Compétences ---------- */
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: clamp(2rem, 4vw, 3rem) 0 clamp(3rem, 6vw, 4.5rem);
-  }
-  .tags li {
-    padding: 0.6rem 1.1rem;
-    border-radius: 999px;
-    border: 1px solid var(--line-strong);
-    font-size: var(--fs-small);
-    font-weight: 500;
-  }
-  .skills__group + .skills__group {
-    margin-top: 2.5rem;
-  }
-  .skills__label {
-    font-size: var(--fs-small);
-    font-weight: 500;
-    color: var(--fg-soft);
-    margin-bottom: 1rem;
-  }
-  .apps {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
-    gap: 0.75rem;
-  }
-  .apps--s {
-    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-  }
-
-  /* ---------- À côté ---------- */
-  .others {
-    border-top: 1px solid var(--line);
-  }
-  .others__list {
+  .keys {
     display: grid;
     gap: 0.75rem;
-    margin: clamp(2rem, 4vw, 3rem) 0 3rem;
+    margin-top: clamp(3rem, 6vw, 5rem);
   }
-  @media (min-width: 768px) {
-    .others__list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (min-width: 900px) {
+    .keys {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
-  .other {
+  .key {
     display: grid;
-    gap: 0.5rem;
-    height: 100%;
-    padding: 1.75rem;
-    border-radius: 1.25rem;
+    gap: 0.6rem;
+    align-content: start;
+    min-height: 15rem;
+    padding: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+    border-radius: 1.5rem;
     background: var(--c-white);
     border: 1px solid var(--line);
-    transition: border-color 0.4s;
   }
-  .other:hover {
-    border-color: var(--line-strong);
+  .key__tag {
+    font-size: clamp(3rem, 2rem + 3vw, 5rem);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 0.9;
+    margin-bottom: auto;
+    padding-bottom: 2rem;
   }
-  .other__name {
-    margin-top: 0.75rem;
+  .key__title {
     font-size: var(--fs-h3);
     font-weight: 500;
+    letter-spacing: -0.02em;
   }
-  .other__role {
-    font-size: var(--fs-label);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+  .key__meta {
+    font-size: var(--fs-small);
     color: var(--fg-soft);
   }
-  .other__text {
-    color: var(--fg-soft);
+  .key--blue {
+    background: var(--accent);
+    border-color: transparent;
+    color: #fff;
+  }
+  .key--blue .key__meta {
+    color: rgb(255 255 255 / 0.78);
+  }
+  .key--ink {
+    background: var(--fg);
+    border-color: transparent;
+    color: var(--bg);
+  }
+  .key--ink .key__meta {
+    color: rgb(244 244 241 / 0.65);
   }
 
-  /* ---------- Contact ---------- */
-  .end {
-    background: var(--fg);
-    color: var(--bg);
-    padding-block: clamp(6rem, 14vw, 12rem);
+  /* ---------- Le drone, vite fait ---------- */
+  .fly {
+    background: var(--c-ink);
+    color: var(--c-paper);
+    padding-block: var(--section);
+    overflow: hidden;
   }
-  .end__title {
-    color: #fff;
-  }
-  .end__actions {
-    display: flex;
-    flex-wrap: wrap;
+  .fly__grid {
+    display: grid;
+    gap: 3rem;
     align-items: center;
-    gap: 1rem 2rem;
-    margin-top: clamp(2rem, 4vw, 3rem);
   }
-  .end .cta {
-    background: #fff;
-    color: var(--fg);
+  @media (min-width: 900px) {
+    .fly__grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 4rem;
+    }
   }
-  .end .cta:hover {
-    background: var(--accent);
+  .fly__title {
+    font-size: clamp(3.2rem, 1.5rem + 6.5vw, 8.5rem);
+    font-weight: 600;
+    letter-spacing: -0.055em;
+    line-height: 0.9;
     color: #fff;
   }
-  .end__link {
+  .fly__lead {
+    margin-top: 1.75rem;
+    max-width: 38ch;
+    font-size: var(--fs-lead);
+    line-height: 1.3;
+    color: rgb(244 244 241 / 0.72);
+  }
+  .fly__link {
+    display: inline-block;
+    margin-top: 1.5rem;
+    color: #8fb0ff;
     font-weight: 500;
-    color: rgb(255 255 255 / 0.8);
   }
-  .end__link:hover {
-    color: #fff;
+  .fly__film {
+    justify-self: center;
+    width: min(100%, 21rem);
+    aspect-ratio: 9 / 16;
+    border-radius: 1.5rem;
+    overflow: hidden;
+    background: #000;
+  }
+
+  /* ---------- En détail ---------- */
+  .chapters {
+    padding-block: var(--section);
+  }
+  .chapters__list {
+    border-top: 1px solid var(--line-strong);
+  }
+  .chapter {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+    padding: clamp(1.25rem, 2.5vw, 2rem) 0;
+    border-bottom: 1px solid var(--line-strong);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .chapter::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--fg);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.6s var(--ease-out);
+  }
+  .chapter:hover::before,
+  .chapter:focus-visible::before {
+    transform: scaleY(1);
+  }
+  .chapter:hover,
+  .chapter:focus-visible {
+    color: var(--bg);
+  }
+  .chapter__n {
+    font-size: var(--fs-small);
+    color: var(--accent);
+    padding-left: 0.25rem;
+  }
+  .chapter__title {
+    font-size: clamp(2.8rem, 1.5rem + 6vw, 8rem);
+    font-weight: 600;
+    letter-spacing: -0.055em;
+    line-height: 0.95;
+    transition: transform 0.6s var(--ease-out);
+  }
+  .chapter:hover .chapter__title {
+    transform: translateX(1rem);
+  }
+  .chapter__meta {
+    grid-column: 2;
+    font-size: var(--fs-small);
+    color: var(--fg-soft);
+    transition: color 0.4s;
+  }
+  .chapter:hover .chapter__meta {
+    color: rgb(244 244 241 / 0.7);
+  }
+  .chapter__arrow {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    font-size: clamp(1.75rem, 1rem + 2.5vw, 3.5rem);
+    padding-right: 0.5rem;
+    transition: transform 0.6s var(--ease-out);
+  }
+  .chapter:hover .chapter__arrow {
+    transform: translateX(-0.5rem) rotate(-45deg);
+  }
+  .chapter--s .chapter__title {
+    font-size: clamp(2rem, 1.2rem + 3.5vw, 4.5rem);
   }
 </style>
 

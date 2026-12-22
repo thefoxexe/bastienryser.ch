@@ -1,0 +1,56 @@
+---
+import { experiences, education } from '../../data/cv';
+interface Props {
+  /** false : sans le titre de section (la page a déjà le sien) */
+  heading?: boolean;
+}
+const { heading = true } = Astro.props;
+
+const [apprentissage, , dessinateur, ete] = experiences;
+const [bachelor, matu, cfc] = education;
+type Card = { year: string; period: string; title: string; where: string; items?: readonly string[]; note?: string; ink?: boolean };
+const metier: Card[] = [
+  { year: '2019', period: apprentissage.period, title: apprentissage.role, where: `${apprentissage.company}, ${apprentissage.place}`, items: apprentissage.tasks },
+  { year: '2020', period: matu.period, title: matu.title, where: `${matu.school}, ${matu.place}` },
+  { year: '2023', period: cfc.period, title: cfc.title, where: `${cfc.school}, ${cfc.place}` },
+  { year: '2023', period: dessinateur.period, title: dessinateur.role, where: `${dessinateur.company}, ${dessinateur.place}`, items: dessinateur.tasks },
+  { year: '2024', period: bachelor.period, title: bachelor.title, where: `${bachelor.school}, ${bachelor.place}`, note: 'En cours, fin prévue en 2027', ink: true },
+  { year: '2025', period: ete.period, title: ete.role, where: `${ete.company}, ${ete.place}`, items: ete.tasks },
+];
+---
+
+<!-- Le métier : expériences et formations, cartes à défilement horizontal -->
+<section class="path" id="parcours" data-path aria-labelledby="path-title">
+  <div class="path__pin" data-path-pin>
+    <header class="path__head container">
+      {heading && <p class="chap"><span class="num">01</span> Le métier</p>}
+      {heading ? <h2 id="path-title" class="path__title" data-split-lines>Génie civil</h2> : <h2 id="path-title" class="sr-only">Expériences et formations</h2>}
+      <div class="path__bar" aria-hidden="true"><span data-path-bar></span></div>
+    </header>
+    <ol class="path__track" data-path-track>
+      {
+        metier.map((c) => (
+          <li class:list={['pcard', { 'pcard--ink': c.ink }]} data-pcard>
+            <p class="pcard__top">
+              <span class="num">{c.period}</span>
+              <span>{c.where}</span>
+            </p>
+            <p class="pcard__year num" aria-hidden="true" data-pcard-year>{c.year}</p>
+            <div class="pcard__body">
+              <h3 class="pcard__title">{c.title}</h3>
+              {c.note && <p class="pcard__text">{c.note}</p>}
+              {c.items && (
+                <ul class="pcard__items">
+                  {c.items.map((it) => (
+                    <li>{it}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+

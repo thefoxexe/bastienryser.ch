@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import ChapterHero from '../components/ui/ChapterHero.astro';
+import Skills from '../components/sections/Skills.astro';
+import EndCta from '../components/sections/EndCta.astro';
+---
+
+<Base
+  page="competences"
+  title="Compétences — Bastien Ryser"
+  description="Compétences de Bastien Ryser, dessinateur en génie civil CFC : DAO, normes SIA, suivi de chantier, relevés ; AutoCAD, Civil 3D, Revit, QGIS, SCIA ; langues."
+>
+  <ChapterHero kicker="02 · Compétences" title="Compétences" lead="Les techniques, les logiciels et les langues que j’utilise." />
+  <Skills heading={false} />
+  <EndCta />
+</Base>

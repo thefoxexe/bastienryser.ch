@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import ChapterHero from '../components/ui/ChapterHero.astro';
+import Others from '../components/sections/Others.astro';
+import EndCta from '../components/sections/EndCta.astro';
+---
+
+<Base
+  page="autres"
+  title="Autres projets — Bastien Ryser"
+  description="Les autres projets de Bastien Ryser, en dehors du génie civil : WebAlp (agence web) et Cantia (logiciel de gestion pour PME)."
+>
+  <ChapterHero kicker="03 · Autres" title="Autres" lead="En dehors du génie civil et du drone." />
+  <Others heading={false} />
+  <EndCta />
+</Base>

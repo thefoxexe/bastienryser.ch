@@ -1,0 +1,35 @@
+---
+import AppIcon from '../ui/AppIcon.astro';
+import { tools, skills, languages } from '../../data/cv';
+interface Props {
+  /** false : sans le titre de section (la page a déjà le sien) */
+  heading?: boolean;
+}
+const { heading = true } = Astro.props;
+const mainTools = tools.filter((g) => g.group !== 'Web et applications');
+const technique = [...skills[0].items, ...skills[1].items];
+---
+
+<!-- 03 · Compétences -->
+<section class="sec skills" id="competences" aria-labelledby="skills-title">
+  <div class="container">
+    {heading && <p class="chap"><span class="num">03</span> Compétences</p>}
+    {heading ? <h2 id="skills-title" class="big-title" data-split-lines>Ce que je sais faire</h2> : <h2 id="skills-title" class="sr-only">Compétences</h2>}
+    <ul class="tags" data-reveal="stagger">
+      {technique.map((t) => <li>{t}</li>)}
+    </ul>
+    {
+      mainTools.map((grp) => (
+        <div class="skills__group">
+          <h3 class="skills__label">{grp.group}</h3>
+          <ul class="apps" data-reveal="stagger">
+            {grp.items.map((t) => (
+              <AppIcon tool={t} />
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>
+

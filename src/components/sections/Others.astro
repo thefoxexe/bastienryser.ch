@@ -1,0 +1,40 @@
+---
+import AppIcon from '../ui/AppIcon.astro';
+import ProjectLogo from '../ui/ProjectLogo.astro';
+import { tools, sideProjects } from '../../data/cv';
+interface Props {
+  /** false : sans le titre de section (la page a déjà le sien) */
+  heading?: boolean;
+}
+const { heading = true } = Astro.props;
+const webTools = tools.find((g) => g.group === 'Web et applications')?.items ?? [];
+const others = sideProjects.filter((p) => p.slug !== 'drone-valais-production');
+---
+
+<!-- À côté -->
+<section class="sec others" aria-labelledby="others-title">
+  <div class="container">
+    {heading && <p class="chap">À côté</p>}
+    {heading ? <h2 id="others-title" class="big-title big-title--s" data-split-lines>Autres projets</h2> : <h2 id="others-title" class="sr-only">Autres projets</h2>}
+    <ul class="others__list" data-reveal="stagger">
+      {
+        others.map((p) => (
+          <li>
+            <a class="other" href={p.url} target="_blank" rel="noopener">
+              <ProjectLogo slug={p.slug} name={p.name} />
+              <span class="other__name">{p.name} <span aria-hidden="true">↗</span></span>
+              <span class="other__role">{p.role}</span>
+              <span class="other__text">{p.text}</span>
+              <span class="sr-only"> (nouvel onglet)</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <h3 class="skills__label">Outils web</h3>
+    <ul class="apps apps--s" data-reveal="stagger">
+      {webTools.map((t) => <AppIcon tool={t} />)}
+    </ul>
+  </div>
+</section>
+

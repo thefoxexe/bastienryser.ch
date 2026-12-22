@@ -208,14 +208,13 @@ export const languages = [
   { name: 'Anglais', level: 'Intermédiaire' },
 ] as const;
 
-export type PageKey = 'accueil' | 'profil' | 'parcours' | 'formation' | 'projets' | 'contact';
+export type PageKey = 'accueil' | 'parcours' | 'competences' | 'autres' | 'contact';
 
 export const pages: { key: PageKey; href: string; label: string }[] = [
   { key: 'accueil', href: '/', label: 'Accueil' },
-  { key: 'profil', href: '/profil', label: 'Profil' },
   { key: 'parcours', href: '/parcours', label: 'Parcours' },
-  { key: 'formation', href: '/formation', label: 'Formation' },
-  { key: 'projets', href: '/projets', label: 'Projets' },
+  { key: 'competences', href: '/competences', label: 'Compétences' },
+  { key: 'autres', href: '/autres', label: 'Autres' },
   { key: 'contact', href: '/contact', label: 'Contact' },
 ];
 
